@@ -114,40 +114,19 @@ python -m unittest discover -s tests -v
 Las pruebas cubren, entre otros aspectos:
 
 - Comparación del reparto voraz con el verificador exacto en una instancia pequeña.
-- Rechazo de secuencias de ganancias marginales que incumplen la concavidad discreta.
-- Comparación de Maximum Coverage voraz con el óptimo exacto.
+- Rechazo de secuencias no cóncavas y presupuestos que exceden la capacidad total.
+- Casos de presupuesto cero y capacidad completa.
+- Validación de cardinalidad entera y casos de borde de Maximum Coverage.
+- Comparación del resultado voraz con el óptimo exacto.
 - Respeto del presupuesto en la variante con costos.
 - Reproducibilidad de la simulación cuando se utiliza la misma semilla.
 
-### Resultado de ejecución verificado
+### Evidencia de ejecución
 
-En una ejecución local reportada para esta versión del proyecto se obtuvieron los siguientes resultados:
+Las cifras históricas que aparecen en el repositorio corresponden a ejecuciones previas de instancias sintéticas. Después de los cambios de validación y ampliación de pruebas de esta revisión, la suite debe ejecutarse nuevamente en el entorno de entrega antes de declarar un resultado actualizado. No se presenta aquí un resultado de pruebas que no haya sido ejecutado sobre este commit.
 
-**Pruebas unitarias**
+El programa principal imprime la selección, sus ganancias marginales por paso, la referencia exacta, el vector de asignación, las marginales extraídas por el heap, la capacidad disponible y el detalle de cada ronda.
 
-Comando:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-Resultado: **5 pruebas ejecutadas, 5 aprobadas y 0 fallidas** (`Ran 5 tests`, `OK`). Las pruebas verificaron el reparto voraz frente al método exacto en un caso pequeño, la validación de concavidad, las restricciones de presupuesto, la comparación de cobertura y la reproducibilidad de la simulación.
-
-**Programa principal**
-
-Comando:
-
-```bash
-python main.py
-```
-
-Resultados observados:
-
-- Selección de nodos: Greedy obtuvo utilidad `36.0`; el óptimo exacto de esa instancia también obtuvo `36.0` (cociente `1.0`).
-- Reparto de presupuesto: asignación `(0, 4, 8, 6)`, con utilidad `129.86505299450974`.
-- Simulación multirronda: se completaron cinco rondas. La utilidad de cobertura observada fue `36.0`, `35.0`, `34.0`, `36.0` y `36.0`, respectivamente.
-
-Estos resultados corresponden a la instancia de demostración y al entorno de esa ejecución; no constituyen una garantía de que Greedy alcance siempre el óptimo ni una evaluación con datos reales.
 
 ## Experimentos
 
@@ -198,9 +177,12 @@ ProyectoRed_ADAG2/
 │   └── test_algorithms.py  # Pruebas unitarias
 ├── experiments/
 │   └── benchmark.py        # Experimentos de rendimiento
-├── main.py                 # Ejecución de demostración
+├── docs/
+│   ├── analisis_teorico.md # Formalización y pruebas teóricas
+│   └── manual_tecnico.md   # Arquitectura, contratos y operación
+├── main.py                 # Ejecución de demostración y trazas
 ├── requirements.txt
-├── ANALISIS_TEORICO.md     # Formalización y análisis de algoritmos
+├── ANALISIS_TEORICO.md     # Copia del análisis teórico
 └── README.md
 ```
 
