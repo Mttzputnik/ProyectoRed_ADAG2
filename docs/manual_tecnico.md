@@ -1,0 +1,251 @@
+# Manual técnico y operativo — Proyecto Red ADAG2
+
+## 1. Propósito y alcance
+
+Este manual explica cómo instalar, ejecutar, inspeccionar y validar la implementación. El repositorio contiene tres bloques funcionales:
+
+1. selección de nodos mediante Maximum Coverage;
+2. asignación discreta de presupuesto mediante ganancias marginales cóncavas;
+3. simulación de varias rondas con fallos e influencia de vecinos.
+
+Los generadores incluidos producen instancias sintéticas. La ejecución de esas instancias no constituye evidencia de compatibilidad con un archivo docente externo.
+
+## 2. Requisitos del entorno
+
+- Python 3.10 o superior.
+- Matplotlib 3.8 o superior para exportar las gráficas del benchmark.
+- Los algoritmos y las pruebas unitarias usan la biblioteca estándar de Python.
+
+### Instalación en Windows (PowerShell)
+
+```powershell
+git clone https://github.com/Mttzputnik/ProyectoRed_ADAG2.git
+cd ProyectoRed_ADAG2
+git switch main
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+### Instalación en Linux/macOS
+
+```bash
+git clone https://github.com/Mttzputnik/ProyectoRed_ADAG2.git
+cd ProyectoRed_ADAG2
+git switch main
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Si solo se van a ejecutar algoritmos y pruebas, Matplotlib no es necesario. Para instalarlo manualmente:
+
+```bash
+python -m pip install "matplotlib>=3.8"
+```
+
+## 3. Arquitectura y responsabilidades
+
+```text
+main.py
+  ├── src/instances.py     genera cobertura, marginales y grafo sintéticos
+  ├── src/selection.py     selecciona nodos por cobertura
+  ├── src/allocation.py    reparte el presupuesto entre nodos seleccionados
+  └── src/simulation.py    coordina rondas, fallos y efectos de vecindad
+
+experiments/benchmark.py   mide tiempos en instancias sintéticas
+tests/test_algorithms.py   verifica contratos y propiedades básicas
+docs/analisis_teorico.md   formalización, pruebas y complejidad
+ANALISIS_TEORICO.md        copia de consulta del análisis teórico
+```
+
+### Flujo de ejecución principal
+
+1. `main.py` crea los conjuntos de cobertura y las listas de ganancias marginales.
+2. `greedy_max_coverage` devuelve los identificadores seleccionados, la cobertura y la ganancia marginal aportada en cada paso.
+3. Se extraen las filas marginales de los nodos seleccionados y `greedy_allocate` distribuye exactamente el presupuesto solicitado.
+4. `exact_max_coverage` calcula una referencia óptima por enumeración para la instancia pequeña de demostración.
+5. `run_rounds` simula fallos, vuelve a seleccionar nodos y reparte el presupuesto en cada ronda.
+
+## 4. Contratos de datos y esquemas
+
+### 4.1 Reparto de presupuesto
+
+Función pública:
+
+```python
+greedy_allocate(marginal_gains, budget) -> AllocationResult
+```
+
+Esquema de entrada:
+
+```python
+marginal_gains = [
+    [9.0, 6.0, 3.0],  # capacidades del nodo 0: 3 unidades
+    [8.0, 5.0],       # capacidades del nodo 1: 2 unidades
+    [],               # nodo 2 sin capacidad
+]
+budget = 4
+```
+
+Condiciones:
+
+- `marginal_gains` es una secuencia de filas finitas.
+- Cada valor es real, finito y no negativo.
+- Cada fila es no creciente.
+- `budget` es entero no negativo.
+- La capacidad total es `sum(len(row) for row in marginal_gains)`.
+- Debe cumplirse `budget <= capacidad_total`.
+
+Esquema de salida:
+
+```python
+AllocationResult(
+    allocation=(...),       # una cantidad por fila
+    utility=...,            # suma de las marginales seleccionadas
+    marginal_gains=(...),   # marginales extraídas por el heap
+)
+```
+
+La posición de cada valor de `allocation` corresponde a la fila del mismo índice. Si el presupuesto supera la capacidad, se lanza `ValueError`; no se trunca silenciosamente.
+
+### 4.2 Maximum Coverage
+
+Funciones públicas:
+
+```python
+greedy_max_coverage(sets_by_node, k) -> SelectionResult
+exact_max_coverage(sets_by_node, k) -> SelectionResult
+```
+
+Esquema de entrada:
+
+```python
+sets_by_node = {
+    0: {"e1", "e2", "e3"},
+    1: {"e2", "e4"},
+    2: {"e5"},
+}
+k = 2
+```
+
+Cada clave identifica un nodo y su valor es un conjunto finito de elementos. Los elementos repetidos entre nodos se cuentan una sola vez en la unión. Los conjuntos vacíos son válidos.
+
+Esquema de salida:
+
+```python
+SelectionResult(
+    selected=(...),       # identificadores de nodos seleccionados
+    utility=...,          # tamaño de la unión cubierta
+    marginal_gains=(...), # cobertura nueva aportada en cada paso voraz
+)
+```
+
+La implementación devuelve exactamente `k` nodos distintos. Para el modelo monótono, la versión de exactamente `k` tiene el mismo valor óptimo que la de a lo sumo `k`, si `0 <= k <= N`; puede incluir nodos de ganancia cero al completar la cardinalidad.
+
+### 4.3 Cobertura con costos
+
+```python
+greedy_budgeted_coverage(sets_by_node, costs, budget) -> SelectionResult
+```
+
+`costs` debe contener un costo positivo para cada nodo y `budget` debe ser no negativo. El algoritmo implementado elige por ganancia marginal/costo entre candidatos factibles. Es una heurística: no debe reportarse con la garantía clásica de Maximum Coverage por cardinalidad sin implementar y justificar un algoritmo específico de la variante con costos.
+
+### 4.4 Simulación
+
+```python
+run_rounds(
+    sets_by_node,
+    marginal_gains,
+    rounds=...,
+    k=...,
+    budget_per_round=...,
+    failure_probability=...,
+    seed=...,
+    graph=...,
+    neighbor_alpha=...,
+) -> list[RoundResult]
+```
+
+- `sets_by_node`: mapeo de nodos a conjuntos de cobertura.
+- `marginal_gains`: una fila por nodo, alineada con el orden de los nodos esperado por el módulo de simulación.
+- `rounds`: número positivo de rondas.
+- `k`: máximo de nodos seleccionados por ronda.
+- `budget_per_round`: presupuesto entero de cada ronda.
+- `failure_probability`: probabilidad entre 0 y 1.
+- `seed`: semilla para reproducir fallos.
+- `graph`: mapeo nodo → conjunto de vecinos.
+- `neighbor_alpha`: factor no negativo de influencia vecinal.
+
+Cada `RoundResult` contiene número de ronda, nodos activos, nodos seleccionados, utilidad de cobertura, vector de asignación y utilidad de asignación. La interpretación exacta del acoplamiento temporal está desarrollada en el análisis teórico.
+
+**Nota de compatibilidad:** el módulo de simulación de esta versión usa identificadores enteros alineados con las filas de marginales. No debe suponerse que acepta directamente identificadores externos arbitrarios.
+
+## 5. Ejecución y lectura de resultados
+
+### Demostración
+
+Desde la raíz:
+
+```bash
+python main.py
+```
+
+La salida informa selección voraz, referencia exacta, cociente de utilidades, vector de asignación, utilidad y resultados por ronda. Los resultados son reproducibles con las semillas fijadas en el programa.
+
+### Pruebas
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Las pruebas cubren comparación voraz/exacto en casos pequeños, validación de concavidad, capacidad de presupuesto, casos de borde de cardinalidad, presupuesto de la heurística con costos y reproducibilidad de la simulación.
+
+### Benchmark
+
+```bash
+python experiments/benchmark.py
+```
+
+El benchmark crea entradas sintéticas, mide tiempos y escribe `results/benchmark.csv` y gráficas PNG si Matplotlib está instalado. Los datos del CSV no deben etiquetarse como resultados del caso docente.
+
+## 6. Trazas que deben conservarse en una entrega
+
+Para una ejecución reproducible se recomienda guardar:
+
+- identificador y hash del archivo de entrada;
+- parámetros completos: (N\), (B\), (k\), capacidades (m_i\), tamaño del universo e incidencias;
+- selección en orden, ganancia marginal de cada paso y cobertura acumulada;
+- asignación final por nodo, marginales extraídas, utilidad y capacidad no utilizada;
+- verificaciones de restricciones;
+- tiempo de cada fase y unidad de medida;
+- versión de Python, sistema operativo, equipo y semilla;
+- salida estándar y errores de validación, si los hubo.
+
+El benchmark actual no produce todas estas trazas por instancia docente; sus CSV contienen tiempos de escenarios sintéticos.
+
+## 7. Formato externo del curso: estado y compatibilidad
+
+En el árbol de `main` inspeccionado no se encontró el archivo de quince nodos ni una especificación del formato docente denominada `entrada_G2`. Tampoco hay un adaptador de lectura para ese formato. Por esta razón, esta versión **no declara compatibilidad verificada** con el archivo del curso y no incluye una salida o un tiempo inventados.
+
+Para cerrar esta parte se necesita incorporar el archivo original y su especificación: orden de campos, delimitadores, codificación, representación de nodos/conjuntos, presupuesto, capacidades y cualquier regla de validación. Con esa fuente se podrá implementar un adaptador explícito, ejecutar el caso real y guardar la traza y el tiempo medido. Hasta entonces, los ejemplos de este manual son contratos de la API Python, no una sustitución del formato docente.
+
+## 8. Errores de entrada y respuesta esperada
+
+| Condición | Comportamiento esperado |
+|---|---|
+| Presupuesto negativo o no entero | Rechazo con `ValueError` en asignación. |
+| Presupuesto mayor que la capacidad total | Rechazo con mensaje de capacidad total. |
+| Marginal negativa, no finita o creciente | Rechazo; la fila no representa una utilidad cóncava válida. |
+| (k<0\) o (k>N\) | Rechazo en selección. |
+| Costo ausente o no positivo | Rechazo en cobertura con costos. |
+| Probabilidad de fallo fuera de ([0,1]\) | Rechazo en simulación. |
+| Grafo o filas marginales incompatibles | La instancia debe corregirse según el contrato de simulación; no se deben inferir correspondencias por posición sin documentarlas. |
+
+## 9. Límites conocidos
+
+- La enumeración exacta es solo una referencia para instancias pequeñas.
+- El benchmark es sintético y dependiente del entorno.
+- La heurística de cobertura con costos no tiene aquí una garantía formal de (1-1/e\).
+- La simulación con externalidades no hereda automáticamente la garantía de Maximum Coverage.
+- La compatibilidad con el formato docente y la evidencia de quince nodos quedan pendientes del archivo y especificación oficiales.
