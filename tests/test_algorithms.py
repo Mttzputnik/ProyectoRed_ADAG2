@@ -53,6 +53,12 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(len(full.selected), 3)
         self.assertEqual(full.utility, 2)
 
+    def test_cardinality_must_be_integer(self):
+        for invalid in (-1, 1.5, True, 5):
+            with self.subTest(k=invalid):
+                with self.assertRaises(ValueError):
+                    greedy_max_coverage({0: {1}, 1: {2}}, invalid)
+
     def test_at_most_and_exactly_k_have_same_optimum_value(self):
         sets = {0: {1, 2}, 1: {2, 3}, 2: set(), 3: {4}}
         exact = exact_max_coverage(sets, 2)
