@@ -23,6 +23,7 @@ El repositorio reúne algoritmos voraces, verificadores exactos para instancias 
 - [Complejidad](#complejidad)
 - [Limitaciones](#limitaciones)
 - [Análisis teórico](#análisis-teórico)
+- [Manual técnico](#manual-técnico)
 
 ## Objetivo y alcance
 
@@ -67,8 +68,9 @@ No se requieren dependencias externas para ejecutar los algoritmos y las pruebas
 Clonar el repositorio y entrar a la carpeta:
 
 ```bash
-git clone -b feat/algoritmos-optimizacion https://github.com/Mttzputnik/ProyectoRed_ADAG2.git
+git clone https://github.com/Mttzputnik/ProyectoRed_ADAG2.git
 cd ProyectoRed_ADAG2
+git switch main
 ```
 
 Crear y activar un entorno virtual (recomendado):
@@ -224,4 +226,9 @@ Donde `k` es el número de nodos que se seleccionan y `U` es el tamaño del univ
 
 ## Análisis teórico
 
-El documento [ANALISIS_TEORICO.md](ANALISIS_TEORICO.md) desarrolla la formalización del reparto discreto, la justificación de optimalidad del algoritmo con heap, la submodularidad de Maximum Coverage, la discusión de NP-dureza y el alcance de las garantías de aproximación.
+El documento [docs/analisis_teorico.md](docs/analisis_teorico.md) desarrolla la formalización del reparto discreto, la justificación de optimalidad del algoritmo con heap, la submodularidad de Maximum Coverage, la discusión de NP-dureza y el alcance de las garantías de aproximación.
+
+
+## Manual técnico
+
+El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. La compatibilidad con el formato docente G2 no se declara hasta disponer del archivo original y su especificación.
