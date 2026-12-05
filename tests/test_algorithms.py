@@ -1,4 +1,5 @@
 import unittest
+
 from src.allocation import greedy_allocate, brute_force_allocate
 from src.instances import generate_coverage_instance, generate_concave_marginals
 from src.selection import greedy_max_coverage, exact_max_coverage, greedy_budgeted_coverage
@@ -14,19 +15,54 @@ class AllocationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             greedy_allocate([[1, 2]], 1)
 
+    def test_budget_above_total_capacity_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "capacidad total"):
+            greedy_allocate([[4, 2], [3]], 4)
+
+    def test_budget_must_be_nonnegative_integer(self):
+        for invalid in (-1, 1.5, True):
+            with self.subTest(budget=invalid):
+                with self.assertRaises(ValueError):
+                    greedy_allocate([[4, 2]], invalid)
+
+    def test_zero_budget_returns_zero_allocation(self):
+        result = greedy_allocate([[4, 2], [], [3]], 0)
+        self.assertEqual(result.allocation, (0, 0, 0))
+        self.assertEqual(result.utility, 0.0)
+
+    def test_full_capacity_uses_every_marginal(self):
+        result = greedy_allocate([[4, 2], [], [3]], 3)
+        self.assertEqual(result.allocation, (2, 0, 1))
+        self.assertEqual(result.utility, 9.0)
+
 
 class SelectionTests(unittest.TestCase):
     def test_greedy_valid_and_bounded_by_optimum(self):
-        sets = {0: {1,2,3}, 1: {3,4,5}, 2: {6,7}, 3: {1,7,8}}
+        sets = {0: {1, 2, 3}, 1: {3, 4, 5}, 2: {6, 7}, 3: {1, 7, 8}}
         greedy = greedy_max_coverage(sets, 2)
         exact = exact_max_coverage(sets, 2)
         self.assertLessEqual(greedy.utility, exact.utility)
         self.assertEqual(len(greedy.selected), 2)
 
+    def test_zero_and_full_cardinality_boundaries(self):
+        sets = {0: {1}, 1: set(), 2: {2}}
+        empty = greedy_max_coverage(sets, 0)
+        full = exact_max_coverage(sets, 3)
+        self.assertEqual(empty.selected, ())
+        self.assertEqual(empty.utility, 0)
+        self.assertEqual(len(full.selected), 3)
+        self.assertEqual(full.utility, 2)
+
+    def test_at_most_and_exactly_k_have_same_optimum_value(self):
+        sets = {0: {1, 2}, 1: {2, 3}, 2: set(), 3: {4}}
+        exact = exact_max_coverage(sets, 2)
+        self.assertEqual(exact.utility, 3)
+
     def test_budgeted_respects_budget(self):
-        sets = {0:{1,2,3}, 1:{3,4}, 2:{5,6}}
-        result = greedy_budgeted_coverage(sets, {0:3,1:2,2:2}, 4)
-        self.assertLessEqual(sum({0:3,1:2,2:2}[n] for n in result.selected), 4)
+        sets = {0: {1, 2, 3}, 1: {3, 4}, 2: {5, 6}}
+        costs = {0: 3, 1: 2, 2: 2}
+        result = greedy_budgeted_coverage(sets, costs, 4)
+        self.assertLessEqual(sum(costs[n] for n in result.selected), 4)
 
 
 class SimulationTests(unittest.TestCase):
