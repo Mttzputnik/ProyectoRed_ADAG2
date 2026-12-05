@@ -6,7 +6,9 @@ La concavidad equivale a que estas ganancias sean no crecientes.
 from __future__ import annotations
 
 import heapq
+import math
 from dataclasses import dataclass
+from numbers import Integral, Real
 from typing import Sequence
 
 
@@ -18,23 +20,44 @@ class AllocationResult:
 
 
 def greedy_allocate(marginal_gains: Sequence[Sequence[float]], budget: int) -> AllocationResult:
-    """Asigna B unidades usando un max-heap; óptimo para utilidades discretas cóncavas.
+    """Asigna exactamente B unidades usando un max-heap.
 
-    marginal_gains[i][j] es la ganancia de entregar la unidad j+1 al nodo i.
-    Cada secuencia debe ser no creciente. El presupuesto debe ser asignable.
-    Complejidad: O(B log N), espacio O(N).
+    Contrato:
+    - Hay N filas, una por nodo; la fila i contiene m_i marginales finitas.
+    - Cada marginal es real y no negativa.
+    - Cada fila es no creciente: g_i(j+1) <= g_i(j) (concavidad discreta).
+    - B es un entero no negativo y debe cumplir B <= sum_i m_i.
+    - La salida x cumple 0 <= x_i <= m_i y sum_i x_i = B.
+
+    Si B supera la capacidad total, se lanza ValueError antes de iniciar
+    el reparto. Con heap binario: O(N + B log N) tiempo y O(N) espacio.
     """
-    if budget < 0:
-        raise ValueError("budget debe ser >= 0")
-    if not marginal_gains and budget:
-        raise ValueError("No hay nodos a los cuales asignar presupuesto")
+    if isinstance(budget, bool) or not isinstance(budget, Integral) or budget < 0:
+        raise ValueError("budget debe ser un entero no negativo")
+    if not isinstance(marginal_gains, Sequence):
+        raise ValueError("marginal_gains debe ser una secuencia de filas")
 
-    gains = [tuple(float(x) for x in row) for row in marginal_gains]
-    for i, row in enumerate(gains):
-        if any(x < 0 for x in row):
-            raise ValueError(f"Las ganancias marginales del nodo {i} deben ser no negativas")
-        if any(row[j] < row[j + 1] for j in range(len(row) - 1)):
+    gains: list[tuple[float, ...]] = []
+    for i, row in enumerate(marginal_gains):
+        if not isinstance(row, Sequence):
+            raise ValueError(f"La fila de marginales del nodo {i} debe ser una secuencia")
+        converted: list[float] = []
+        for j, value in enumerate(row):
+            if isinstance(value, bool) or not isinstance(value, Real):
+                raise ValueError(f"La marginal ({i}, {j}) debe ser un número real")
+            number = float(value)
+            if not math.isfinite(number) or number < 0:
+                raise ValueError(f"La marginal ({i}, {j}) debe ser finita y no negativa")
+            converted.append(number)
+        if any(converted[j] < converted[j + 1] for j in range(len(converted) - 1)):
             raise ValueError(f"La utilidad del nodo {i} no es cóncava: marginales crecientes")
+        gains.append(tuple(converted))
+
+    capacity = sum(len(row) for row in gains)
+    if budget > capacity:
+        raise ValueError(
+            f"El presupuesto ({budget}) excede la capacidad total disponible ({capacity})"
+        )
 
     allocation = [0] * len(gains)
     heap: list[tuple[float, int]] = []
@@ -43,9 +66,7 @@ def greedy_allocate(marginal_gains: Sequence[Sequence[float]], budget: int) -> A
             heapq.heappush(heap, (-row[0], i))
 
     selected: list[float] = []
-    for _ in range(budget):
-        if not heap:
-            raise ValueError("El presupuesto excede las unidades disponibles en las funciones")
+    for _ in range(int(budget)):
         neg_gain, i = heapq.heappop(heap)
         gain = -neg_gain
         selected.append(gain)
@@ -54,7 +75,7 @@ def greedy_allocate(marginal_gains: Sequence[Sequence[float]], budget: int) -> A
         if next_index < len(gains[i]):
             heapq.heappush(heap, (-gains[i][next_index], i))
 
-    return AllocationResult(tuple(allocation), sum(selected), tuple(selected))
+    return AllocationResult(tuple(allocation), math.fsum(selected), tuple(selected))
 
 
 def brute_force_allocate(marginal_gains: Sequence[Sequence[float]], budget: int) -> AllocationResult:
@@ -62,13 +83,17 @@ def brute_force_allocate(marginal_gains: Sequence[Sequence[float]], budget: int)
     from itertools import product
 
     rows = [tuple(map(float, row)) for row in marginal_gains]
+    if isinstance(budget, bool) or not isinstance(budget, Integral) or budget < 0:
+        raise ValueError("budget debe ser un entero no negativo")
+    if budget > sum(map(len, rows)):
+        raise ValueError("No existe asignación factible: el presupuesto supera la capacidad")
     best: AllocationResult | None = None
     ranges = [range(len(row) + 1) for row in rows]
     for allocation in product(*ranges):
         if sum(allocation) != budget:
             continue
         chosen = tuple(rows[i][j] for i, amount in enumerate(allocation) for j in range(amount))
-        value = sum(chosen)
+        value = math.fsum(chosen)
         if best is None or value > best.utility:
             best = AllocationResult(tuple(allocation), value, chosen)
     if best is None:
