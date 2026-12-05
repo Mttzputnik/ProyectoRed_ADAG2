@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import combinations
-from typing import Hashable, Iterable, Mapping, Sequence
+from math import isfinite
+from numbers import Integral, Real
+from typing import Hashable, Iterable, Mapping
 
 
 @dataclass(frozen=True)
@@ -11,6 +13,11 @@ class SelectionResult:
     selected: tuple[Hashable, ...]
     utility: float
     marginal_gains: tuple[float, ...]
+
+
+def _validate_k(k: int, n_nodes: int) -> None:
+    if isinstance(k, bool) or not isinstance(k, Integral) or not 0 <= k <= n_nodes:
+        raise ValueError("k debe ser un entero entre 0 y N")
 
 
 def coverage_utility(selected: Iterable[Hashable], sets_by_node: Mapping[Hashable, set]) -> int:
@@ -27,8 +34,7 @@ def greedy_max_coverage(sets_by_node: Mapping[Hashable, set], k: int) -> Selecti
     donde U acota el tamaño de las uniones manipuladas; el conteo abstracto
     de evaluaciones de marginales es O(N*k), como exige el enunciado.
     """
-    if k < 0 or k > len(sets_by_node):
-        raise ValueError("k debe estar entre 0 y N")
+    _validate_k(k, len(sets_by_node))
     chosen: list[Hashable] = []
     gains: list[float] = []
     covered: set = set()
@@ -52,8 +58,7 @@ def greedy_max_coverage(sets_by_node: Mapping[Hashable, set], k: int) -> Selecti
 def exact_max_coverage(sets_by_node: Mapping[Hashable, set], k: int) -> SelectionResult:
     """Óptimo exacto por enumeración; exponencial, destinado a instancias pequeñas."""
     nodes = list(sets_by_node)
-    if k < 0 or k > len(nodes):
-        raise ValueError("k debe estar entre 0 y N")
+    _validate_k(k, len(nodes))
     best_nodes: tuple[Hashable, ...] = ()
     best_value = -1
     for candidate in combinations(nodes, k):
@@ -70,10 +75,17 @@ def greedy_budgeted_coverage(sets_by_node: Mapping[Hashable, set], costs: Mappin
     del caso cardinalidad. La garantía depende de la variante exacta y de sus
     condiciones (p.ej. tratamiento del mejor singleton y esquema de selección).
     """
-    if budget < 0:
-        raise ValueError("budget debe ser >= 0")
-    if any(node not in costs or costs[node] <= 0 for node in sets_by_node):
-        raise ValueError("Cada nodo debe tener un costo positivo")
+    if isinstance(budget, bool) or not isinstance(budget, Real) or not isfinite(float(budget)) or budget < 0:
+        raise ValueError("budget debe ser un número real finito no negativo")
+    if any(
+        node not in costs
+        or isinstance(costs[node], bool)
+        or not isinstance(costs[node], Real)
+        or not isfinite(float(costs[node]))
+        or costs[node] <= 0
+        for node in sets_by_node
+    ):
+        raise ValueError("Cada nodo debe tener un costo positivo y finito")
     chosen: list[Hashable] = []
     gains: list[float] = []
     covered: set = set()
