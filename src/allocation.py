@@ -82,6 +82,7 @@ def brute_force_allocate(marginal_gains: Sequence[Sequence[float]], budget: int)
     """Verificador exacto pequeño por enumeración de asignaciones (no usar en producción)."""
     from itertools import product
 
+    greedy_allocate(marginal_gains, 0)  # comparte el contrato de validación del algoritmo principal
     rows = [tuple(map(float, row)) for row in marginal_gains]
     if isinstance(budget, bool) or not isinstance(budget, Integral) or budget < 0:
         raise ValueError("budget debe ser un entero no negativo")
