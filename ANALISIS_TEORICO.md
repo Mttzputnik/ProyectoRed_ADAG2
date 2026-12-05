@@ -1,39 +1,226 @@
 # Análisis teórico — Proyecto Red
 
+Este documento formaliza los contratos que implementan `src/allocation.py` y `src/selection.py`. Se distingue el modelo matemático, la representación finita usada por el programa y las garantías que realmente se aplican a cada variante.
+
 ## 1. Reparto discreto de presupuesto
 
-**Entrada.** `N` nodos, presupuesto entero `B` y para cada nodo `i` una lista `g_i(1),...,g_i(m_i)` de ganancias marginales. Se exige `g_i(j) >= 0` y `g_i(j+1) <= g_i(j)`. La utilidad de asignar `x_i` unidades es `u_i(x_i)=sum_{j=1}^{x_i} g_i(j)`.
+### 1.1 Instancia y representación
 
-**Salida.** Enteros `x_i >= 0`, con `sum_i x_i=B`, que maximizan `sum_i u_i(x_i)`.
+Sea (V=\{1,\ldots,N\}) el conjunto de nodos. Para cada nodo (i\), la entrada contiene una lista finita de ganancias marginales:
 
-**Algoritmo.** Mantener en un max-heap la siguiente ganancia marginal disponible de cada nodo. Extraer el máximo, asignar esa unidad al nodo y volver a insertar su siguiente marginal, si existe.
+\[
+G_i=(g_i(1),\ldots,g_i(m_i)).
+\]
 
-**Optimalidad por intercambio.** Por concavidad discreta, las marginales de cada nodo están en orden no creciente y una asignación factible toma un prefijo de cada secuencia. Si una solución no elige las B mayores marginales disponibles, existe una marginal seleccionada menor que otra marginal disponible. Intercambiar la unidad de menor ganancia por la mayor no reduce la utilidad y, si la desigualdad es estricta, contradice la optimalidad. Por tanto, extraer iterativamente la mayor marginal produce una asignación óptima.
+La longitud (m_i\) es la capacidad individual del nodo y puede variar entre nodos. Definimos la capacidad total:
 
-**Complejidad.** Inicializar el heap cuesta `O(N)`. Cada una de las `B` extracciones y reinserciones cuesta `O(log N)`. Por tanto `T(N,B)=O(N+B log N)`; para `B>=N`, se expresa como `O(B log N)`. Espacio auxiliar `O(N)`.
+\[
+M=\sum_{i=1}^{N}m_i.
+\]
 
-## 2. Selección: Maximum Coverage
+La representación en memoria es una secuencia de (N\) filas; la fila (i\) contiene exactamente (m_i\) números reales finitos. El tamaño de la entrada, contando marginales, es (O(N+M)\), sin contar el número de bits requerido para codificar cada número.
 
-**Entrada.** Universo `U`, colección `S_1,...,S_N` y entero `k<N`. **Salida.** Un conjunto `A` de exactamente `k` índices que maximiza `f(A)=|union_{i in A} S_i|`.
+### 1.2 Hipótesis
 
-**Submodularidad.** Para `A subseteq B` y nodo `v` no seleccionado, `f(A union {v})-f(A)=|S_v minus union(A)|` es al menos `|S_v minus union(B)|=f(B union {v})-f(B)`. La función es monótona y no negativa.
+La instancia es válida cuando:
 
-**NP-dureza.** Se reduce Maximum Coverage creando un nodo por cada subconjunto de la instancia original y definiendo la utilidad conjunta como el tamaño de la unión de los subconjuntos elegidos. La transformación es polinomial y conserva soluciones y valores objetivo. Como Maximum Coverage es NP-difícil, la selección general también lo es.
+1. (N\) es un entero no negativo y cada (m_i\) es finito.
+2. (g_i(j)\in\mathbb{R}\), es finita y (g_i(j)\geq 0\).
+3. Las marginales son no crecientes: (g_i(j+1)\leq g_i(j)\), para (1\leq j<m_i\).
+4. El presupuesto (B\) es entero no negativo y satisface la condición de factibilidad
+   \[
+   0\leq B\leq M=\sum_i m_i.
+   \]
 
-**Voraz y garantía.** En cada paso se incorpora el nodo de mayor ganancia marginal. Para funciones monótonas submodulares no negativas con restricción de cardinalidad `k`, Nemhauser, Wolsey y Fisher (1978) garantizan `f(A_greedy) >= (1-1/e) f(A_opt)`, aproximadamente `0.632`. Esta garantía corresponde al problema base de cardinalidad, no se extiende automáticamente a variantes acopladas.
+La tercera condición expresa concavidad discreta de la utilidad. La cuarta no es opcional: sin ella no existe una asignación que use exactamente (B\) unidades respetando las longitudes de las listas.
 
-**Complejidad.** `k` iteraciones con hasta `N` evaluaciones marginales: `O(Nk)` evaluaciones. Con conjuntos explícitos, el tiempo real depende además del tamaño del universo y de la representación. El óptimo exacto enumera `binom(N,k)` subconjuntos; una cota simple es `O(binomial(N,k)*|U|)`.
+### 1.3 Objetivo y solución
 
-## 3. Variante con costos
+Para cada nodo se define:
 
-Con costos `c_i>0` y presupuesto `C`, la implementación usa ganancia marginal/costo entre nodos factibles. Es una heurística de referencia; no se le atribuye por sí sola `1-1/e`. La entrega final debe identificar el algoritmo teórico de Budgeted Maximum Coverage, sus hipótesis y la cota correcta antes de reportar una garantía.
+\[
+u_i(x_i)=\sum_{j=1}^{x_i}g_i(j),\qquad u_i(0)=0.
+\]
 
-## 4. Rondas, fallos y vecinos
+El problema es:
 
-La simulación genera fallos independientes por ronda con probabilidad `p`; los nodos fallidos no participan. La asignación de la ronda `t` escala las ganancias marginales base de los vecinos en `t+1` por `1 + alpha * suma(x_j)` sobre sus vecinos. Al fijar la influencia al inicio de cada ronda, las marginales por nodo conservan el orden no creciente. Sin embargo, una utilidad conjunta con externalidades puede dejar de ser submodular: la garantía `1-1/e` no se extiende sin una demostración para la función concreta.
+\[
+\begin{aligned}
+\max\quad &\sum_{i=1}^{N}u_i(x_i)\\
+\text{sujeto a}\quad &\sum_{i=1}^{N}x_i=B,\\
+&x_i\in\mathbb{Z},\quad 0\leq x_i\leq m_i\quad(i=1,\ldots,N).
+\end{aligned}
+\]
 
-## 5. Validación experimental
+La salida es el vector (x=(x_1,\ldots,x_N)\), su utilidad y, en la implementación, la secuencia de marginales extraídas. En particular, (sum_i x_i=B\).
 
-`experiments/benchmark.py` genera cinco tamaños `N={20,40,80,160,320}`, mide medianas y exporta CSV y gráficas. Para el informe: declarar cómo crecen `B`, `k` y `|U|`; comparar tiempos observados con `B log N` y `Nk`; medir el exacto solo en tamaños pequeños; reportar `f(greedy)/f(exacto)` donde sea computable.
+**Casos de borde.** Si (B=0\), la solución es el vector cero y utilidad cero. Si (B=M\), cada nodo recibe su capacidad (m_i\). Si (N=0\), solo es factible (B=0\). Una fila vacía representa un nodo sin capacidad. Si (B>M\), la entrada es infactible y `greedy_allocate` lanza `ValueError`.
 
-**Referencia:** Nemhauser, G. L., Wolsey, L. A., & Fisher, M. L. (1978). *An analysis of approximations for maximizing submodular set functions—I*. Mathematical Programming, 14, 265–294.
+### 1.4 Algoritmo y optimalidad
+
+El algoritmo mantiene en un max-heap la siguiente marginal disponible de cada nodo. Inicialmente inserta (g_i(1)\) para cada fila no vacía. En cada iteración extrae la mayor marginal, incrementa (x_i\) para el nodo correspondiente e inserta (g_i(x_i+1)\), si existe. Se realizan exactamente (B\) extracciones.
+
+**Prueba por intercambio.** Una asignación (x\) selecciona en cada nodo un prefijo de su lista marginal. Supóngase que una asignación factible no contiene una de las mayores marginales que podría recibir respetando los prefijos. Sea (i\) un nodo al que se asigna una unidad y (j\) un nodo cuya siguiente unidad factible tiene marginal mayor. Si la unidad de (i\) es la última de su prefijo, retirarla reduce su contribución en (g_i(x_i)\); añadir la siguiente unidad a (j\) aumenta la contribución en (g_j(x_j+1)\). Por la elección de una marginal mayor, el intercambio no reduce la utilidad. Repetir el intercambio transforma una solución óptima en otra que contiene la marginal elegida por el heap. Aplicado inductivamente a las (B\) iteraciones, el algoritmo obtiene una solución óptima. La condición de marginales no crecientes garantiza que cada prefijo representa una asignación válida y que las prioridades futuras de un nodo no superan la marginal que acaba de extraerse.
+
+### 1.5 Complejidad y validación
+
+La validación recorre las (M\) marginales una vez. La inicialización del heap cuesta (O(N)\). Cada una de las (B\) unidades requiere una extracción y, salvo que se agote la fila, una inserción; el heap tiene como máximo (N\) elementos. Por tanto:
+
+\[
+T(N,M,B)=O(N+M+B\log(N+1)),\qquad S(N)=O(N).
+\]
+
+El término (O(M)\) corresponde a comprobar finitud, no negatividad y concavidad de los datos. Una vez validada la entrada, el núcleo de reparto cuesta (O(N+B\log(N+1))\). La cota suele abreviarse como (O(N+B\log N)\) para (N\geq2\).
+
+El verificador `brute_force_allocate` enumera como máximo \(\prod_i(m_i+1)\) vectores candidatos y calcula cuáles suman (B\); es una referencia exacta para instancias pequeñas, no un algoritmo escalable.
+
+## 2. Selección de nodos: Maximum Coverage
+
+### 2.1 Instancia y representación
+
+Sea (V=\{1,\ldots,N\}\) el conjunto de nodos y sea (U\) un universo finito de elementos. Cada nodo (i\) está asociado a un subconjunto (S_i\subseteq U\). La entrada se representa mediante un mapeo nodo → conjunto; el número de incidencias es:
+
+\[
+I=\sum_{i=1}^{N}|S_i|.
+\]
+
+El tamaño de la representación explícita es (O(N+|U|+I)\), si se incluye la enumeración del universo. No se exige que todos los elementos de (U\) aparezcan en algún conjunto. Los conjuntos pueden ser vacíos o solaparse.
+
+### 2.2 Función objetivo y restricciones
+
+Para (A\subseteq V\), definimos:
+
+\[
+f(A)=\left|\bigcup_{i\in A}S_i\right|,\qquad f(\varnothing)=0.
+\]
+
+La versión de cardinalidad *a lo sumo* (k\) es:
+
+\[
+\max\{f(A):A\subseteq V,\ |A|\leq k\}.
+\]
+
+La versión *exactamente* (k\), que utiliza la implementación actual, es:
+
+\[
+\max\{f(A):A\subseteq V,\ |A|=k\}.
+\]
+
+El contrato exige (k\) entero y (0\leq k\leq N\). La salida de `greedy_max_coverage` y `exact_max_coverage` contiene exactamente (k\) identificadores distintos. Para la versión “a lo sumo (k\)” puede detenerse el algoritmo cuando la ganancia marginal sea cero; la versión exactamente (k\) puede completar con nodos de ganancia cero.
+
+### 2.3 Condiciones de borde
+
+- (k=0\): la única solución es el conjunto vacío y su utilidad es cero.
+- (k=N\): la solución exactamente (k\) incluye todos los nodos.
+- (S_i=\varnothing\): el nodo no aporta cobertura, pero puede aparecer en una solución exactamente (k\).
+- (U=\varnothing\) o todos los conjuntos vacíos: toda solución factible tiene utilidad cero.
+- Los conjuntos solapados se cuentan una sola vez en la unión.
+- Si (k<0\) o (k>N\), la implementación rechaza la entrada.
+
+Como (f\) es monótona no decreciente, las versiones exactamente (k\) y a lo sumo (k\) tienen el mismo valor óptimo cuando (0\leq k\leq N\): cualquier conjunto de tamaño menor que (k\) puede completarse con nodos distintos hasta alcanzar tamaño (k\), sin disminuir la unión. Esto no significa que sus conjuntos de soluciones factibles sean idénticos.
+
+### 2.4 Monotonicidad y submodularidad
+
+Para (A\subseteq B\subseteq V\) y (v\notin B\):
+
+\[
+f(A\cup\{v\})-f(A)
+=|S_v\setminus\bigcup_{i\in A}S_i|
+\]
+
+y
+
+\[
+f(B\cup\{v\})-f(B)
+=|S_v\setminus\bigcup_{i\in B}S_i|.
+\]
+
+Como (\bigcup_{i\in A}S_i\subseteq\bigcup_{i\in B}S_i\), se obtiene:
+
+\[
+f(A\cup\{v\})-f(A)\geq
+f(B\cup\{v\})-f(B).
+\]
+
+Por tanto, (f\) es submodular. Además, (f\) es no negativa, normalizada ((f(\varnothing)=0\)) y monótona.
+
+### 2.5 Algoritmos, garantías y complejidad
+
+El voraz elige en cada paso el nodo no seleccionado que maximiza la cantidad de elementos nuevos. Para Maximum Coverage monótono submodular con restricción de cardinalidad, el algoritmo voraz de (k\) pasos satisface:
+
+\[
+f(A_{greedy})\geq(1-1/e)f(A^*)\approx0.632f(A^*).
+\]
+
+La garantía se refiere al problema de cardinalidad sin costos adicionales ni acoplamientos entre decisiones. No se atribuye automáticamente a `greedy_budgeted_coverage` ni a la simulación con externalidades.
+
+En esta implementación se hacen hasta (k\) iteraciones y se evalúan hasta (N\) candidatos por iteración: (O(Nk)\) evaluaciones marginales. Cada evaluación calcula una diferencia de conjuntos; con representación hash explícita, el costo depende de las incidencias visitadas. Una cota conservadora para el trabajo de conjuntos es (O(kI)\) bajo operaciones esperadas proporcionales al tamaño de los conjuntos examinados; el costo real debe medirse con los datos concretos. El espacio auxiliar es (O(|U|+N)\) para la unión cubierta y los candidatos.
+
+El exacto enumera \(\binom Nk\) subconjuntos. Una evaluación directa de la unión cuesta a lo sumo (O(I)\), por lo que una cota simple es (O(\binom Nk\,I)\), con memoria auxiliar proporcional a la unión y al candidato actual.
+
+## 3. NP-dureza: reducción formal por umbral
+
+### 3.1 Problemas de decisión
+
+Usamos la versión de decisión de Maximum Coverage:
+
+**MC-AT-MOST.** Entrada: universo finito (U\), conjuntos (S_1,\ldots,S_N\), entero (k\) y umbral entero (q\). Pregunta: ¿existe (A\subseteq\{1,\ldots,N\}\) tal que (|A|\leq k\) y (f(A)\geq q\)?
+
+También se define:
+
+**MC-EXACT.** Con la misma entrada, pregunta: ¿existe (A\) tal que (|A|=k\) y (f(A)\geq q\)?
+
+El certificado es la lista de índices de (A\). Su tamaño es polinomial y el valor (f(A)\) se verifica recorriendo las incidencias de los conjuntos seleccionados; por tanto, ambas versiones pertenecen a NP. La versión de decisión de Maximum Coverage es NP-completa.
+
+### 3.2 Transformación a selección de nodos
+
+Dada una instancia de MC-AT-MOST, construimos una instancia de selección de nodos:
+
+1. Creamos un nodo (v_i\) por cada conjunto (S_i\).
+2. Asociamos al nodo (v_i\) exactamente el conjunto (S_i\).
+3. Conservamos el límite (k\) y el umbral (q\).
+4. Definimos la utilidad de una selección (A\) como (f(A)=|\bigcup_{v_i\in A}S_i|\).
+
+No se agregan elementos ni incidencias y no se modifican los identificadores salvo por el cambio de nombre de conjunto a nodo.
+
+### 3.3 Prueba de equivalencia de decisión
+
+**Primera implicación.** Si la instancia original responde “sí”, existe (A\) con (|A|\leq k\) y (|\bigcup_{i\in A}S_i|\geq q\). Seleccionamos en la instancia transformada los nodos (v_i\) correspondientes a esos índices. La selección tiene a lo sumo (k\) nodos y, por la definición de la utilidad, conserva exactamente la unión; por tanto, su valor es al menos (q\). La instancia transformada también responde “sí”.
+
+**Segunda implicación.** Si la instancia transformada responde “sí”, existe una selección de nodos (A'\) con (|A'|\leq k\) y utilidad al menos (q\). Asociando cada nodo (v_i\) con su conjunto (S_i\), obtenemos una colección de a lo sumo (k\) conjuntos cuya unión tiene exactamente el mismo tamaño que la utilidad de (A'\), y por tanto al menos (q\). La instancia original responde “sí”.
+
+Así, la transformación conserva la respuesta para todo umbral (q\), no solo el valor de una solución particular.
+
+Para MC-EXACT se aplica la misma transformación conservando la condición (|A|=k\). Si se desea pasar entre las versiones exactamente (k\) y a lo sumo (k\), la monotonicidad permite completar cualquier solución de tamaño menor con nodos no elegidos cuando (k\leq N\), sin reducir su cobertura. En consecuencia, ambas versiones tienen el mismo valor óptimo bajo esa condición, aunque sus restricciones de cardinalidad son distintas.
+
+### 3.4 Tamaño y tiempo de la reducción
+
+Sea (I=\sum_i|S_i|\) el número de incidencias de la entrada. Construir los (N\) nodos requiere (O(N)\); copiar o referenciar las listas de incidencias requiere (O(I)\); conservar (U\), (k\) y (q\) requiere tiempo lineal en su representación. El tamaño de salida es (O(N+|U|+I)\), y el tiempo de construcción es (O(N+|U|+I)\) si se copian las incidencias, o (O(N)\) adicional si se comparten referencias. Por tanto, la transformación es polinomial en el tamaño explícito de la entrada.
+
+Como MC-AT-MOST es NP-completo y se reduce en tiempo polinomial a la decisión de selección de nodos, esta última es NP-difícil. Junto con la verificación polinomial de un certificado, su versión de decisión es NP-completa.
+
+## 4. Variante con costos
+
+Cada nodo tiene un costo (c_i>0\) y existe un presupuesto (C\). La restricción es:
+
+\[
+\sum_{i\in A}c_i\leq C.
+\]
+
+`greedy_budgeted_coverage` selecciona iterativamente un nodo factible maximizando ganancia marginal/costo y se detiene cuando no queda candidato factible o la ganancia marginal máxima es cero. Es una heurística implementada, no una demostración de una garantía de aproximación. Una garantía para Budgeted Maximum Coverage requiere especificar el algoritmo teórico, sus hipótesis y, según el resultado citado, el tratamiento del mejor singleton u otros pasos adicionales. No debe trasladarse la cota de cardinalidad (1-1/e\) sin esa justificación.
+
+## 5. Simulación por rondas
+
+La simulación ejecuta (T\) rondas. En cada ronda cada nodo falla independientemente con probabilidad (p\); los nodos fallidos se excluyen de la selección. Sobre los nodos activos se aplica Maximum Coverage voraz con límite (k\). Después se distribuye el presupuesto de la ronda entre los seleccionados.
+
+La asignación de la ronda (t\) modifica las ganancias marginales base de los vecinos en la ronda (t+1\) mediante un factor (1+\alpha\sum_{j\in N(i)}x_j^{(t)}\). El factor se fija al inicio de la ronda siguiente, por lo que multiplica toda la fila marginal de un nodo por una constante no negativa y conserva su orden no creciente. Este modelo temporal no demuestra por sí solo submodularidad de una utilidad conjunta entre nodos; por ello, la garantía clásica de Maximum Coverage no se extiende automáticamente a la simulación acoplada.
+
+## 6. Validación experimental
+
+`experiments/benchmark.py` genera instancias sintéticas. Sus CSV y gráficas sirven para comparar tiempos en los tamaños y parámetros que declara el experimento. No son evidencia de ejecución sobre una entrada docente externa.
+
+Para cada medición deben registrarse: archivo de entrada y huella (hash), parámetros, versión de Python, equipo, semilla cuando aplique, número de repeticiones, unidad de tiempo y salida/traza. No se deben combinar los resultados sintéticos con los de una instancia docente como si fueran una misma ejecución.
+
+## Referencia clásica
+
+Nemhauser, G. L., Wolsey, L. A., & Fisher, M. L. (1978). *An analysis of approximations for maximizing submodular set functions—I*. Mathematical Programming, 14, 265–294.
