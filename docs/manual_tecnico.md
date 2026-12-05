@@ -191,7 +191,7 @@ Desde la raíz:
 python main.py
 ```
 
-La salida informa selección voraz, referencia exacta, cociente de utilidades, vector de asignación, utilidad y resultados por ronda. Los resultados son reproducibles con las semillas fijadas en el programa.
+La salida informa selección voraz, ganancias marginales de cobertura por paso, referencia exacta, cociente de utilidades, vector de asignación, marginales extraídas por el heap, unidades asignadas, capacidad disponible, utilidad y resultados por ronda. Los resultados son reproducibles con las semillas fijadas en el programa.
 
 ### Pruebas
 
