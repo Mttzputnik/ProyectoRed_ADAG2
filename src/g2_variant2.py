@@ -90,6 +90,15 @@ def validate_g2_variant2(data: Mapping[str, Any]) -> None:
             raise ValueError(f"utilidad de {node_id} debe contener enteros no negativos")
         if utility[0] != 0 or any(utility[i] > utility[i + 1] for i in range(capacity)):
             raise ValueError(f"utilidad de {node_id} debe iniciar en cero y ser no decreciente")
+        marginal = [utility[i + 1] - utility[i] for i in range(capacity)]
+        if any(marginal[i] < marginal[i + 1] for i in range(len(marginal) - 1)):
+            raise ValueError(f"utilidad de {node_id} debe ser discretamente cóncava")
+        covered = node.get("cubre")
+        if (not isinstance(covered, list)
+                or any(not isinstance(item, str) or not item.strip() for item in covered)):
+            raise ValueError(f"cubre de {node_id} debe ser una lista de identificadores no vacíos")
+        if len(set(covered)) != len(covered):
+            raise ValueError(f"cubre de {node_id} contiene elementos duplicados")
 
     failures = data.get("fallas")
     if not isinstance(failures, Mapping) or failures.get("modo") != "fijadas":

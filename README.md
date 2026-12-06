@@ -42,11 +42,45 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/allocation.py` | `brute_force_allocate` | Verificador exacto por enumeración para instancias pequeñas. |
 | `src/selection.py` | `greedy_max_coverage` | Selección voraz para Maximum Coverage con restricción de cardinalidad. |
 | `src/selection.py` | `exact_max_coverage` | Solución exacta por enumeración para comparar instancias pequeñas. |
-| `src/selection.py` | `greedy_budgeted_coverage` | Heurística basada en ganancia marginal/costo para la variante con presupuesto. |
-| `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
+| `src/selection.py` | `greedy_budgeted_coverage` | Voraz por razón ganancia/costo para cobertura presupuestada. |
+| `src/selection_variants.py` | Algoritmos A y B | A compara el voraz por razón con el mejor nodo individual; B enumera semillas de hasta tres nodos y completa por razón. |
+| `src/verification.py` | Verificación independiente | Recalcula restricciones y objetivos de V1, V2 y V3 desde la entrada, sin modificar soluciones. |
+| `src/g2_runner.py` | `solve_case` | Entrada unificada: detecta la variante G2, ejecuta el solver y valida el resultado. |
+| `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad; admite topes acumulados por nodo. |
 | `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
-| `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
+| `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de asignaciones para G2 variante 2. |
+| `src/g2_variant2_greedy.py` | `solve_g2_variant2_greedy` | Estrategia secuencial: selección por cobertura, reparto con heap y presupuesto acumulado entre rondas. |
 | `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |
+| `src/neighbor_allocation.py` | `greedy_neighbor_allocate` | Implementación adicional del modelo de influencia entre vecinos de la referencia, con voraz lazy greedy y verificador exacto. |
+
+## Asignación con influencia entre vecinos
+
+El módulo `src/neighbor_allocation.py` incorpora el modelo de la referencia:
+
+```
+y_i = x_i + alpha * sum(w_ij * x_j)
+U(x) = sum(a_i * log(1 + y_i))
+```
+
+Se puede construir la adyacencia no dirigida con `build_neighbors`, ejecutar `greedy_neighbor_allocate` y comparar con `exact_neighbor_allocate` en instancias pequeñas. Es una API algorítmica independiente: no reemplaza automáticamente los dos escenarios de `g2_variant3.py`, cuyos supuestos y formato de entrada son distintos.
+
+## Variantes de cobertura presupuestada (G2-V1)
+
+Además del voraz por razón y de la referencia exacta, el ejecutor calcula:
+
+- **Algoritmo A:** mejor resultado entre el voraz por razón marginal/costo y el mejor nodo individual.
+- **Algoritmo B:** enumera semillas factibles de tamaño uno, dos y tres; cada semilla de tamaño tres se completa con el voraz por razón.
+- **Referencia exacta:** enumera subconjuntos factibles cuando el número de nodos no supera el umbral configurado.
+
+El algoritmo B limita por defecto la enumeración a 100 000 semillas triples. Se puede ajustar con `--max-seed-combinations`. Las garantías teóricas dependen de las hipótesis de monotonía y submodularidad y del régimen de restricciones; consultar [el análisis teórico](docs/analisis_teorico.md#8-cobertura-presupuestada-g2-v1).
+
+Ejecutar todas las variantes G2 desde una sola entrada:
+
+```bash
+python -m src.g2_runner data/segundaEntrega/g2/variante_1.json --output results/g2_v1.json
+python -m src.g2_runner data/segundaEntrega/g2/variante_2.json --output results/g2_v2.json
+python -m src.g2_runner data/segundaEntrega/g2/variante_3.json --output results/g2_v3.json
+```
 
 ## Modelo y supuestos
 
@@ -63,8 +97,9 @@ Estos supuestos describen el modelo computacional utilizado en esta implementaci
 
 - Python **3.10 o superior**.
 - Matplotlib **3.8 o superior** (opcional; se utiliza para generar las gráficas del benchmark).
+- Streamlit **1.38 o superior** (para ejecutar la interfaz web local).
 
-No se requieren dependencias externas para ejecutar los algoritmos y las pruebas unitarias.
+Los algoritmos y las pruebas unitarias usan la biblioteca estándar; Matplotlib y Streamlit se utilizan únicamente en experimentos e interfaz.
 
 ## Instalación y ejecución
 
@@ -144,6 +179,16 @@ En ambas variantes el algoritmo voraz se ejecuta aunque se omita la referencia e
 
 El programa muestra una demostración de selección voraz, comparación con el óptimo exacto en una instancia pequeña, reparto del presupuesto y simulación de cinco rondas.
 
+## Interfaz de usuario
+
+Instalar las dependencias y ejecutar la aplicación local:
+
+```bash
+streamlit run app/main.py
+```
+
+La interfaz permite seleccionar los JSON de ejemplo o cargar uno propio, ajustar los límites de las referencias exactas y consultar las selecciones, asignaciones, grafos y verificaciones de cada variante.
+
 ## Pruebas
 
 Ejecutar desde la raíz del repositorio:
@@ -172,6 +217,14 @@ El programa principal imprime la selección, sus ganancias marginales por paso, 
 
 
 ## Experimentos
+
+Comparar las heurísticas de G2-V1 contra el óptimo exacto en instancias sintéticas reproducibles:
+
+```bash
+python -m experiments.benchmark_g2_v1 --repetitions 5 --seed 2026
+```
+
+El CSV `results/g2_v1_benchmark.csv` incluye cobertura, costo, razón de aproximación observada y mediana de tiempo. La razón observada es evidencia experimental, no sustituye una garantía teórica.
 
 Ejecutar el benchmark:
 

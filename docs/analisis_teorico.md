@@ -221,6 +221,124 @@ La asignación de la ronda (t\) modifica las ganancias marginales base de los ve
 
 Para cada medición deben registrarse: archivo de entrada y huella (hash), parámetros, versión de Python, equipo, semilla cuando aplique, número de repeticiones, unidad de tiempo y salida/traza. No se deben combinar los resultados sintéticos con los de una instancia docente como si fueran una misma ejecución.
 
-## 6. G2 variante 2: optimización conjunta por rondas\n\n### 6.1 Modelo computacional\n\nSea `T` el número de rondas, `V` el conjunto de nodos y `B` el presupuesto total. Para cada nodo `i`, la entrada define una capacidad acumulada `c_i` y una tabla de utilidad `u_i(x)`, para `0 <= x <= c_i`. La implementación interpreta `u_i(x)` como la utilidad total del nodo al recibir `x` unidades acumuladas durante toda la ejecución.\n\nEn cada ronda `t`, `F_t` es el conjunto de nodos fallidos y `A_t = V \\ F_t` es el conjunto activo. Se decide una asignación entera `y_{it} >= 0`, con las restricciones:\n\n\\[\n y_{it}=0 \\quad (i\\in F_t),\\qquad |\\{i:y_{it}>0\\}|\\leq k,\n\\]\n\n\\[\n \\sum_t y_{it}\\leq c_i,\\qquad \\sum_{i,t}y_{it}\\leq B.\n\\]\n\nEl objetivo es maximizar la utilidad final acumulada:\n\n\\[\n \\max \\sum_{i\\in V}u_i\\left(\\sum_{t=1}^{T}y_{it}\\right).\n\\]\n\nEl presupuesto no utilizado en una ronda permanece disponible para las siguientes; no se impone una cuota de gasto por ronda. Los participantes se identifican como los nodos con asignación positiva en esa ronda.\n\n### 6.2 Programación dinámica exacta\n\nUn estado se representa por el vector `s=(s_1,...,s_N)` de asignaciones acumuladas por nodo después de procesar una ronda. Para cada ronda se enumeran los vectores de incremento factibles sobre los nodos activos, con a lo sumo `k` componentes positivas y sin exceder capacidades ni presupuesto restante. La recurrencia conserva la mejor utilidad terminal alcanzable desde cada estado.\n\nComo el objetivo solo depende de la asignación acumulada final, el valor terminal es `sum_i u_i(s_i)`. La memoización evita resolver repetidamente estados idénticos. El método es exacto para el modelo definido, pero su espacio potencial de estados está acotado por `prod_i(c_i+1)`; por ello se reserva para instancias pequeñas.\n\nLa implementación valida que cada tabla tenga longitud `c_i+1`, comience en cero y sea no decreciente, que las fallas estén fijadas y que sus identificadores existan. La no decrecencia es necesaria para interpretar las utilidades como beneficios no negativos, pero no se exige concavidad para la enumeración exacta.\n\n### 6.3 Alcance y supuestos\n\nLa interpretación de `presupuesto_total_nodo` como capacidad acumulada y de `utilidad[x]` como utilidad total al alcanzar `x` unidades es un supuesto explícito de esta versión. Si el enunciado define capacidades que se reinician por ronda o utilidades que se vuelven a sumar en cada ronda, la formulación y el estado de la programación dinámica deben cambiar.\n\n## Referencia clásica
+## 7. G2 variante 2: rondas con fallas
+
+### 7.1 Modelo de entrada
+
+Sea `T` el número de rondas, `N` la cantidad de nodos y `B` el presupuesto total compartido por toda la ejecución. Cada nodo `i` tiene una capacidad acumulada `c_i` y una tabla de utilidad `u_i(x)` definida para `0 <= x <= c_i`. La utilidad representa el valor total del nodo al recibir `x` unidades acumuladas.
+
+En cada ronda `t`, `F_t` es el conjunto de nodos fallidos. Estos nodos no pueden recibir unidades en esa ronda. El presupuesto no utilizado permanece disponible para las rondas siguientes. Las restricciones de asignación son:
+
+- Un nodo fallido recibe cero unidades en la ronda.
+- Se seleccionan como máximo `k` participantes por ronda.
+- La asignación acumulada de cada nodo no supera su capacidad.
+- La suma de todas las asignaciones no supera `B`.
+
+Las tablas de utilidad son no decrecientes y discretamente cóncavas: sus ganancias marginales son no negativas y no crecientes.
+
+### 7.2 Programación dinámica exacta
+
+`solve_g2_variant2` optimiza conjuntamente el calendario de asignaciones. Un estado contiene las unidades acumuladas por nodo que todavía puede afectar a rondas futuras y el presupuesto restante. Para cada ronda se enumeran los incrementos factibles sobre nodos activos, con a lo sumo `k` componentes positivas. La memoización conserva el mejor valor futuro de cada estado.
+
+La programación dinámica es exacta para el objetivo de utilidad acumulada y las restricciones codificadas. El número de estados potenciales crece con el producto de las capacidades individuales; por eso existen límites configurables de estados y transiciones. Si se excede uno de ellos, el programa informa que no pudo completar la referencia exacta.
+
+Esta referencia exacta optimiza la utilidad de asignación bajo las restricciones temporales. No utiliza `cubre` como función objetivo de selección.
+
+### 7.3 Estrategia secuencial por cobertura y heap
+
+`solve_g2_variant2_greedy` implementa una estrategia adicional inspirada en la organización del proyecto de referencia:
+
+1. Excluye los nodos fallidos y aquellos que ya agotaron su capacidad.
+2. Selecciona hasta `k` nodos con `greedy_max_coverage` sobre sus conjuntos `cubre`.
+3. Calcula para cada seleccionado las ganancias marginales de las unidades que todavía puede recibir.
+4. Distribuye el presupuesto global restante mediante `greedy_allocate`, que utiliza un max-heap.
+5. Actualiza las capacidades acumuladas y conserva el saldo para la siguiente ronda.
+
+La concavidad discreta es necesaria para que el reparto por heap sea óptimo entre los nodos seleccionados en esa ronda. Los incrementos marginales nulos no consumen presupuesto. Esta estrategia es voraz: la selección de cada ronda no optimiza conjuntamente las rondas futuras.
+
+Ambos resultados son factibles bajo las restricciones verificadas. La utilidad de la estrategia secuencial se compara con la referencia exacta; la comparación es experimental para la política de selección por cobertura y no constituye por sí sola una garantía de aproximación.
+
+### 7.4 Complejidad y validación
+
+En una ronda, la selección voraz realiza como máximo `O(Nk)` evaluaciones marginales de cobertura. Si cada evaluación recorre hasta `d` elementos, el costo directo es `O(Nkd)`. El reparto por heap con `B_t` unidades en esa ronda cuesta `O(k + B_t log(k+1))`. Como el presupuesto es global, la suma de las unidades repartidas no supera `B`.
+
+El verificador independiente recalcula fallas, cupos, asignaciones, capacidades acumuladas, presupuesto, cobertura seleccionada y utilidad final desde el JSON de entrada.
+
+### 7.5 Supuestos de esta implementación
+
+`presupuesto_total_nodo` se interpreta como capacidad acumulada durante todas las rondas; `presupuesto_ruido_B` es el presupuesto total compartido; y `utilidad[x]` es la utilidad final del nodo con `x` unidades acumuladas. Estas decisiones coinciden con el contrato de los casos JSON de esta entrega.
+
+## Referencia clásica
 
 Nemhauser, G. L., Wolsey, L. A., & Fisher, M. L. (1978). *An analysis of approximations for maximizing submodular set functions—I*. Mathematical Programming, 14, 265–294.
+
+
+## 8. Cobertura presupuestada (G2-V1)
+
+Sea V el conjunto de nodos, D_i el conjunto de elementos cubiertos por el nodo i, c_i > 0 su costo de participación y W el presupuesto. La función objetivo es:
+
+    f(S) = | unión_{i en S} D_i |
+    sujeto a: suma_{i en S} c_i <= W
+
+La función es normalizada, monótona y submodular. El algoritmo base selecciona repetidamente el nodo factible con mayor razón de ganancia marginal/costo.
+
+### 8.1 Algoritmo A
+
+A compara el resultado del voraz por razón con el mejor singleton factible. Para maximización de una función monótona submodular bajo una única restricción de presupuesto, esta construcción alcanza la cota clásica (1 - 1/e)/2, bajo las hipótesis del resultado citado en la documentación de referencia.
+
+Complejidad: el voraz realiza a lo sumo O(N^2) evaluaciones de ganancias marginales. Si una evaluación de cobertura recorre conjuntos de tamaño máximo d, el costo directo es O(N^2 d), además de la construcción de los conjuntos.
+
+### 8.2 Algoritmo B
+
+B enumera semillas factibles de tamaño uno, dos y tres. Para cada semilla triple ejecuta el voraz por razón sobre los nodos restantes y el presupuesto no consumido. La mejor solución entre todas las semillas es devuelta.
+
+La enumeración de triples es O(N^3). Cada completado puede ejecutar hasta N iteraciones y revisar hasta N candidatos por iteración. Con costo O(d) por ganancia marginal, una cota conservadora es O(N^5 d). El límite configurable de semillas triples evita ejecuciones accidentales demasiado costosas.
+
+En el caso de presupuesto único y función monótona submodular, el algoritmo B corresponde al esquema de enumeración parcial de tres elementos documentado en la referencia y alcanza la cota 1 - 1/e bajo sus hipótesis. Esta afirmación no debe trasladarse a variantes que agreguen restricciones adicionales sin una demostración específica.
+
+### 8.3 Verificación independiente
+
+La verificación se realiza en src/verification.py, separada del código que construye las soluciones. Para V1 recalcula costos y cobertura; para V2 comprueba rondas, fallas, cupos, capacidades y utilidad acumulada; para V3 reconstruye las funciones objetivo desde el grafo y las asignaciones. Una solución que no satisfaga las restricciones o cuyo valor reportado no coincida con el recálculo se rechaza.
+
+### Referencias adicionales
+
+- Khuller, S., Moss, A., & Naor, J. (1999). The budgeted maximum coverage problem. Information Processing Letters, 70(1), 39–45.
+- Sviridenko, M. (2004). A note on maximizing a submodular set function subject to a knapsack constraint. Operations Research Letters, 32(1), 41–43.
+- Krause, A., & Guestrin, C. (2005). A note on the budgeted maximization of submodular functions. Technical report.
+
+
+## 9. Asignación con influencia entre vecinos (modelo de referencia)
+
+El módulo src/neighbor_allocation.py implementa una función objetivo acoplada:
+
+    y_i = x_i + alpha * sum_{j en N(i)} w_ij * x_j
+    U(x) = sum_i a_i * g(y_i)
+
+La entrada incluye coeficientes positivos a_i, listas de adyacencia simétricas con pesos positivos w_ij, capacidades enteras r_i, presupuesto máximo B y alpha >= 0. Por defecto g(y)=log(1+y).
+
+### 9.1 Ganancia marginal
+
+Al incrementar en una unidad el nodo j, aumenta su propia entrada efectiva en una unidad y la de cada vecino i en alpha*w_ij. La ganancia marginal es:
+
+    Delta_j(x) =
+        a_j * [g(y_j + 1) - g(y_j)]
+        + sum_{i vecino de j} a_i * [g(y_i + alpha*w_ij) - g(y_i)]
+
+Si g es creciente y cóncava, las ganancias marginales no aumentan al incrementar cualquier componente de x. La función es monótona y DR-submodular sobre el retículo de asignaciones. Por ello, el voraz por unidad obtiene la garantía clásica 1 - 1/e respecto al óptimo bajo presupuesto cardinal de unidades y cotas superiores por nodo.
+
+### 9.2 Voraz lazy greedy
+
+greedy_neighbor_allocate mantiene un max-heap con cotas superiores de las ganancias marginales. Al extraer un candidato, recalcula su ganancia real; si ya no supera la siguiente cota, se reintroduce con la ganancia actualizada. Cuando sí es el máximo real, se asigna una unidad y se actualiza la entrada efectiva del nodo y sus vecinos.
+
+Con N nodos, grado máximo d y B unidades asignadas, cada reevaluación cuesta O(1+d) y una operación de heap cuesta O(log N). Si R_t es el número de reevaluaciones en la iteración t, el costo es:
+
+    O(N*d + sum_t R_t * (d + log N))
+    <= O(N*d + B*N*(d + log N))
+
+La cota depende de cuántas veces sea necesario reevaluar las prioridades. En el caso alpha=0 o sin aristas, cada unidad requiere una sola evaluación y se recupera el reparto separable por heap.
+
+### 9.3 Referencia exacta
+
+exact_neighbor_allocate enumera asignaciones enteras factibles y evalúa la función objetivo desde cero. Es exponencial en las capacidades y está limitada por max_allocations; se utiliza para contrastar instancias pequeñas, no para producción.
+
+Este módulo implementa el modelo de vecinos de la referencia sin sustituir los escenarios aditivo y de competencia que ya utiliza g2_variant3.py. Son funciones objetivo diferentes y deben compararse únicamente cuando el modelo y los datos de entrada correspondan.

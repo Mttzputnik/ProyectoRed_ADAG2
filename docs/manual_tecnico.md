@@ -14,6 +14,7 @@ Los generadores incluidos producen instancias sintéticas. La ejecución de esas
 
 - Python 3.10 o superior.
 - Matplotlib 3.8 o superior para exportar las gráficas del benchmark.
+- Streamlit 1.38 o superior para ejecutar la interfaz web local.
 - Los algoritmos y las pruebas unitarias usan la biblioteca estándar de Python.
 
 ### Instalación en Windows (PowerShell)
@@ -52,14 +53,78 @@ main.py
   ├── src/selection.py     selecciona nodos por cobertura
   ├── src/allocation.py    reparte el presupuesto entre nodos seleccionados
   ├── src/simulation.py    coordina rondas, fallos y efectos de vecindad
-  ├── src/g2.py            adapta y resuelve G2 variante 1
-  └── src/g2_variant2.py   optimiza G2 variante 2 con programación dinámica
+  ├── src/selection_variants.py implementa algoritmos A y B para G2-V1
+  ├── src/verification.py   verifica independientemente V1, V2 y V3
+  ├── src/g2_runner.py      coordina la ejecución unificada de G2
+  ├── src/g2.py                adapta y resuelve G2 variante 1
+  ├── src/g2_variant2.py       optimiza G2-V2 mediante programación dinámica
+  ├── src/g2_variant2_greedy.py compara la estrategia secuencial de V2
+  ├── src/g2_variant3.py       resuelve los modelos de interacción en grafo
+  └── src/neighbor_allocation.py implementa influencia entre vecinos de la referencia
 
 experiments/benchmark.py   mide tiempos en instancias sintéticas
-tests/test_algorithms.py   verifica contratos y propiedades básicas
+tests/test_algorithms.py       verifica contratos y propiedades básicas
+tests/test_selection_variants.py compara las heurísticas A/B de V1
+tests/test_verification.py      prueba verificaciones independientes
 docs/analisis_teorico.md   formalización, pruebas y complejidad
 docs/manual_tecnico.md    manual técnico y operativo
 ```
+
+### Ejecución unificada de G2
+
+Desde la raíz del repositorio se puede ejecutar cualquier archivo de caso:
+
+```bash
+python -m src.g2_runner data/segundaEntrega/g2/variante_1.json --output results/g2_v1.json
+python -m src.g2_runner data/segundaEntrega/g2/variante_2.json --output results/g2_v2.json
+python -m src.g2_runner data/segundaEntrega/g2/variante_3.json --output results/g2_v3.json
+```
+
+En V1 se calculan el voraz por razón, los algoritmos A y B y, si el tamaño lo permite, una referencia exacta. En V2 se calcula además una estrategia secuencial por cobertura y heap, que se verifica de manera independiente y se compara con la búsqueda exacta conjunta. El parámetro `--max-seed-combinations` limita las semillas triples de B. V2 expone los límites de estados y transiciones de su búsqueda exacta. V3 limita el cálculo de referencias exactas por estados estimados.
+
+Cada ejecución devuelve el resultado y un bloque `verificacion`. La verificación es independiente: recalcula restricciones y valores desde el JSON original.
+
+### Interfaz web
+
+Ejecutar desde la raíz:
+
+```bash
+streamlit run app/main.py
+```
+
+La interfaz permite cargar un JSON G2 o elegir uno de los casos de ejemplo. Los límites configurables se aplican a los algoritmos exactos y a la enumeración parcial de V1-B. La aplicación muestra resultados y verificaciones; no reemplaza la ejecución automatizada de pruebas.
+
+### Asignación con influencia entre vecinos
+
+El módulo `src/neighbor_allocation.py` implementa la función de utilidad acoplada por vecinos. Ejemplo desde Python:
+
+```python
+from src.neighbor_allocation import (
+    build_neighbors,
+    greedy_neighbor_allocate,
+    exact_neighbor_allocate,
+)
+
+neighbors = build_neighbors(3, [(0, 1, 0.5), (1, 2, 1.0)])
+a = [1.0, 1.5, 1.2]
+capacities = [3, 3, 3]
+
+greedy = greedy_neighbor_allocate(a, neighbors, capacities, 5, alpha=0.2)
+exact = exact_neighbor_allocate(a, neighbors, capacities, 5, alpha=0.2)
+
+print(greedy.allocation, greedy.total_utility)
+print(exact.allocation, exact.total_utility)
+```
+
+La enumeración exacta es exponencial y solo debe usarse con instancias pequeñas. La función objetivo requiere una función `g` creciente y cóncava; por defecto utiliza `log1p`. Las listas de adyacencia deben ser simétricas.
+
+### Benchmark de G2-V1
+
+```bash
+python -m experiments.benchmark_g2_v1 --repetitions 5 --seed 2026
+```
+
+El experimento compara el voraz por razón, A y B contra la referencia exacta en instancias sintéticas. Exporta `results/g2_v1_benchmark.csv`, con parámetros, semilla, cobertura, costo, razón observada y mediana de tiempo.
 
 ### Flujo de ejecución principal
 
@@ -67,7 +132,7 @@ docs/manual_tecnico.md    manual técnico y operativo
 2. `greedy_max_coverage` devuelve los identificadores seleccionados, la cobertura y la ganancia marginal aportada en cada paso.
 3. Se extraen las filas marginales de los nodos seleccionados y `greedy_allocate` distribuye exactamente el presupuesto solicitado.
 4. `exact_max_coverage` calcula una referencia óptima por enumeración para la instancia pequeña de demostración.
-5. `run_rounds` simula fallos, vuelve a seleccionar nodos y reparte el presupuesto en cada ronda.
+5. `run_rounds` simula fallos, vuelve a seleccionar nodos y reparte el presupuesto en cada ronda. El parámetro opcional `node_total_capacities` permite imponer un tope acumulado por nodo; la salida de cada ronda incluye `cumulative_allocation`.
 
 ## 4. Contratos de datos y esquemas
 

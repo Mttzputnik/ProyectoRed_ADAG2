@@ -60,20 +60,25 @@ def greedy_allocate(marginal_gains: Sequence[Sequence[float]], budget: int) -> A
         )
 
     allocation = [0] * len(gains)
-    heap: list[tuple[float, int]] = []
-    for i, row in enumerate(gains):
-        if row:
-            heapq.heappush(heap, (-row[0], i))
+    # heapify construye el montículo en O(N), evitando N inserciones O(log N).
+    heap: list[tuple[float, int]] = [
+        (-row[0], i) for i, row in enumerate(gains) if row
+    ]
+    heapq.heapify(heap)
 
     selected: list[float] = []
     for _ in range(int(budget)):
-        neg_gain, i = heapq.heappop(heap)
+        neg_gain, i = heap[0]
         gain = -neg_gain
         selected.append(gain)
         allocation[i] += 1
         next_index = allocation[i]
         if next_index < len(gains[i]):
-            heapq.heappush(heap, (-gains[i][next_index], i))
+            # El nodo sigue teniendo marginal disponible: sustituir la raíz
+            # requiere un solo ajuste del heap, como heapreplace en la referencia.
+            heapq.heapreplace(heap, (-gains[i][next_index], i))
+        else:
+            heapq.heappop(heap)
 
     return AllocationResult(tuple(allocation), math.fsum(selected), tuple(selected))
 
