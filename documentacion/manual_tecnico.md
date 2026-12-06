@@ -144,6 +144,7 @@ Las estructuras específicas y la interpretación de estos casos se describen en
 | `simulacion_multirronda.py` | Simulación con fallas y efectos entre rondas. |
 | `verificacion_independiente.py` | Revisión independiente de restricciones y objetivos de G2. |
 | `ejecutor_casos.py` | Punto de entrada unificado para archivos JSON. |
+| `lote_casos.py` | Ejecución masiva, perfilado y resumen de múltiples JSON. |
 
 ## 7. Pruebas
 
@@ -216,7 +217,7 @@ El ejecutor produce un informe JSON y un expediente automático con `entrada.jso
 
 La verificación comprueba factibilidad y consistencia según las reglas codificadas. No prueba que toda solución heurística sea óptima ni añade garantías de aproximación.
 
-La interfaz tiene navegación entre «Ejecutar caso» e «Historial y experimentos». Permite filtrar ejecuciones por variante, inspeccionar el JSON original y el informe, y consultar los CSV de benchmarks.
+La interfaz tiene navegación entre «Ejecutar caso», «Lote de JSON» e «Historial y experimentos». Permite cargar varios archivos, revisar estados, descargar el resumen CSV, filtrar ejecuciones por variante, inspeccionar entradas e informes y consultar benchmarks.
 
 Consulta [diagramas.md](diagramas.md) para los diagramas de arquitectura, flujo de ejecución y modelos.
 
