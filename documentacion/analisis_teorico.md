@@ -84,7 +84,7 @@ Las referencias exactas crecen combinatoriamente. Los benchmarks registran tama√
 
 Los datos de `datos/sinteticos/` son instancias sint√©ticas generadas con semillas registradas. No son mediciones de una red real. Para reproducir el banco:
 
-\`\`\`bash
+```bash
 python -m experimentos.generar_datos_vecinales
 python -m experimentos.benchmark_vecinal_ampliado --repetitions 3 --seed 2026
-\`\`\`
+```
