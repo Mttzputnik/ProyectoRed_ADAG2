@@ -56,8 +56,10 @@ main.py
   ├── src/selection_variants.py implementa algoritmos A y B para G2-V1
   ├── src/verification.py   verifica independientemente V1, V2 y V3
   ├── src/g2_runner.py      coordina la ejecución unificada de G2
-  ├── src/g2.py             adapta y resuelve G2 variante 1
-  └── src/g2_variant2.py   optimiza G2 variante 2 con programación dinámica
+  ├── src/g2.py                adapta y resuelve G2 variante 1
+  ├── src/g2_variant2.py       optimiza G2-V2 mediante programación dinámica
+  ├── src/g2_variant2_greedy.py compara la estrategia secuencial de V2
+  └── src/g2_variant3.py       resuelve los modelos de interacción en grafo
 
 experiments/benchmark.py   mide tiempos en instancias sintéticas
 tests/test_algorithms.py       verifica contratos y propiedades básicas
@@ -105,7 +107,7 @@ El experimento compara el voraz por razón, A y B contra la referencia exacta en
 2. `greedy_max_coverage` devuelve los identificadores seleccionados, la cobertura y la ganancia marginal aportada en cada paso.
 3. Se extraen las filas marginales de los nodos seleccionados y `greedy_allocate` distribuye exactamente el presupuesto solicitado.
 4. `exact_max_coverage` calcula una referencia óptima por enumeración para la instancia pequeña de demostración.
-5. `run_rounds` simula fallos, vuelve a seleccionar nodos y reparte el presupuesto en cada ronda.
+5. `run_rounds` simula fallos, vuelve a seleccionar nodos y reparte el presupuesto en cada ronda. El parámetro opcional `node_total_capacities` permite imponer un tope acumulado por nodo; la salida de cada ronda incluye `cumulative_allocation`.
 
 ## 4. Contratos de datos y esquemas
 
