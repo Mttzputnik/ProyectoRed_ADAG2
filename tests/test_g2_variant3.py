@@ -1,0 +1,51 @@
+"""Pruebas de G2 variante 3 y de los supuestos de interacción documentados."""
+import json
+import unittest
+from pathlib import Path
+
+from src.g2_variant3 import solve_g2_variant3, validate_g2_variant3
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = ROOT / "data" / "segundaEntrega" / "g2" / "variante_3.json"
+
+
+class G2Variant3Tests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with DATA_PATH.open("r", encoding="utf-8") as file:
+            cls.data = json.load(file)
+
+    def test_json_docente_es_valido(self):
+        validate_g2_variant3(self.data)
+
+    def test_aditivo_voraz_alcanza_el_optimo_del_modelo_propuesto(self):
+        result = solve_g2_variant3(self.data).additive
+        self.assertTrue(result.greedy_is_optimal)
+        self.assertEqual(result.greedy.allocation, (0, 1, 1, 1, 2, 0, 1, 1, 1, 0))
+        self.assertEqual(result.exact.allocation, result.greedy.allocation)
+        self.assertEqual(result.exact.total_utility, 118)
+        self.assertEqual(result.greedy.budget_used, 8)
+
+    def test_competencia_reproduce_la_pista_del_leeme(self):
+        result = solve_g2_variant3(self.data).competition
+        self.assertFalse(result.greedy_is_optimal)
+        self.assertEqual(result.greedy.total_utility, 16)
+        self.assertEqual(result.exact.total_utility, 18)
+        self.assertEqual(result.exact.allocation[8], 2)
+
+    def test_rechaza_arista_duplicada_en_sentido_inverso(self):
+        malformed = json.loads(json.dumps(self.data))
+        malformed["aditivo"]["grafo"].append({"u": "N02", "v": "N01"})
+        with self.assertRaisesRegex(ValueError, "arista duplicada"):
+            validate_g2_variant3(malformed)
+
+    def test_rechaza_utilidad_no_concava(self):
+        malformed = json.loads(json.dumps(self.data))
+        malformed["aditivo"]["nodos"][0]["utilidad"] = [0, 2, 5, 6]
+        with self.assertRaisesRegex(ValueError, "discretamente cóncava"):
+            validate_g2_variant3(malformed)
+
+
+if __name__ == "__main__":
+    unittest.main()
