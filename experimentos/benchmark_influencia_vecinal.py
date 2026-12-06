@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse,csv,itertools,math,random,statistics,time,tracemalloc
 from pathlib import Path
-from algoritmos.asignacion_influencia_vecinal import build_neighbors,greedy_neighbor_allocate,exact_neighbor_allocate
+from algoritmos.asignacion_influencia_vecinal import build_neighbors,greedy_neighbor_allocate,local_search_neighbor_allocate,exact_neighbor_allocate,concave_tangent_upper_bound
 
 def _instance(n,density,fraction,seed):
     rng=random.Random(seed); coeff=[rng.uniform(.5,2.5) for _ in range(n)]
@@ -28,15 +28,19 @@ def run_campaign(output_dir="resultados",repetitions=5,seed=2026,sizes=(5,8,12,1
         s=seed+n*1009+int(d*1000)*31+int(f*100)+int(a*10000)
         coeff,graph,caps,budget=_instance(n,d,f,s)
         greedy,gt,gm=_measure(lambda:greedy_neighbor_allocate(coeff,graph,caps,budget,alpha=a),repetitions)
+        local,lt,lm=_measure(lambda:local_search_neighbor_allocate(coeff,graph,caps,budget,alpha=a),repetitions)
+        upper=concave_tangent_upper_bound(greedy.allocation,coeff,graph,caps,budget,alpha=a)
         states=math.prod(min(c,budget)+1 for c in caps); exact=None
         if states<=exact_limit:
             exact,et,em=_measure(lambda:exact_neighbor_allocate(coeff,graph,caps,budget,alpha=a,max_allocations=exact_limit),repetitions)
         else: et,em="",""
         common={"variant":"V3_INFLUENCIA_VECINAL","n":n,"edges":sum(map(len,graph))//2,"density":d,
                 "budget_fraction":f,"budget":budget,"alpha":a,"state_space_upper_bound":states,
-                "seed":s,"repetitions":repetitions,"exact_available":exact is not None}
+                "continuous_upper_bound":upper,"seed":s,"repetitions":repetitions,"exact_available":exact is not None}
         ratio=greedy.total_utility/exact.total_utility if exact and exact.total_utility else ""
+        local_ratio=local.total_utility/exact.total_utility if exact and exact.total_utility else ""
         rows.append({**common,"algorithm":"lazy_greedy","utility":greedy.total_utility,"seconds_median":gt,"peak_memory_bytes":gm,"ratio_to_exact":ratio})
+        rows.append({**common,"algorithm":"local_search","utility":local.total_utility,"seconds_median":lt,"peak_memory_bytes":lm,"ratio_to_exact":local_ratio})
         if exact: rows.append({**common,"algorithm":"exact_enumeration","utility":exact.total_utility,"seconds_median":et,"peak_memory_bytes":em,"ratio_to_exact":1.0})
     out=Path(output_dir); out.mkdir(parents=True,exist_ok=True); path=out/"benchmark_influencia_vecinal.csv"
     with path.open("w",newline="",encoding="utf-8-sig") as f:
