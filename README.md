@@ -102,6 +102,14 @@ Ejecutar el ejemplo principal:
 python main.py
 ```
 
+Resolver G2 variante 1:
+
+```bash
+python -m src.g2
+```
+
+El comando también acepta una ruta JSON como argumento. Imprime la selección voraz, la traza de cobertura y presupuesto, y una referencia exacta por enumeración para este conjunto pequeño.
+
 El programa muestra una demostración de selección voraz, comparación con el óptimo exacto en una instancia pequeña, reparto del presupuesto y simulación de cinco rondas.
 
 ## Pruebas
@@ -121,6 +129,7 @@ Las pruebas cubren, entre otros aspectos:
 - Comparación del resultado voraz con el óptimo exacto.
 - Respeto del presupuesto en la variante con costos.
 - Reproducibilidad de la simulación cuando se utiliza la misma semilla.
+- Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
 - Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
 
 ### Evidencia de ejecución
@@ -173,10 +182,12 @@ ProyectoRed_ADAG2/
 │   ├── allocation.py       # Asignación de presupuesto
 │   ├── selection.py        # Algoritmos de selección
 │   ├── simulation.py       # Simulación por rondas
+│   ├── g2.py                # Adaptador y resolución de G2 variante 1
 │   ├── instances.py        # Generación de instancias sintéticas
 │   └── __init__.py
 ├── tests/
-│   └── test_algorithms.py  # Pruebas unitarias
+│   ├── test_algorithms.py  # Pruebas de algoritmos base
+│   └── test_g2.py          # Pruebas de G2 variante 1
 ├── experiments/
 │   └── benchmark.py        # Experimentos de rendimiento
 ├── docs/
@@ -184,7 +195,6 @@ ProyectoRed_ADAG2/
 │   └── manual_tecnico.md   # Arquitectura, contratos y operación
 ├── main.py                 # Ejecución de demostración y trazas
 ├── requirements.txt
-├── ANALISIS_TEORICO.md     # Copia del análisis teórico
 └── README.md
 ```
 
