@@ -10,7 +10,7 @@ from algoritmos.variantes_cobertura_costos import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CASE = ROOT / "datos" / "administrados" / "costos_participacion.json"
+CASE = ROOT / "datos" / "suministrados" / "costos_participacion.json"
 
 
 class BudgetedCoverageVariantsTests(unittest.TestCase):
