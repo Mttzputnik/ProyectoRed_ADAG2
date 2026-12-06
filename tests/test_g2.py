@@ -5,7 +5,7 @@ from pathlib import Path
 from src.g2 import load_g2_variant1, solve_g2_variant1, validate_g2_variant1
 
 
-DATA_PATH = Path(__file__).parents[1] / "data" / "segundaEntrega" / "g2" / "variante_1.json"
+DATA_PATH = Path(__file__).parents[1] / "datos" / "administrados" / "costos_participacion.json"
 
 
 class G2Variant1Tests(unittest.TestCase):
