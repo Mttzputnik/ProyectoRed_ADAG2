@@ -38,6 +38,13 @@ class G2Variant1Tests(unittest.TestCase):
         self.assertGreaterEqual(result.exact_coverage, result.coverage)
         self.assertLessEqual(result.exact_cost, result.budget)
 
+    def test_can_skip_exact_reference_for_large_instances(self):
+        result = solve_g2_variant1(self.data, exact_max_nodes=0)
+        self.assertIsNone(result.exact_selected)
+        self.assertIsNone(result.exact_cost)
+        self.assertIsNone(result.exact_coverage)
+        self.assertEqual(result.coverage, 12)
+
     def test_rejects_duplicate_node_ids(self):
         malformed = json.loads(json.dumps(self.data))
         malformed["nodos"][1]["id"] = malformed["nodos"][0]["id"]
