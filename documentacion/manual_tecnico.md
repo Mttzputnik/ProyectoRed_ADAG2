@@ -121,7 +121,7 @@ La enumeración exacta es exponencial y solo debe usarse con instancias pequeña
 ### Benchmark de G2-V1
 
 ```bash
-python -m experimentos.benchmark_complejidad_cobertura_costos --repetitions 5 --seed 2026
+python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 ```
 
 El experimento compara el voraz por razón, A y B contra la referencia exacta en instancias sintéticas. Exporta `resultados/benchmark_cobertura_costos.csv`, con parámetros, semilla, cobertura, costo, razón observada y mediana de tiempo.
@@ -380,5 +380,5 @@ En el escenario aditivo, el modelo es separable y discretamente cóncavo bajo la
 Pruebas específicas:
 
 ```bash
-python -m unittest discover -s pruebas -p "test_optimizacion_interacciones_grafo.py" -v
+python -m unittest discover -s pruebas -p "test_interacciones_grafo.py" -v
 ```
