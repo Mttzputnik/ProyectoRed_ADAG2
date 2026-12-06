@@ -96,7 +96,8 @@ def greedy_budgeted_coverage(sets_by_node: Mapping[Hashable, set], costs: Mappin
         feasible = [n for n in remaining if spent + costs[n] <= budget]
         if not feasible:
             break
-        node = max(feasible, key=lambda n: (len(sets_by_node[n] - covered) / costs[n], -costs[n]))
+        # max conserva el primer candidato en empates: orden de entrada estable.
+        node = max(feasible, key=lambda n: len(sets_by_node[n] - covered) / costs[n])
         gain = len(sets_by_node[node] - covered)
         if gain <= 0:
             break
