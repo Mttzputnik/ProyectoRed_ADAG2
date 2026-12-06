@@ -113,7 +113,7 @@ Streamlit inicia un servidor local y muestra la dirección en la terminal. La co
 
 ## 5. Datos de entrada
 
-Los archivos administrados están en `datos/suministrados/`:
+Los archivos suministrados están en `datos/suministrados/`:
 
 | Archivo | Variante | Contenido |
 |---|---|---|
