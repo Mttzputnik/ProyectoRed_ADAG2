@@ -18,7 +18,7 @@ from .optimizacion_rondas_fallas import solve_g2_variant2
 from .heuristica_secuencial_rondas import solve_g2_variant2_greedy
 from .optimizacion_interacciones_grafo import solve_g2_variant3
 from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
-from .evidencias import save_execution_evidence\nfrom .evidencias import save_execution_evidence
+from .evidencias import save_execution_evidence
 
 
 def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
