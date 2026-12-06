@@ -107,7 +107,10 @@ def validate_g2_variant2(data: Mapping[str, Any]) -> None:
             raise ValueError(f"Hay identificadores duplicados o desconocidos en ronda {round_index}")
 
 
-def solve_g2_variant2(data: Mapping[str, Any]) -> G2Variant2Result:
+def solve_g2_variant2(
+    data: Mapping[str, Any], *, max_states: int = 1_000_000,
+    max_transitions: int = 10_000_000,
+) -> G2Variant2Result:
     """Optimiza conjuntamente participantes y asignaciones de todas las rondas.
 
     Cada estado representa las unidades acumuladas por nodo. La recurrencia prueba
@@ -116,6 +119,9 @@ def solve_g2_variant2(data: Mapping[str, Any]) -> G2Variant2Result:
     su asignación acumulada final.
     """
     validate_g2_variant2(data)
+    for name, limit in (("max_states", max_states), ("max_transitions", max_transitions)):
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise ValueError(f"{name} debe ser un entero positivo")
     params = data["parametros"]
     nodes = data["nodos"]
     ids = tuple(node["id"] for node in nodes)
@@ -168,6 +174,8 @@ def solve_g2_variant2(data: Mapping[str, Any]) -> G2Variant2Result:
 
         yield from visit(0, 0, budget_left)
 
+    explored_transitions = 0
+
     @lru_cache(maxsize=None)
     def best_from(
         round_index: int,
@@ -175,6 +183,11 @@ def solve_g2_variant2(data: Mapping[str, Any]) -> G2Variant2Result:
         budget_left: int,
     ):
         """Devuelve utilidad futura, gasto futuro y calendario óptimos."""
+        if best_from.cache_info().currsize >= max_states:
+            raise ValueError(
+                f"La búsqueda exacta superó max_states={max_states}; "
+                "aumenta el límite o utiliza una instancia más pequeña"
+            )
         if round_index == len(active_by_round):
             return 0, 0, ()
 
@@ -187,6 +200,13 @@ def solve_g2_variant2(data: Mapping[str, Any]) -> G2Variant2Result:
         best_schedule: tuple[tuple[int, ...], ...] = ()
 
         for action in round_actions(live_indices, state, active, budget_left):
+            nonlocal explored_transitions
+            explored_transitions += 1
+            if explored_transitions > max_transitions:
+                raise ValueError(
+                    f"La búsqueda exacta superó max_transitions={max_transitions}; "
+                    "aumenta el límite o utiliza una instancia más pequeña"
+                )
             spent_round = sum(action)
             next_allocations = {
                 node_index: state[position] + action[node_index]
@@ -271,8 +291,14 @@ def main() -> None:
         default="data/segundaEntrega/g2/variante_2.json",
         help="Ruta al JSON de G2 variante 2",
     )
+    parser.add_argument("--max-states", type=int, default=1_000_000)
+    parser.add_argument("--max-transitions", type=int, default=10_000_000)
     args = parser.parse_args()
-    result = solve_g2_variant2(load_g2_variant2(args.input))
+    result = solve_g2_variant2(
+        load_g2_variant2(args.input),
+        max_states=args.max_states,
+        max_transitions=args.max_transitions,
+    )
     print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
 
 
