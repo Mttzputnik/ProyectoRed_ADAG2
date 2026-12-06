@@ -353,7 +353,7 @@ def main() -> None:
     parser.add_argument(
         "input",
         nargs="?",
-        default="datos/administrados/interacciones_grafo.json",
+        default="datos/suministrados/interacciones_grafo.json",
         help="Ruta al JSON de G2 variante 3",
     )
     parser.add_argument(
