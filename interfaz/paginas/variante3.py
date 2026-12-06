@@ -31,6 +31,14 @@ def render_neighbor(data: dict, result: dict) -> None:
                   delta=f"{local['total_utility'] - greedy['total_utility']:.5f} vs greedy")
     right.metric("Presupuesto usado", greedy["budget_used"])
     st.metric("Cota superior continua (tangente)", f"{result['continuous_upper_bound']:.5f}")
+    relaxation = result.get("frank_wolfe_relaxation")
+    if relaxation:
+        st.metric("Cota superior Frank-Wolfe", f"{relaxation['upper_bound']:.5f}")
+        st.caption(
+            f"Relajación continua: {relaxation['utility']:.5f} · "
+            f"gap dual: {relaxation['duality_gap']:.3e} · "
+            f"iteraciones: {relaxation['iterations']}"
+        )
     if exact:
         st.metric("Óptimo exacto", f"{exact['total_utility']:.5f}")
         if exact["total_utility"] > 0:
@@ -56,3 +64,50 @@ def render_neighbor(data: dict, result: dict) -> None:
                            "exacto": exact["allocation"][i]}
                           for i, node in enumerate(data["nodos"])],
                          use_container_width=True, hide_index=True)
+
+
+def render_neighbor_rounds(result: dict) -> None:
+    """Visualiza la extensión experimental vecinal con fallas por ronda."""
+    st.subheader("G2 · V3 — influencia vecinal multirronda (experimental)")
+    st.caption("Modelo independiente: cada ronda resuelve sobre el subgrafo activo y consume capacidades acumuladas.")
+    st.metric("Unidades asignadas", result["total_allocated"])
+    st.write({"semilla": result["seed"], "alpha": result["alpha"],
+              "probabilidad de falla": result["failure_probability"]})
+    rows = []
+    for round_data in result["rounds"]:
+        rows.append({
+            "Ronda": round_data["round"],
+            "Nodos activos": len(round_data["active_nodes"]),
+            "Utilidad": round_data["round_utility"],
+            "Asignación": str(round_data["allocation"]),
+        })
+    st.dataframe(rows, use_container_width=True, hide_index=True)
+    with st.expander("Detalle completo por ronda"):
+        st.json(result["rounds"])
+    st.write("**Asignación acumulada**")
+    st.json(result["cumulative_allocation"])
+
+
+def render_table_neighbor(data: dict, result: dict) -> None:
+    """Presenta los modelos tabulados aditivo/competencia como una variante separada."""
+    st.subheader("G2 · V3 — influencia vecinal con tablas")
+    st.caption("Contrato tabulado independiente. Las fórmulas aditiva y competencia son hipótesis de modelado pendientes de confirmación oficial.")
+    greedy, exact = result["greedy"], result.get("exact")
+    left, middle, right = st.columns(3)
+    left.metric("Subcaso", result["subcaso"].capitalize())
+    middle.metric("Utilidad voraz", f"{greedy['utility']:.4f}")
+    right.metric("Presupuesto usado", result["budget_used"])
+    if exact:
+        st.metric("Referencia exacta", f"{exact['utility']:.4f}")
+        if exact["utility"] > 0:
+            st.caption(f"Calidad greedy/exacto: {greedy['utility'] / exact['utility']:.2%}")
+    else:
+        st.warning(result.get("exact_unavailable_reason", "Óptimo exacto no calculado"))
+    st.dataframe([
+        {"nodo": data["nodos"][i]["id"], "asignación": greedy["allocation"][i],
+         "capacidad": data["nodos"][i]["capacidad"]}
+        for i in range(len(data["nodos"]))
+    ], use_container_width=True, hide_index=True)
+    render_graph(data)
+    with st.expander("Traza de asignaciones"):
+        st.dataframe(greedy["trace"], use_container_width=True, hide_index=True)

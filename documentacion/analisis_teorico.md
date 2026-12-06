@@ -1,95 +1,99 @@
 # Análisis teórico
 
-Este documento resume los modelos matemáticos y las garantías que aplican a los algoritmos principales. Las garantías se atribuyen únicamente cuando se cumplen sus hipótesis.
+Este documento distingue las garantías demostradas para cada formulación. Los resultados empíricos, los supuestos del equipo y las garantías teóricas se presentan por separado.
 
-## 1. Asignación discreta de presupuesto
+## 1. Asignación discreta separable
 
-Cada nodo (i) dispone de una secuencia finita de ganancias marginales (g_i(1),ldots,g_i(m_i)). La utilidad de asignarle (x_i) unidades es:
+Cada nodo (i) dispone de marginales no negativas y no crecientes (g_i(1),\ldots,g_i(m_i)). La utilidad es
 
-[
-u_i(x_i)=sum_{j=1}^{x_i}g_i(j),qquad u_i(0)=0.
-]
+\[
+u_i(x_i)=\sum_{j=1}^{x_i}g_i(j),\qquad u_i(0)=0.
+\]
 
-El problema consiste en maximizar:
+Se maximiza \(\sum_i u_i(x_i)\), sujeto a \(\sum_i x_i=B\), \(0\le x_i\le m_i\) y \(x_i\in\mathbb Z\). El max-heap selecciona en cada paso la mayor marginal disponible. Por el carácter de prefijo de las marginales y un argumento de intercambio, el algoritmo es óptimo bajo las hipótesis indicadas.
 
-[
-max sum_{i=1}^{N}u_i(x_i)
-quad	ext{sujeto a}quad
-sum_i x_i=B,quad 0le x_ile m_i,quad x_iinmathbb Z.
-]
-
-**Hipótesis:** las marginales son finitas, no negativas y no crecientes. El presupuesto debe satisfacer (0le Blesum_i m_i).
-
-**Algoritmo:** un max-heap mantiene la siguiente marginal disponible de cada nodo. En cada paso se asigna una unidad al nodo con mayor marginal y se incorpora su siguiente marginal, si existe.
-
-**Optimalidad:** las asignaciones válidas corresponden a prefijos de las secuencias marginales. Si una solución no contiene una marginal mayor disponible, se puede intercambiar una unidad asignada con menor ganancia por esa marginal sin disminuir la utilidad. Aplicando el intercambio sucesivamente, se obtiene la solución del heap. Por tanto, bajo las hipótesis anteriores, el algoritmo es óptimo.
-
-**Complejidad:** validar las filas cuesta (O(M)), donde (M=sum_i m_i). La inicialización cuesta (O(N)) y las (B) asignaciones cuestan (O(Blog(N+1))). En total:
-
-[
-O(N+M+Blog(N+1))
-]
-
-El verificador por fuerza bruta enumera vectores factibles y solo es apropiado para instancias pequeñas.
+Validar las marginales cuesta \(O(M)\), donde \(M=\sum_i m_i\). La inicialización cuesta \(O(N)\) y las \(B\) asignaciones cuestan \(O(B\log(N+1))\).
 
 ## 2. Maximum Coverage
 
-Sea (U) un universo finito y (S_isubseteq U) el conjunto asociado a cada nodo. Para una selección (A):
+Para universo finito \(U\) y conjuntos \(S_i\subseteq U\), la cobertura de una selección \(A\) es
 
-[
-f(A)=left|igcup_{iin A}S_iight|.
-]
+\[
+f(A)=\left|\bigcup_{i\in A}S_i\right|.
+\]
 
-Se busca maximizar (f(A)) con (|A|le k) (o exactamente (k), como completa la implementación). La función es normalizada, no negativa, monótona y submodular: añadir un nodo cubre menos elementos nuevos cuanto mayor sea el conjunto ya seleccionado.
+La función es normalizada, no negativa, monótona y submodular. Bajo restricción de cardinalidad \(|A|\le k\), el greedy de máxima ganancia marginal alcanza
 
-El voraz escoge en cada iteración el nodo con mayor ganancia marginal. Para Maximum Coverage monótono submodular con restricción de cardinalidad:
+\[
+f(A_{greedy})\ge (1-1/e)f(A^*)\approx0.632f(A^*).
+\]
 
-[
-f(A_{	ext{greedy}})ge (1-1/e)f(A^*)approx0.632f(A^*).
-]
+Esta garantía no se traslada automáticamente a restricciones de costos ni a modelos con interacciones.
 
-La cota corresponde a esta formulación; no debe trasladarse sin demostración a variantes con costos o interacciones.
+## 3. NP-dureza
 
-**Complejidad:** hasta (k) iteraciones y (N) candidatos por iteración, es decir, (O(Nk)) evaluaciones marginales. El costo de cada evaluación depende del tamaño de los conjuntos. La referencia exacta enumera (inom Nk) subconjuntos y es exponencial.
+La versión de decisión de Maximum Coverage es NP-completa. La transformación a selección de nodos crea un nodo por conjunto y conserva elementos, cardinalidad y umbral; por tanto conserva la respuesta. La decisión correspondiente es NP-difícil y pertenece a NP porque una selección se verifica en tiempo polinomial.
 
-## 3. NP-dureza de Maximum Coverage
+## 4. G2-V1: costos de participación
 
-Consideramos la versión de decisión: dados (U), los conjuntos (S_1,ldots,S_N), un límite (k) y un umbral (q), decidir si existe una selección de a lo sumo (k) conjuntos cuya unión tenga tamaño al menos (q).
+La selección debe respetar \(\sum_{i\in A}c_i\le C\). El proyecto compara voraz por razón, algoritmos A/B y referencia exacta para instancias pequeñas. No se atribuye automáticamente la garantía de Maximum Coverage por cardinalidad a esta formulación presupuestada.
 
-La transformación a selección de nodos crea un nodo por conjunto y conserva exactamente sus elementos, el límite (k) y el umbral (q). Una selección factible en el problema original corresponde a los nodos homónimos en el transformado, y viceversa. La utilidad es la misma cardinalidad de la unión. La transformación conserva la respuesta y requiere tiempo lineal en la representación explícita de los conjuntos. Como Maximum Coverage de decisión es NP-completo, la decisión de selección de nodos es NP-difícil (y pertenece a NP porque una selección puede verificarse en tiempo polinomial).
+## 5. G2-V2: rondas y fallas
 
-## 4. Variante con costos (G2-V1)
+La formulación implementada usa presupuesto compartido entre rondas y capacidades acumuladas por nodo. Los nodos fallidos no reciben asignación en la ronda correspondiente. La optimización exacta aplica límites de estados y transiciones; la heurística secuencial es una alternativa comparativa, no un resultado exacto.
 
-Cada nodo tiene costo positivo (c_i) y el subconjunto seleccionado debe satisfacer:
+El acoplamiento temporal impide extender sin demostración la garantía clásica de Maximum Coverage a la utilidad conjunta de todas las rondas.
 
-[
-sum_{iin A}c_ile C.
-]
+## 6. G2-V3: escenarios aditivo y competencia
 
-El proyecto implementa un voraz por razón ganancia marginal/costo, además de los algoritmos A y B y una referencia exacta para instancias pequeñas. Son estrategias implementadas para la variante presupuestada. **No se atribuye aquí una garantía automática de (1-1/e)**: la garantía de cardinalidad no cubre por sí sola restricciones de costos, y una garantía presupuestada requiere el algoritmo y las hipótesis precisas.
+Los modelos aditivo y competencia se mantienen como contratos independientes con sus parámetros y objetivos propios. Las ecuaciones implementadas son supuestos explícitos del equipo cuando la especificación externa no determina una fórmula completa. En consecuencia, no se atribuye a la competencia una razón de aproximación no demostrada.
 
-## 5. Simulación por rondas
+## 7. G2-V3 adicional: influencia vecinal ponderada
 
-La simulación ejecuta (T) rondas. Cada nodo falla de manera independiente con probabilidad (p); los nodos que fallan se excluyen de la selección en esa ronda. Se aplica selección de cobertura voraz con cupo (k) y luego se distribuye el presupuesto disponible.
+El contrato `variante_3_vecinal` define
 
-La asignación de una ronda puede modificar las ganancias marginales de los vecinos en la ronda siguiente mediante el factor de influencia configurado. La semilla permite reproducir el escenario aleatorio. El acoplamiento entre nodos y rondas implica que la garantía clásica de Maximum Coverage no se extiende automáticamente a la utilidad temporal conjunta.
+\[
+y_i=x_i+\alpha\sum_{j\in N(i)}w_{ij}x_j,\qquad
+F(\mathbf{x})=\sum_i a_i\log(1+y_i).
+\]
 
-## 6. G2-V2: optimización exacta con fallas
+Con \(a_i>0\), \(w_{ij}\ge0\), \(\alpha\ge0\) y restricciones de capacidad y presupuesto, cada término es creciente y cóncavo como composición de log con una función afín no negativa. La función satisface diminishing returns en la retícula entera. Para esta formulación, el greedy de unidades bajo presupuesto uniforme y capacidades individuales dispone de la garantía \(1-1/e\) de maximización monótona DR-submodular. Esta afirmación no cubre los escenarios de competencia ni costos arbitrarios.
 
-El ejecutor de G2-V2 interpreta el presupuesto como un total compartido durante las rondas y la capacidad por nodo como límite acumulado. Los nodos declarados como fallidos en una ronda no reciben asignación en ella. La búsqueda considera distribuciones factibles y conserva el mejor resultado para cada estado acumulado.
+La búsqueda local acepta transferencias de una unidad que mejoran estrictamente el objetivo. Termina en un óptimo local respecto a ese vecindario, no necesariamente global. El exacto por enumeración sí obtiene el óptimo global si completa la exploración; de lo contrario informa que el límite se excedió.
 
-La referencia exacta puede crecer con el producto de las capacidades y el número de rondas. Por eso la implementación aplica límites configurables de estados y transiciones. Si se alcanza un límite, se informa el problema en vez de presentar una solución exacta parcial.
+### Relajación continua y Frank-Wolfe
 
-La heurística secuencial es una alternativa comparativa; no debe confundirse con el resultado del optimizador exacto.
+Se relaja \(x_i\in\mathbb Z\) a \(z_i\in\mathbb R\) manteniendo \(0\le z_i\le c_i\) y \(\sum_i z_i\le B\). La función logarítmica es cóncava, por lo que cada plano tangente domina globalmente al objetivo:
 
-## 7. G2-V3: interacciones en grafos
+\[
+F(\mathbf{z})\le F(\mathbf{x})+
+\nabla F(\mathbf{x})^T(\mathbf{z}-\mathbf{x}).
+\]
 
-La formulación de G2-V3 está documentada en [modelo_interacciones_grafo.md](modelo_interacciones_grafo.md). El enunciado describe escenarios aditivo y de competencia, pero no especifica ecuaciones suficientes para reconstruir las funciones objetivo. Por esa razón, las ecuaciones implementadas son supuestos explícitos del equipo.
+Maximizar ese plano sobre el politopo factible es un problema lineal y produce una cota superior válida del óptimo continuo y del entero. El módulo Frank-Wolfe mejora iterativamente el punto de tangencia y conserva la menor cota encontrada. El gap dual registrado es el gap del oráculo lineal de Frank-Wolfe; la parada por tolerancia es aproximada y no debe presentarse como una prueba de convergencia exacta si se alcanza el máximo de iteraciones.
 
-En el escenario aditivo, el modelo propuesto se separa por nodos y mantiene marginales discretamente cóncavas bajo las validaciones, por lo que el reparto voraz es óptimo para ese modelo. En competencia se penalizan contribuciones solapadas entre nodos adyacentes; no se afirma optimalidad ni razón de aproximación para el voraz. La enumeración exacta es una referencia para instancias pequeñas.
+La relajación usa específicamente \(g(y)=\log(1+y)\). No acepta silenciosamente una función cóncava arbitraria.
 
-## 8. Interpretación de los experimentos
+## 8. Extensión experimental vecinal multirronda
 
-Los benchmarks generan instancias sintéticas con semillas explícitas y registran tiempos y métricas de cada ejecución. Los tiempos dependen del equipo y del entorno; no son una demostración de una cota asintótica ni resultados de una red real.
+El contrato `variante_3_vecinal_multirronda` resuelve cada ronda sobre el subgrafo activo, genera fallas reproducibles mediante semilla y consume capacidades acumuladas. Es una extensión experimental nueva; no reemplaza G2-V2 ni demuestra equivalencia con la simulación existente. Sus resultados deben analizarse como un modelo separado.
 
-Para reportar resultados se debe indicar tamaño de entrada, parámetros, semilla, número de repeticiones, versión de Python y unidad de tiempo. Los resultados de benchmarks sintéticos deben distinguirse de los resultados de casos JSON administrados.
+## 9. Complejidad y experimentación
+
+Las referencias exactas crecen combinatoriamente. Los benchmarks registran tamaño, densidad, presupuesto, semilla, repeticiones, tiempos medianos, reevaluaciones y, cuando se puede calcular, calidad frente al exacto. Los ajustes de regresión son descriptivos de la campaña observada, no pruebas de cotas asintóticas.
+
+Los datos de `datos/sinteticos/` son instancias sintéticas generadas con semillas registradas. No son mediciones de una red real. Para reproducir el banco:
+
+```bash
+python -m experimentos.generar_datos_vecinales
+python -m experimentos.benchmark_vecinal_ampliado --repetitions 3 --seed 2026
+```
+
+
+## 10. Modelo tabulado aditivo/competencia
+
+El contrato `variante_3_vecinal_tabla` conserva dos subcasos independientes. En el aditivo, la utilidad propuesta es `sum_i u_i(x_i) + gamma * sum_i sum_{j vecino de i} h(x_j)`. Al reordenar la doble suma, se obtiene una función separable `sum_j [u_j(x_j) + gamma * grado(j) * h(x_j)]`. Si las tablas son crecientes y cóncavas, el greedy de marginales es óptimo por el argumento de intercambio de la asignación separable.
+
+En competencia, la entrada efectiva es `y_i = max(0, x_i - gamma * sum_{j vecino de i} x_j)` y la utilidad es `sum_i u_i(y_i)`. Las ganancias marginales pueden aumentar tras una asignación vecina; por ello se recalculan todos los candidatos y no se usa lazy greedy. El algoritmo voraz se detiene si ninguna unidad tiene ganancia positiva. El exacto enumera repartos con presupuesto **a lo sumo** B porque usar todo el presupuesto puede reducir la utilidad. No se atribuye garantía de aproximación al greedy de competencia.
+
+Ambos subcasos son hipótesis de modelado tabuladas, documentadas como tales y separadas del modelo logarítmico ponderado. La interpolación entre entradas de tabla es lineal y el valor se mantiene constante tras el último punto.

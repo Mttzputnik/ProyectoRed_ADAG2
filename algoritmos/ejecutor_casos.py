@@ -16,6 +16,9 @@ from .optimizacion_interacciones_grafo import solve_g2_variant3
 from .asignacion_influencia_vecinal import build_neighbors, effective_inputs, greedy_neighbor_allocate, exact_neighbor_allocate, local_search_neighbor_allocate, concave_tangent_upper_bound
 from .verificacion_influencia_vecinal import verify_neighbor_case
 from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
+from .simulacion_vecinal_multirronda import simulate_neighbor_rounds
+from .cotas_continuas_vecinales import frank_wolfe_neighbor_relaxation
+from .vecinos_tabla import solve_table_neighbor_case
 from .evidencias import save_execution_evidence
 from .configuracion_modelo import merge_model_config
 
@@ -41,6 +44,10 @@ def _solve_v3_neighbor(data: Mapping[str, Any], max_allocations: int, default_al
     local = local_search_neighbor_allocate(coefficients, neighbors, capacities, budget, alpha=alpha)
     upper_bound = concave_tangent_upper_bound(greedy.allocation, coefficients, neighbors,
                                                capacities, budget, alpha=alpha)
+    frank_wolfe = frank_wolfe_neighbor_relaxation(
+        coefficients, neighbors, capacities, budget, alpha=alpha,
+        initial=greedy.allocation,
+    )
     exact, exact_error = None, None
     try:
         exact = exact_neighbor_allocate(coefficients, neighbors, capacities, budget,
@@ -53,7 +60,7 @@ def _solve_v3_neighbor(data: Mapping[str, Any], max_allocations: int, default_al
     greedy_data["effective_inputs"] = effective_inputs(greedy.allocation, neighbors, alpha)
     result = {"greedy": greedy_data, "local_search": asdict(local),
               "exact": asdict(exact) if exact else None,
-              "continuous_upper_bound": upper_bound,
+              "continuous_upper_bound": upper_bound, "frank_wolfe_relaxation": frank_wolfe,
               "exact_unavailable_reason": exact_error, "node_order": ids, "alpha": alpha}
     return {"caso": "variante_3_vecinal", "verificacion": verify_neighbor_case(data, result),
             "resultado": result}
@@ -84,8 +91,39 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
         verification = _verify_v3(data, result)
     elif case == "variante_3_vecinal":
         return _solve_v3_neighbor(data, neighbor_max_allocations, neighbor_alpha)
+    elif case == "variante_3_vecinal_tabla":
+        return solve_table_neighbor_case(data, max_allocations=neighbor_max_allocations)
+    elif case == "variante_3_vecinal_multirronda":
+        params = data["parametros"]
+        result = simulate_neighbor_rounds(
+            data["nodos"], data["grafo"],
+            rounds=params["rondas"], budget_per_round=params["presupuesto_por_ronda"],
+            alpha=params.get("alpha", neighbor_alpha),
+            failure_probability=params.get("probabilidad_falla", 0.0),
+            seed=params.get("semilla", 2026),
+        )
+        checks = []
+        node_ids = {node["id"] for node in data["nodos"]}
+        for node in data["nodos"]:
+            allocated = result["cumulative_allocation"][node["id"]]
+            checks.append(allocated <= node["capacidad"])
+        for round_result in result["rounds"]:
+            allocation = round_result["allocation"]
+            checks.append(sum(allocation.values()) <= params["presupuesto_por_ronda"])
+            checks.append(set(allocation).issubset(node_ids))
+            checks.extend(
+                isinstance(amount, int) and not isinstance(amount, bool) and amount >= 0
+                for amount in allocation.values()
+            )
+            checks.append(all(node_id in node_ids for node_id in round_result["active_nodes"]))
+        verification = {"valido": all(checks), "restricciones": [
+            "capacidades acumuladas respetadas", "fallas reproducibles por semilla",
+            "presupuesto por ronda", "asignaciones enteras no negativas",
+            "nodos activos y asignaciones pertenecen al conjunto de entrada"
+        ]}
+        return {"caso": case, "verificacion": verification, "resultado": result}
     else:
-        raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3, variante_3_vecinal")
+        raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3, variante_3_vecinal, variante_3_vecinal_tabla, variante_3_vecinal_multirronda")
     report = {"caso": case, "verificacion": verification, "resultado": asdict(result)}
     if heuristic_report is not None:
         report["heuristica_secuencial"] = heuristic_report

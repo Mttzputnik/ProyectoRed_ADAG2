@@ -33,7 +33,7 @@ class NeighborIntegrationTests(unittest.TestCase):
                                 b.total_utility-1e-9)
     def test_random_small_instances_greedy_never_exceeds_exact(self):
         rng = random.Random(714)
-        for _ in range(20):
+        for _ in range(100):
             n = rng.randint(2, 6)
             edges = [(i, j, rng.uniform(0.1, 1.0))
                      for i in range(n) for j in range(i + 1, n)
@@ -51,6 +51,11 @@ class NeighborIntegrationTests(unittest.TestCase):
             self.assertLessEqual(greedy.total_utility, exact.total_utility + 1e-9)
             self.assertGreaterEqual(local.total_utility, greedy.total_utility - 1e-9)
             self.assertGreaterEqual(upper, exact.total_utility - 1e-9)
+            from algoritmos.cotas_continuas_vecinales import frank_wolfe_neighbor_relaxation
+            relaxation = frank_wolfe_neighbor_relaxation(
+                coeff, graph, caps, budget, alpha=alpha, initial=greedy.allocation, max_iterations=30
+            )
+            self.assertGreaterEqual(relaxation["upper_bound"], exact.total_utility - 1e-8)
 
     def test_negative_alpha_rejected(self):
         d=copy.deepcopy(self.data); d["parametros"]["alpha"]=-.1

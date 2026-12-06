@@ -2,6 +2,7 @@
 from __future__ import annotations
 import sys
 import time
+import copy
 from pathlib import Path
 import streamlit as st
 
@@ -15,7 +16,7 @@ from algoritmos.configuracion_modelo import merge_model_config
 from interfaz.componentes.entrada import load_input
 from interfaz.paginas.variante1 import render as render_v1
 from interfaz.paginas.variante2 import render as render_v2
-from interfaz.paginas.variante3 import render as render_v3, render_neighbor
+from interfaz.paginas.variante3 import render as render_v3, render_neighbor, render_neighbor_rounds, render_table_neighbor
 from interfaz.paginas.experimentos import render as render_experiments
 
 
@@ -23,6 +24,7 @@ def _render_execution() -> None:
     st.title("Proyecto Red · ADAG2")
     st.write("Ejecución, comparación y verificación de las variantes G2.")
     data, source_name = load_input()
+    original_data = copy.deepcopy(data)
     st.caption(f"Entrada: {source_name}")
     with st.sidebar:
         st.header("Parámetros de ejecución")
@@ -70,6 +72,10 @@ def _render_execution() -> None:
         render_v2(result, report.get("heuristica_secuencial", {}).get("resultado"))
     elif report["caso"] == "variante_3_vecinal":
         render_neighbor(data, result)
+    elif report["caso"] == "variante_3_vecinal_multirronda":
+        render_neighbor_rounds(result)
+    elif report["caso"] == "variante_3_vecinal_tabla":
+        render_table_neighbor(data, result)
     else:
         render_v3(data, result)
     with st.expander("Resultado JSON completo"):

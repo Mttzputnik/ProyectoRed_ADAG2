@@ -1,0 +1,205 @@
+{
+  "caso": "variante_3_vecinal",
+  "descripcion": "Instancia sintética reproducible con 16 nodos y densidad objetivo 0.05.",
+  "metadatos_datos": {
+    "origen": "sintetico",
+    "seed": 3692,
+    "n": 16,
+    "density_parameter": 0.05,
+    "budget_fraction": 0.35
+  },
+  "parametros": {
+    "numero_nodos": 16,
+    "presupuesto": 27,
+    "alpha": 0.3
+  },
+  "nodos": [
+    {
+      "id": "N001",
+      "coeficiente": 2.16728,
+      "capacidad": 3
+    },
+    {
+      "id": "N002",
+      "coeficiente": 2.40619,
+      "capacidad": 4
+    },
+    {
+      "id": "N003",
+      "coeficiente": 2.94375,
+      "capacidad": 3
+    },
+    {
+      "id": "N004",
+      "coeficiente": 2.33112,
+      "capacidad": 2
+    },
+    {
+      "id": "N005",
+      "coeficiente": 2.21013,
+      "capacidad": 6
+    },
+    {
+      "id": "N006",
+      "coeficiente": 2.87955,
+      "capacidad": 2
+    },
+    {
+      "id": "N007",
+      "coeficiente": 0.9638,
+      "capacidad": 8
+    },
+    {
+      "id": "N008",
+      "coeficiente": 2.97212,
+      "capacidad": 4
+    },
+    {
+      "id": "N009",
+      "coeficiente": 0.88271,
+      "capacidad": 5
+    },
+    {
+      "id": "N010",
+      "coeficiente": 2.39233,
+      "capacidad": 6
+    },
+    {
+      "id": "N011",
+      "coeficiente": 0.545,
+      "capacidad": 5
+    },
+    {
+      "id": "N012",
+      "coeficiente": 2.74853,
+      "capacidad": 8
+    },
+    {
+      "id": "N013",
+      "coeficiente": 1.61201,
+      "capacidad": 5
+    },
+    {
+      "id": "N014",
+      "coeficiente": 2.24707,
+      "capacidad": 6
+    },
+    {
+      "id": "N015",
+      "coeficiente": 1.57622,
+      "capacidad": 3
+    },
+    {
+      "id": "N016",
+      "coeficiente": 2.44048,
+      "capacidad": 7
+    }
+  ],
+  "grafo": [
+    {
+      "u": "N001",
+      "v": "N002",
+      "peso": 0.36183
+    },
+    {
+      "u": "N001",
+      "v": "N008",
+      "peso": 0.24241
+    },
+    {
+      "u": "N001",
+      "v": "N009",
+      "peso": 0.10113
+    },
+    {
+      "u": "N002",
+      "v": "N003",
+      "peso": 0.70861
+    },
+    {
+      "u": "N002",
+      "v": "N006",
+      "peso": 0.52792
+    },
+    {
+      "u": "N003",
+      "v": "N004",
+      "peso": 0.86508
+    },
+    {
+      "u": "N004",
+      "v": "N005",
+      "peso": 0.84519
+    },
+    {
+      "u": "N005",
+      "v": "N006",
+      "peso": 0.52182
+    },
+    {
+      "u": "N005",
+      "v": "N009",
+      "peso": 0.6488
+    },
+    {
+      "u": "N006",
+      "v": "N007",
+      "peso": 0.55713
+    },
+    {
+      "u": "N006",
+      "v": "N016",
+      "peso": 0.80054
+    },
+    {
+      "u": "N007",
+      "v": "N008",
+      "peso": 0.98126
+    },
+    {
+      "u": "N008",
+      "v": "N009",
+      "peso": 0.38245
+    },
+    {
+      "u": "N009",
+      "v": "N010",
+      "peso": 0.13675
+    },
+    {
+      "u": "N010",
+      "v": "N011",
+      "peso": 0.57383
+    },
+    {
+      "u": "N011",
+      "v": "N012",
+      "peso": 0.69264
+    },
+    {
+      "u": "N011",
+      "v": "N016",
+      "peso": 0.7381
+    },
+    {
+      "u": "N012",
+      "v": "N013",
+      "peso": 0.5351
+    },
+    {
+      "u": "N013",
+      "v": "N014",
+      "peso": 0.34713
+    },
+    {
+      "u": "N014",
+      "v": "N015",
+      "peso": 0.53141
+    },
+    {
+      "u": "N015",
+      "v": "N016",
+      "peso": 0.28665
+    }
+  ]
+}

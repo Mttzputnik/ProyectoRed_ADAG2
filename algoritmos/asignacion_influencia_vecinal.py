@@ -352,6 +352,7 @@ def concave_tangent_upper_bound(
     *,
     alpha: float = 0.1,
     g: UtilityFunction = math.log1p,
+    g_prime: UtilityFunction | None = None,
 ) -> float:
     """Cota superior válida mediante la tangente de la relajación cóncava.
 
@@ -364,6 +365,12 @@ def concave_tangent_upper_bound(
         raise ValueError("allocation debe tener la misma longitud que coefficients")
     if not callable(g):
         raise ValueError("g debe ser una función")
+    if g_prime is None:
+        if g is not math.log1p:
+            raise ValueError("Para una utilidad distinta de math.log1p debe proporcionarse g_prime")
+        g_prime = lambda value: 1.0 / (1.0 + value)
+    if not callable(g_prime):
+        raise ValueError("g_prime debe ser una función")
     if any(isinstance(x, bool) or not isinstance(x, Integral)
            or x < 0 or x > capacities[i] for i, x in enumerate(allocation)):
         raise ValueError("allocation debe ser entera y respetar capacidades")
@@ -373,9 +380,15 @@ def concave_tangent_upper_bound(
     base_value = neighbor_utility(allocation, coefficients, neighbors, alpha, g)
     gradients = []
     for node in range(len(coefficients)):
-        gradient = float(coefficients[node]) / (1.0 + effective[node])
+        derivative = float(g_prime(effective[node]))
+        if not math.isfinite(derivative) or derivative < 0:
+            raise ValueError("g_prime debe devolver derivadas finitas y no negativas")
+        gradient = float(coefficients[node]) * derivative
         for target, weight in neighbors[node]:
-            gradient += alpha * weight * float(coefficients[target]) / (1.0 + effective[target])
+            target_derivative = float(g_prime(effective[target]))
+            if not math.isfinite(target_derivative) or target_derivative < 0:
+                raise ValueError("g_prime debe devolver derivadas finitas y no negativas")
+            gradient += alpha * weight * float(coefficients[target]) * target_derivative
         gradients.append(gradient)
     # Maximiza la tangente lineal sobre 0 <= z_i <= c_i, sum(z_i) <= B.
     remaining = float(budget)
