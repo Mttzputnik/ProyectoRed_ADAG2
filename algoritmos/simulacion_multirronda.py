@@ -13,8 +13,8 @@ from dataclasses import dataclass
 from numbers import Integral
 from typing import Mapping, Sequence
 
-from .allocation import AllocationResult, greedy_allocate
-from .selection import SelectionResult, greedy_max_coverage
+from .asignacion_presupuesto import AllocationResult, greedy_allocate
+from .seleccion_cobertura import SelectionResult, greedy_max_coverage
 
 
 @dataclass(frozen=True)
@@ -94,7 +94,7 @@ def run_rounds(
             allocation_result = greedy_allocate(adjusted, min(budget_per_round, capacity))
             allocation = [0] * n
             for local, node in enumerate(selected):
-                allocation[node] = allocation_result.allocation[local]
+                allocation[node] = allocation_result.asignacion_presupuesto[local]
             allocation_utility = allocation_result.utility
         else:
             allocation = [0] * n

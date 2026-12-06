@@ -1,8 +1,8 @@
 import math
 import unittest
 
-from src.allocation import greedy_allocate
-from src.neighbor_allocation import (
+from algoritmos.asignacion_presupuesto import greedy_allocate
+from algoritmos.asignacion_influencia_vecinal import (
     build_neighbors,
     exact_neighbor_allocate,
     greedy_neighbor_allocate,
@@ -31,7 +31,7 @@ class NeighborAllocationTests(unittest.TestCase):
         actual = greedy_neighbor_allocate(
             coefficients, [(), (), ()], capacities, budget, alpha=0
         )
-        self.assertEqual(actual.allocation, expected.allocation)
+        self.assertEqual(actual.asignacion_presupuesto, expected.asignacion_presupuesto)
         self.assertAlmostEqual(actual.total_utility, expected.utility)
 
     def test_greedy_is_feasible_and_bounded_by_exact(self):
@@ -44,8 +44,8 @@ class NeighborAllocationTests(unittest.TestCase):
         exact = exact_neighbor_allocate(
             coefficients, neighbors, capacities, 4, alpha=0.3
         )
-        self.assertLessEqual(sum(greedy.allocation), 4)
-        for amount, capacity in zip(greedy.allocation, capacities):
+        self.assertLessEqual(sum(greedy.asignacion_presupuesto), 4)
+        for amount, capacity in zip(greedy.asignacion_presupuesto, capacities):
             self.assertLessEqual(amount, capacity)
         self.assertLessEqual(greedy.total_utility, exact.total_utility + 1e-9)
 

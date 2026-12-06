@@ -13,8 +13,8 @@ from itertools import combinations
 from pathlib import Path
 from typing import Any, Mapping
 
-from .selection import SelectionResult, greedy_budgeted_coverage
-from .selection_variants import (
+from .seleccion_cobertura import SelectionResult, greedy_budgeted_coverage
+from .variantes_cobertura_costos import (
     budgeted_coverage_algorithm_a,
     budgeted_coverage_algorithm_b,
 )

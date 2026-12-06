@@ -1,8 +1,8 @@
 """Demostración ejecutable del Proyecto Red."""
-from src.instances import generate_coverage_instance, generate_concave_marginals, generate_graph
-from src.allocation import greedy_allocate
-from src.selection import greedy_max_coverage, exact_max_coverage
-from src.simulation import run_rounds
+from algoritmos.generador_instancias import generate_coverage_instance, generate_concave_marginals, generate_graph
+from algoritmos.asignacion_presupuesto import greedy_allocate
+from algoritmos.seleccion_cobertura import greedy_max_coverage, exact_max_coverage
+from algoritmos.simulacion_multirronda import run_rounds
 
 
 def main():
@@ -20,9 +20,9 @@ def main():
     print("Óptimo exacto (instancia pequeña):", exact.selected, "utilidad:", exact.utility)
     print("Cociente greedy/óptimo:", selection.utility / exact.utility if exact.utility else 1.0)
     print("=== Reparto de presupuesto ===")
-    print("Asignación por nodo seleccionado:", allocation.allocation)
+    print("Asignación por nodo seleccionado:", allocation.asignacion_presupuesto)
     print("Marginales extraídas por el heap:", allocation.marginal_gains)
-    print("Unidades asignadas:", sum(allocation.allocation), "/", budget)
+    print("Unidades asignadas:", sum(allocation.asignacion_presupuesto), "/", budget)
     print("Capacidad disponible:", sum(len(marginals[i]) for i in selection.selected))
     print("Utilidad de asignación:", allocation.utility)
 
