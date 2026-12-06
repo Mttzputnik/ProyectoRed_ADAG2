@@ -165,6 +165,16 @@ En ambas variantes el algoritmo voraz se ejecuta aunque se omita la referencia e
 
 El programa muestra una demostración de selección voraz, comparación con el óptimo exacto en una instancia pequeña, reparto del presupuesto y simulación de cinco rondas.
 
+## Interfaz de usuario
+
+Instalar las dependencias y ejecutar la aplicación local:
+
+```bash
+streamlit run app/main.py
+```
+
+La interfaz permite seleccionar los JSON de ejemplo o cargar uno propio, ajustar los límites de las referencias exactas y consultar las selecciones, asignaciones, grafos y verificaciones de cada variante.
+
 ## Pruebas
 
 Ejecutar desde la raíz del repositorio:
@@ -193,6 +203,14 @@ El programa principal imprime la selección, sus ganancias marginales por paso, 
 
 
 ## Experimentos
+
+Comparar las heurísticas de G2-V1 contra el óptimo exacto en instancias sintéticas reproducibles:
+
+```bash
+python -m experiments.benchmark_g2_v1 --repetitions 5 --seed 2026
+```
+
+El CSV `results/g2_v1_benchmark.csv` incluye cobertura, costo, razón de aproximación observada y mediana de tiempo. La razón observada es evidencia experimental, no sustituye una garantía teórica.
 
 Ejecutar el benchmark:
 
