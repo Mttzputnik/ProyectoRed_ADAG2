@@ -27,7 +27,7 @@ Sea (A_{ij}\ge0) la matriz que transforma asignaciones en entradas efectivas. Ca
 
 La marginal de incrementar (x_j) es una suma de diferencias logarítmicas de nodos afectados por (j). Como log es cóncava, esa marginal no aumenta cuando crecen las coordenadas de la asignación: se cumple diminishing returns (DR) en la retícula entera. Por tanto, bajo presupuesto uniforme de unidades y cotas individuales, el greedy que selecciona la mayor marginal disponible tiene garantía (1-1/e) para maximización monótona DR-submodular sobre retícula. Esta garantía es específica de esta función y estas restricciones; no se transfiere al modelo de competencia ni a cualquier formulación con costos.
 
-El lazy greedy mantiene marginales anteriores como cotas superiores: por DR, tras otras asignaciones una marginal solo puede disminuir. Reevalúa el candidato extraído y lo acepta cuando su marginal actual no es menor que la siguiente cota. El exacto enumera todos los vectores factibles y es óptimo global solo si termina antes del límite.
+El lazy greedy mantiene marginales anteriores como cotas superiores: por DR, tras otras asignaciones una marginal solo puede disminuir. Reevalúa el candidato extraído y lo acepta cuando su marginal actual no es menor que la siguiente cota. El exacto enumera todos los vectores factibles y es óptimo global solo si termina antes del límite. Una búsqueda local adicional parte del greedy y prueba transferencias de una unidad entre nodos; cada movimiento se acepta solo si mejora estrictamente la utilidad. Es un refinamiento empírico, no una garantía de óptimo global.
 
 ## Complejidad
 
