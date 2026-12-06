@@ -43,7 +43,8 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/selection.py` | `greedy_max_coverage` | Selección voraz para Maximum Coverage con restricción de cardinalidad. |
 | `src/selection.py` | `exact_max_coverage` | Solución exacta por enumeración para comparar instancias pequeñas. |
 | `src/selection.py` | `greedy_budgeted_coverage` | Heurística basada en ganancia marginal/costo para la variante con presupuesto. |
-| `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |\n| `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
+| `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
+| `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
 
 ## Modelo y supuestos
 
@@ -119,7 +120,8 @@ Las pruebas cubren, entre otros aspectos:
 - Validación de cardinalidad entera y casos de borde de Maximum Coverage.
 - Comparación del resultado voraz con el óptimo exacto.
 - Respeto del presupuesto en la variante con costos.
-- Reproducibilidad de la simulación cuando se utiliza la misma semilla.\n- Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
+- Reproducibilidad de la simulación cuando se utiliza la misma semilla.
+- Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
 
 ### Evidencia de ejecución
 
@@ -213,4 +215,4 @@ El documento [docs/analisis_teorico.md](docs/analisis_teorico.md) desarrolla la 
 
 ## Manual técnico
 
-El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. La compatibilidad con el formato docente G2 no se declara hasta disponer del archivo original y su especificación.
+El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; las demás variantes aún están pendientes de implementación.
