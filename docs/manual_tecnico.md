@@ -187,7 +187,7 @@ También admite una ruta JSON explícita:
 python -m src.g2_variant2 data/segundaEntrega/g2/variante_2.json
 ```
 
-El modelo implementado interpreta `presupuesto_ruido_B` como presupuesto total disponible para las tres rondas y `presupuesto_total_nodo` como capacidad acumulada de cada nodo durante toda la ejecución. La tabla `utilidad[x]` representa la utilidad total del nodo cuando ha recibido `x` unidades acumuladas; por ello, la utilidad de cada nodo se contabiliza una sola vez al final.
+El modelo implementado interpreta `presupuesto_ruido_B` como presupuesto total disponible durante las `numero_rondas` declaradas en el JSON y `presupuesto_total_nodo` como capacidad acumulada de cada nodo durante toda la ejecución. La tabla `utilidad[x]` representa la utilidad total del nodo cuando ha recibido `x` unidades acumuladas; por ello, la utilidad de cada nodo se contabiliza una sola vez al final.
 
 En cada ronda solo pueden recibir unidades los nodos que no aparecen en `fallas.por_ronda`. Como máximo `cupo_participantes_por_ronda_k` nodos pueden recibir una asignación positiva. El presupuesto no utilizado queda disponible en las rondas siguientes.
 
@@ -245,7 +245,7 @@ La salida informa selección voraz, ganancias marginales de cobertura por paso, 
 python -m unittest discover -s tests -v
 ```
 
-Las pruebas cubren comparación voraz/exacto en casos pequeños, validación de concavidad, capacidad de presupuesto, casos de borde de cardinalidad, presupuesto de la heurística con costos y reproducibilidad de la simulación.
+Las pruebas cubren comparación voraz/exacto en casos pequeños, validación de concavidad, capacidad de presupuesto, casos de borde de cardinalidad, presupuesto de la heurística con costos y reproducibilidad de la simulación. Las pruebas específicas de G2 también comprueban cantidades variables de nodos, omisión configurable de referencias exactas y, en G2 V3, presupuestos superiores a la capacidad disponible.
 
 ### Benchmark
 
