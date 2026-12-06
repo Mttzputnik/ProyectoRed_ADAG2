@@ -123,6 +123,12 @@ def solve_g2_variant1(
     Usa exact_max_nodes=None para solicitarla explícitamente sin límite.
     """
     validate_g2_variant1(data)
+    if exact_max_nodes is not None and (
+        isinstance(exact_max_nodes, bool)
+        or not isinstance(exact_max_nodes, int)
+        or exact_max_nodes < 0
+    ):
+        raise ValueError("exact_max_nodes debe ser un entero no negativo o None")
     nodes = data["nodos"]
     budget = data["parametros"]["presupuesto_participacion_W"]
     sets_by_node = {node["id"]: set(node["cubre"]) for node in nodes}
@@ -151,13 +157,6 @@ def solve_g2_variant1(
             "presupuesto_consumido": spent,
             "presupuesto_restante": budget - spent,
         })
-
-    if exact_max_nodes is not None and (
-        isinstance(exact_max_nodes, bool)
-        or not isinstance(exact_max_nodes, int)
-        or exact_max_nodes < 0
-    ):
-        raise ValueError("exact_max_nodes debe ser un entero no negativo o None")
 
     exact = (
         exact_budgeted_coverage(sets_by_node, costs, budget)
