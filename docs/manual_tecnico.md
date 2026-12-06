@@ -272,7 +272,7 @@ El benchmark actual no produce todas estas trazas por instancia docente; sus CSV
 
 ## 7. Formato externo del curso: estado y compatibilidad
 
-El repositorio contiene ahora los siete JSON de prueba de `data/segundaEntrega/`. G2 variantes 1 y 2 ya disponen de adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 cuenta con una implementación inicial basada en supuestos documentados por el equipo; G3 variante 1 cuenta con un adaptador basado en un modelo propuesto y documentado por el equipo; G3 variantes 2–4 todavía requieren sus algoritmos específicos. La presencia de sus JSON no significa que ya estén resueltas. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
+El repositorio contiene ahora los siete JSON de prueba de `data/segundaEntrega/`. G2 variantes 1 y 2 ya disponen de adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 cuenta con una implementación inicial basada en supuestos documentados por el equipo; G3 variante 1 cuenta con un adaptador basado en un modelo propuesto y documentado por el equipo; G3 variante 2 cuenta con un adaptador de presupuesto conjunto; G3 variante 3 cuenta con un modelo de aceleración de caminos paralelos; G3 variante 4 todavía requiere su algoritmo específico. La presencia de sus JSON no significa que ya estén resueltas. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
 
 Para validar una entrada externa adicional se necesita incorporar el archivo original y su especificación: orden de campos, delimitadores, codificación, representación de nodos/conjuntos, presupuesto, capacidades y reglas de validación. No se deben presentar las salidas de los JSON de prueba como resultados de ese archivo externo.
 
@@ -360,3 +360,20 @@ La variante utiliza un presupuesto compartido para auditar y acelerar. La primer
 El módulo valida los identificadores y cantidades de etapas/riesgos, costos, reducciones, referencias de cobertura, cobertura alcanzable y que el flujo sea la cadena indicada por el LEEME. La salida JSON presenta ambos planes, costos de auditoría, aceleraciones, reducción total y presupuesto restante.
 
 **Supuesto académico:** se exige cubrir todos los riesgos; la reducción total es la suma de las reducciones de las etapas aceleradas; una etapa puede auditarse y acelerarse; y no se modelan restricciones adicionales de precedencia o incompatibilidad. El documento [g3_variante_2_modelo.md](g3_variante_2_modelo.md) desarrolla la formulación y los resultados. No presentar estas ecuaciones como oficiales sin confirmación del docente.
+
+
+## 13. G3 variante 3: aceleración de un proyecto paralelo
+
+El adaptador está en `src/g3_variant3.py`. Ejecutar desde la raíz:
+
+```bash
+python -m src.g3_variant3
+python -m src.g3_variant3 data/segundaEntrega/g3/variante_3.json
+python -m unittest discover -s tests -p "test_g3_variant3.py" -v
+```
+
+El LEEME describe tres ramas sin cruces: E01→E02→E03→E04→E10, E01→E05→E06→E07→E10 y E01→E08→E09→E10. La auditoría del archivo no se utiliza. El módulo valida el presupuesto, etapas, costos, duraciones, reducciones y estructura del grafo. Calcula los caminos fuente-destino y exige que las ramas solo compartan inicio y final.
+
+La solución voraz recalcula la reducción marginal de la duración del camino crítico por unidad de costo. La solución exacta enumera los subconjuntos de aceleraciones que caben en el presupuesto y minimiza el makespan. La salida incluye etapas aceleradas, costo, duración por rama, duración del proyecto y presupuesto restante.
+
+**Supuesto académico:** se interpreta la duración del proyecto como el máximo de las duraciones de los caminos paralelos; cada reducción se aplica de manera independiente a la duración de su etapa. El JSON/LEEME no explicita esa función objetivo. La formulación, resultados de referencia y limitaciones están en [g3_variante_3_modelo.md](g3_variante_3_modelo.md). Confirmar esta interpretación con el docente antes de presentarla como especificación oficial.
