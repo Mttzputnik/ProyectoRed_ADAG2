@@ -1,82 +1,52 @@
 # Catálogo de datos suministrados
 
-Esta carpeta reúne los tres instancias JSON de entrada de **G2** utilizados por los ejecutores, la interfaz y las pruebas automatizadas del proyecto.
+Esta carpeta contiene cuatro instancias JSON de entrada preparadas para ejecutar y verificar los contratos principales del proyecto. Se mantienen separadas del banco sintético generado por los experimentos, ubicado en `datos/sinteticos/`.
 
-Los archivos contienen datos de entrada; los resultados se calculan al ejecutar los algoritmos y no están precargados.
+Los JSON contienen entradas; los resultados se calculan durante la ejecución y no están precargados.
 
-## Archivos
+## Instancias disponibles
 
-| Archivo | Variante | Descripción |
+| Archivo | Contrato | Descripción |
 |---|---|---|
-| `costos_participacion.json` | G2-V1 | Cobertura máxima con costos de participación distintos y presupuesto global `presupuesto_participacion_W`. |
-| `rondas_con_fallas.json` | G2-V2 | Asignación en varias rondas, con fallas fijadas, capacidad acumulada por nodo y presupuesto global compartido. |
-| `interacciones_grafo.json` | G2-V3 | Dos escenarios sobre un mismo grafo no dirigido: modelo aditivo y modelo de competencia. |
+| `costos_participacion.json` | G2-V1 · `variante_1` | Cobertura de elementos con costos de participación y presupuesto global. |
+| `rondas_con_fallas.json` | G2-V2 · `variante_2` | Asignación por rondas, fallas fijadas, capacidades acumuladas y presupuesto compartido. |
+| `interacciones_grafo.json` | G2-V3 · `variante_3` | Escenarios aditivo y competencia sobre un grafo no dirigido. |
+| `influencia_vecinal.json` | Influencia vecinal · `variante_3_vecinal` | Utilidad logarítmica ponderada, pesos de aristas, capacidades y parámetro alpha. |
 
-## Descripción de los casos
+## Descripción de los contratos
 
-### G2-V1 — Costos de participación
-La cobertura de un conjunto de nodos es la cardinalidad de la unión de sus listas `cubre`. Cada nodo tiene un costo de participación y la selección debe respetar el presupuesto global.
+### G2-V1 — Cobertura con costos
+
+La cobertura de una selección es la cardinalidad de la unión de los elementos cubiertos por sus nodos. Cada nodo tiene un costo de participación y la selección debe respetar el presupuesto global.
 
 ### G2-V2 — Rondas con fallas
-Las fallas están definidas en `fallas.por_ronda`; no se generan aleatoriamente. El presupuesto no gastado en una ronda puede utilizarse en las siguientes. La capacidad `presupuesto_total_nodo` limita la asignación acumulada de cada nodo.
+
+Las fallas se especifican en `fallas.por_ronda`; no se generan aleatoriamente en esta instancia. El presupuesto no utilizado puede permanecer disponible para rondas posteriores. La capacidad `presupuesto_total_nodo` limita la asignación acumulada por nodo.
 
 ### G2-V3 — Interacciones en grafo
-El archivo contiene los escenarios `aditivo` y `competencia` sobre los mismos nodos y aristas. El escenario aditivo incluye el vector `h`; ambos escenarios conservan sus propios parámetros y tablas de utilidad.
 
-## Ejecución
+El archivo contiene los escenarios `aditivo` y `competencia`, con parámetros y tablas de utilidad propios. Las ecuaciones implementadas se identifican como hipótesis del equipo cuando la especificación externa no determina una fórmula completa.
 
-Desde la raíz del repositorio:
+### Influencia vecinal ponderada
+
+El contrato `variante_3_vecinal` representa la influencia de vecinos mediante pesos de aristas y el parámetro `alpha`. La formulación y sus propiedades se describen en [modelo_influencia_vecinal.md](../../documentacion/modelo_influencia_vecinal.md).
+
+## Ejecución individual
+
+Ejecuta los cuatro casos desde la raíz del repositorio:
 
 ```bash
 python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json
 python -m algoritmos.ejecutor_casos datos/suministrados/rondas_con_fallas.json
 python -m algoritmos.ejecutor_casos datos/suministrados/interacciones_grafo.json
-```
-
-También se pueden ejecutar las variantes directamente con sus módulos o seleccionarlas desde la interfaz Streamlit.
-
-
-### G2-V3 vecinal — influencia ponderada
-
-`influencia_vecinal.json` define un modelo adicional con coeficiente positivo y capacidad por nodo, aristas ponderadas y parámetros de presupuesto e intensidad alpha. No sustituye los escenarios aditivo y competencia. Su formulación se documenta en [modelo_influencia_vecinal.md](../../documentacion/modelo_influencia_vecinal.md).
-
-```bash
 python -m algoritmos.ejecutor_casos datos/suministrados/influencia_vecinal.json
 ```
 
-
-## Banco sintético ampliado
-
-El directorio `datos/sinteticos/vecinales/` contiene nueve instancias versionadas:
-- 8, 16 y 32 nodos.
-- Parámetros de densidad objetivo 0.05, 0.20 y 0.50.
-- Semillas registradas en `metadatos_datos`.
-- Capacidades, coeficientes y pesos generados de forma determinista.
-
-Estos archivos son **datos sintéticos**, no redes reales. Se pueden regenerar o ampliar con:
+También puedes ejecutar una instancia externa sin copiarla a esta carpeta:
 
 ```bash
-python -m experimentos.generar_datos_vecinales
+python -m algoritmos.ejecutor_casos ruta/a/instancia.json
 ```
-
-La generación por defecto crea 12 tamaños/densidades parametrizables en el script; cada archivo conserva semilla y parámetros de generación para trazabilidad.
-
-## Extensión experimental multirronda
-
-El contrato `variante_3_vecinal_multirronda` es una extensión experimental separada. Requiere `parametros.rondas`, `presupuesto_por_ronda`, y opcionalmente `alpha`, `probabilidad_falla`, `semilla`, además de `nodos` y `grafo`. Cada nodo declara `id`, `coeficiente` y `capacidad`. La simulación consume capacidades de forma acumulada y fija los fallos mediante semilla reproducible. No sustituye el contrato de G2-V2.
-
-
-## Modelo tabulado de influencia vecinal
-
-Los ejemplos `tabla_aditivo_demo.json` y `tabla_competencia_demo.json` usan el contrato independiente `variante_3_vecinal_tabla`. Cada nodo tiene una tabla de utilidad y una capacidad. El escenario aditivo requiere además `tabla_h`; el de competencia usa `gamma` para reducir entradas efectivas por las asignaciones de vecinos. Se usa interpolación lineal entre puntos y saturación después del último valor.
-
-**Importante:** son las hipótesis tabuladas documentadas en el proyecto de referencia y no deben atribuirse como fórmula oficial del curso sin confirmación del docente. Ejecución:
-
-```bash
-python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/tabla_aditivo_demo.json
-python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/tabla_competencia_demo.json
-```
-
 
 ## Ejecución por lotes
 
@@ -84,4 +54,30 @@ python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/tabla_competencia
 python -m algoritmos.lote_casos datos/suministrados --output-dir resultados/lote_suministrados
 ```
 
-Se recorren los archivos JSON de forma determinista, se aíslan los errores por archivo y se generan un resumen CSV y un informe JSON. Los datos sintéticos se mantienen en `datos/sinteticos/` y no deben confundirse con estas instancias.
+El ejecutor recorre los JSON de forma recursiva y determinista, aísla los errores por archivo y genera `resumen_lote.csv` e `informe_lote.json`. Consulta el [manual técnico](../../documentacion/manual_tecnico.md) para las opciones disponibles y la interpretación de las métricas.
+
+## Banco sintético vecinal
+
+El directorio `datos/sinteticos/vecinales/` contiene instancias reproducibles de 8, 16 y 32 nodos, con densidades objetivo 0.05, 0.20 y 0.50. Los metadatos conservan semillas y parámetros de generación. Estos casos son sintéticos y no representan redes reales.
+
+Para regenerarlos:
+
+```bash
+python -m experimentos.generar_datos_vecinales
+```
+
+## Otros contratos experimentales
+
+Los archivos `tabla_aditivo_demo.json` y `tabla_competencia_demo.json` usan el contrato independiente `variante_3_vecinal_tabla`. El modelo aditivo requiere `tabla_h`; el modelo de competencia utiliza `gamma`. La interpolación de tablas es lineal y el valor se mantiene constante después del último punto.
+
+El archivo `multirronda_demo.json` ilustra `variante_3_vecinal_multirronda`, una extensión experimental con fallas reproducibles y capacidades acumuladas. No reemplaza el contrato G2-V2.
+
+Ejecutar los ejemplos tabulados:
+
+```bash
+python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/tabla_aditivo_demo.json
+python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/tabla_competencia_demo.json
+python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/multirronda_demo.json
+```
+
+No intercambies estructuras JSON entre contratos. Para conocer los campos admitidos, consulta el ejecutor, el validador y la documentación del modelo correspondiente.
