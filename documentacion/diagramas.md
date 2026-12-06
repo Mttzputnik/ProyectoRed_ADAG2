@@ -2,18 +2,12 @@
 
 Los diagramas describen la arquitectura y el flujo implementados en el repositorio. Las fórmulas de G2-V3 se identifican como supuestos del equipo, no como especificación oficial.
 
-## 1. Arquitectura lógica por capas
-
-La arquitectura se representa primero como una vista de alto nivel para distinguir presentación, orquestación, núcleo algorítmico, verificación y evidencias.
-
-![Arquitectura por capas de Proyecto Red ADAG2](../assets/arquitectura-proyecto.svg)
-
-El flujo lógico detallado se conserva en Mermaid para facilitar su mantenimiento desde el repositorio:
+## 1. Arquitectura lógica
 
 ```mermaid
 flowchart TB
     subgraph Entrada
-      JSON[Casos JSON suministrados o cargados]
+      JSON[Casos JSON administrados o cargados]
       CLI[CLI: ejecutor_casos]
       WEB[Streamlit: aplicacion]
     end
