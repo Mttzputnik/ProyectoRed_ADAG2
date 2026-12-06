@@ -9,7 +9,7 @@ from copy import deepcopy
 from typing import Any, Mapping
 
 DEFAULT_MODEL_CONFIG: dict[str, Any] = {
-    "version": "1.0",
+    "version": "1.1",
     "v1": {
         "name": "Cobertura con costos de participación",
         "objective": "maximizar elementos cubiertos bajo presupuesto y costos",
