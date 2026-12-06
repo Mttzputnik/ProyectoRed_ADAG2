@@ -42,6 +42,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
 
+      - name: Verify supplied test fixtures
+        run: |
+          test -f datos/suministrados/costos_participacion.json
+          test -f datos/suministrados/rondas_con_fallas.json
+          test -f datos/suministrados/interacciones_grafo.json
+          test -f datos/suministrados/influencia_vecinal.json
+
       - name: Compile Python modules
         run: python -m compileall -q algoritmos pruebas interfaz experimentos
 
