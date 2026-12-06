@@ -51,6 +51,18 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de asignaciones para G2 variante 2. |
 | `src/g2_variant2_greedy.py` | `solve_g2_variant2_greedy` | Estrategia secuencial: selección por cobertura, reparto con heap y presupuesto acumulado entre rondas. |
 | `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |
+| `src/neighbor_allocation.py` | `greedy_neighbor_allocate` | Implementación adicional del modelo de influencia entre vecinos de la referencia, con voraz lazy greedy y verificador exacto. |
+
+## Asignación con influencia entre vecinos
+
+El módulo `src/neighbor_allocation.py` incorpora el modelo de la referencia:
+
+```
+y_i = x_i + alpha * sum(w_ij * x_j)
+U(x) = sum(a_i * log(1 + y_i))
+```
+
+Se puede construir la adyacencia no dirigida con `build_neighbors`, ejecutar `greedy_neighbor_allocate` y comparar con `exact_neighbor_allocate` en instancias pequeñas. Es una API algorítmica independiente: no reemplaza automáticamente los dos escenarios de `g2_variant3.py`, cuyos supuestos y formato de entrada son distintos.
 
 ## Variantes de cobertura presupuestada (G2-V1)
 
