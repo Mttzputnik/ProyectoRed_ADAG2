@@ -122,7 +122,7 @@ python experimentos/benchmark_complejidad.py
 python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 ```
 
-Los resultados se almacenan en `resultados/`. Los tiempos dependen del equipo y de las condiciones de ejecución. Las mediciones sintéticas sirven para comparar implementaciones, pero no sustituyen una validación sobre datos reales o una instancia oficial.
+Los resultados de benchmarks se almacenan en `resultados/`. Cada ejecución del ejecutor o de Streamlit también genera evidencias en `resultados/ejecuciones/`. Los tiempos dependen del equipo y de las condiciones de ejecución. Las mediciones sintéticas sirven para comparar implementaciones, pero no sustituyen una validación sobre datos reales o una instancia oficial.
 
 ## Estructura
 
@@ -132,9 +132,9 @@ ProyectoRed_ADAG2/
 ├── datos/            # Casos JSON de entrada
 ├── documentacion/    # Análisis teórico y manual técnico
 ├── experimentos/     # Benchmarks reproducibles
-├── interfaz/         # Aplicación Streamlit
+├── interfaz/         # Aplicación Streamlit modular (componentes y páginas)
 ├── pruebas/          # Pruebas automatizadas
-├── resultados/       # CSV y gráficas generadas
+├── resultados/       # Benchmarks, gráficas y evidencias por ejecución
 ├── demostracion.py   # Ejemplo de ejecución
 └── requirements.txt  # Dependencias
 ```
@@ -146,7 +146,7 @@ ProyectoRed_ADAG2/
 | [Análisis teórico](documentacion/analisis_teorico.md) | Modelo de asignación, Maximum Coverage, complejidad, submodularidad y NP-dureza. |
 | [Manual técnico](documentacion/manual_tecnico.md) | Arquitectura, contratos, formatos de entrada/salida, comandos y límites operativos. |
 | [Modelo G2-V3](documentacion/modelo_interacciones_grafo.md) | Ecuaciones, hipótesis y consecuencias de los escenarios de interacción. |
-| [Datos administrados](datos/administrados/README.md) | Descripción de los tres JSON de prueba y cómo ejecutarlos. |
+| [Datos administrados](datos/administrados/README.md) | Descripción de los tres JSON de prueba y cómo ejecutarlos. |\n| [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
 
 ## Consideraciones
 
