@@ -1,5 +1,4 @@
 """Regresiones de contratos con identificadores y entradas no idénticas a los demos."""
-import copy
 import json
 import unittest
 from pathlib import Path
