@@ -64,7 +64,7 @@ Sea \(n=|V|\), \(m=|E|\), \(B'=\min(B,\sum_i c_i)\), y \(d_j\) el grado del nodo
 ## Reproducibilidad
 
 \`\`\`bash
-python -m algoritmos.ejecutor_casos datos/administrados/influencia_vecinal.json
+python -m algoritmos.ejecutor_casos datos/suministrados/influencia_vecinal.json
 python -m experimentos.benchmark_influencia_vecinal --repetitions 5 --seed 2026
 \`\`\`
 

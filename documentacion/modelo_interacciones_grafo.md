@@ -100,6 +100,6 @@ una cota superior simple del número de vectores de asignación.
 
 - Implementación: `algoritmos/optimizacion_interacciones_grafo.py`.
 - Pruebas: `pruebas/test_interacciones_grafo.py`.
-- Datos: `datos/administrados/interacciones_grafo.json`.
-- Ejecutar: `python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json`.
+- Datos: `datos/suministrados/interacciones_grafo.json`.
+- Ejecutar: `python -m algoritmos.ejecutor_casos datos/suministrados/interacciones_grafo.json`.
 - Pruebas: `python -m unittest pruebas.test_interacciones_grafo -v`.

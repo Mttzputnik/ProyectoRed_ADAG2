@@ -11,10 +11,10 @@ La organización separa responsabilidades:
 | Carpeta | Responsabilidad |
 |---|---|
 | `algoritmos/` | Algoritmos, configuración central, modelos, generación de instancias, simulación y verificación. |
-| `datos/administrados/` | Casos JSON de entrada para G2-V1, G2-V2 y G2-V3. |
+| `datos/suministrados/` | Casos JSON de entrada para G2-V1, G2-V2 y G2-V3. |
 | `experimentos/` | Benchmarks y medición de rendimiento. |
 | `interfaz/` | Aplicación web local en Streamlit. |
-| `pruebas/` | Pruebas automatizadas con `unittest`. |
+| `pruebas/` | Pruebas automatizadas con `unittest` y `pytest`. |
 | `resultados/` | CSV y gráficas generadas por los experimentos. |
 | `documentacion/` | Análisis teórico, manual y supuestos del modelo de interacción. |
 
@@ -47,6 +47,7 @@ Instalar:
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 ```
 
 ## 4. Ejecución
@@ -62,9 +63,9 @@ Ejecuta un ejemplo integrado de selección, asignación y simulación e imprime 
 ### 4.2 Ejecutor unificado G2
 
 ```bash
-python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json
-python -m algoritmos.ejecutor_casos datos/administrados/rondas_con_fallas.json
-python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json
+python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json
+python -m algoritmos.ejecutor_casos datos/suministrados/rondas_con_fallas.json
+python -m algoritmos.ejecutor_casos datos/suministrados/interacciones_grafo.json
 ```
 
 El campo raíz `caso` identifica `variante_1`, `variante_2`, `variante_3`, `variante_3_vecinal` o la extensión experimental `variante_3_vecinal_multirronda`. El ejecutor carga el JSON, invoca el módulo correspondiente y adjunta un bloque `verificacion` con comprobaciones independientes.
@@ -72,7 +73,7 @@ El campo raíz `caso` identifica `variante_1`, `variante_2`, `variante_3`, `vari
 Cada ejecución genera automáticamente una carpeta única en `resultados/ejecuciones/` con el JSON original (`entrada.json`), informe, resultados, trazas, verificaciones y metadatos. Los metadatos incluyen parámetros efectivos, algoritmo, tiempo medido, versión de Python, plataforma y configuración aplicada. Se actualiza además `resultados/resumen.csv`. Para guardar además una copia en una ruta explícita:
 
 ```bash
-python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json --output resultados/mi_resultado.json
+python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json --output resultados/mi_resultado.json
 ```
 
 Opciones adicionales: `--no-evidence` desactiva la generación automática, `--evidence-dir ruta/alternativa` cambia el directorio raíz y `--model-config ruta/config.json` carga sobreescrituras validadas de la configuración central.
@@ -90,7 +91,19 @@ Opciones disponibles:
 
 Los límites evitan búsquedas exactas de tamaño excesivo. Si se supera uno, la ejecución informa el error en vez de etiquetar una búsqueda incompleta como óptima.
 
-### 4.3 Interfaz web
+### 4.3 Ejecución masiva de JSON
+
+El módulo `algoritmos/lote_casos.py` permite ejecutar una carpeta completa de instancias, de forma recursiva por defecto:
+
+```bash
+python -m algoritmos.lote_casos datos/suministrados --output-dir resultados/lote_suministrados
+```
+
+Opciones: `--flat` limita la búsqueda al directorio raíz, `--max-file-mb` limita el tamaño de cada archivo y `--no-evidence` desactiva los expedientes individuales. El proceso continúa si un JSON no se puede leer o no cumple su contrato. Genera `resumen_lote.csv` e `informe_lote.json`.
+
+Para cada caso válido registra duración, tamaño de entrada, llamadas de funciones Python y memoria pico medida con `tracemalloc`. Las llamadas de funciones son un proxy de perfilado del intérprete, no un conteo exacto de operaciones aritméticas o comparaciones del algoritmo. El perfilado añade sobrecarga; para comparar tiempos publicados deben usarse los benchmarks sin perfilado y repetir las mediciones en el mismo entorno.
+
+### 4.4 Interfaz web
 
 ```bash
 streamlit run interfaz/aplicacion.py
@@ -100,7 +113,7 @@ Streamlit inicia un servidor local y muestra la dirección en la terminal. La co
 
 ## 5. Datos de entrada
 
-Los archivos administrados están en `datos/administrados/`:
+Los archivos suministrados están en `datos/suministrados/`:
 
 | Archivo | Variante | Contenido |
 |---|---|---|
@@ -111,7 +124,7 @@ Los archivos administrados están en `datos/administrados/`:
 | `datos/sinteticos/vecinales/tabla_*_demo.json` | V3 tabulada | Subcasos aditivo y competencia con utilidades tabuladas. |
 | `datos/sinteticos/vecinales/` | Banco experimental | Nueve instancias reproducibles con 8, 16 y 32 nodos y tres densidades. |
 
-Las estructuras específicas y la interpretación de estos casos se describen en [datos/administrados/README.md](../datos/administrados/README.md). No se deben intercambiar los contratos de las variantes: cada una tiene campos y reglas de validación propios.
+Las estructuras específicas y la interpretación de estos casos se describen en [datos/suministrados/README.md](../datos/suministrados/README.md). No se deben intercambiar los contratos de las variantes: cada una tiene campos y reglas de validación propios.
 
 ## 6. Componentes principales
 
@@ -131,6 +144,7 @@ Las estructuras específicas y la interpretación de estos casos se describen en
 | `simulacion_multirronda.py` | Simulación con fallas y efectos entre rondas. |
 | `verificacion_independiente.py` | Revisión independiente de restricciones y objetivos de G2. |
 | `ejecutor_casos.py` | Punto de entrada unificado para archivos JSON. |
+| `lote_casos.py` | Ejecución masiva, perfilado y resumen de múltiples JSON. |
 
 ## 7. Pruebas
 
@@ -138,6 +152,7 @@ Ejecutar desde la raíz:
 
 ```bash
 python -m unittest discover -s pruebas -v
+python -m pytest -q
 ```
 
 La suite incluye pruebas de asignación discreta, Maximum Coverage, variantes G2, influencia vecinal, relajación continua, simulación multirronda, generación reproducible de datos, validación de entradas y verificación independiente. El conteo de pruebas puede cambiar conforme se amplíe el proyecto; por eso este manual no fija una cifra que pueda quedar desactualizada.
@@ -202,7 +217,7 @@ El ejecutor produce un informe JSON y un expediente automático con `entrada.jso
 
 La verificación comprueba factibilidad y consistencia según las reglas codificadas. No prueba que toda solución heurística sea óptima ni añade garantías de aproximación.
 
-La interfaz tiene navegación entre «Ejecutar caso» e «Historial y experimentos». Permite filtrar ejecuciones por variante, inspeccionar el JSON original y el informe, y consultar los CSV de benchmarks.
+La interfaz tiene navegación entre «Ejecutar caso», «Lote de JSON» e «Historial y experimentos». Permite cargar varios archivos, revisar estados, descargar el resumen CSV, filtrar ejecuciones por variante, inspeccionar entradas e informes y consultar benchmarks.
 
 Consulta [diagramas.md](diagramas.md) para los diagramas de arquitectura, flujo de ejecución y modelos.
 
@@ -213,3 +228,23 @@ Consulta [diagramas.md](diagramas.md) para los diagramas de arquitectura, flujo 
 - La interpretación de presupuesto acumulado y fallas de G2-V2 es la implementada en el código y los casos JSON; debe contrastarse con cualquier especificación externa adicional.
 - Las ecuaciones de interacción aditiva y competencia en G2-V3 son supuestos de modelado del equipo, ya que los archivos de referencia no especifican las fórmulas. Consultar [modelo_interacciones_grafo.md](modelo_interacciones_grafo.md).
 - La garantía (1-1/e) se aplica a Maximum Coverage monótono submodular con restricción de cardinalidad y, bajo sus hipótesis específicas, al modelo vecinal logarítmico con presupuesto uniforme. No se traslada automáticamente a modelos con costos arbitrarios ni al escenario de competencia. La extensión vecinal multirronda es experimental y separada de G2-V2.
+
+## Ejecución masiva y métricas
+
+```bash
+python -m algoritmos.lote_casos datos/suministrados --output-dir resultados/lote_suministrados
+```
+
+La búsqueda es recursiva por defecto; `--flat` limita el análisis al directorio raíz, `--max-file-mb` limita el tamaño de cada JSON y `--no-evidence` desactiva expedientes individuales. Se producen `resumen_lote.csv` e `informe_lote.json`. El lote continúa ante archivos inválidos y devuelve un código de salida no exitoso si hubo errores o verificaciones fallidas.
+
+Por instancia se registra tamaño en bytes, duración, llamadas de funciones Python y memoria pico de `tracemalloc`. Las llamadas Python son proxies de perfilado, no conteos de operaciones matemáticas; el perfilado introduce sobrecarga y no debe compararse con tiempos de benchmarks limpios.
+
+## Validación
+
+```bash
+python -m compileall -q algoritmos pruebas interfaz experimentos
+python -m unittest discover -s pruebas -v
+python -m pytest -q
+```
+
+Una verificación válida acredita las restricciones comprobadas por el verificador, no la optimalidad. La optimalidad solo se afirma cuando la referencia exacta completa su búsqueda.

@@ -162,3 +162,20 @@ classDiagram
     Ejecucion *-- Parametros
     Ejecucion *-- Informe
 ```
+
+
+## Ejecución masiva
+
+```mermaid
+flowchart TD
+    A[Carpeta JSON] --> B[Descubrimiento recursivo ordenado]
+    B --> C[Procesar archivo]
+    C --> D{JSON y contrato válidos?}
+    D -->|No| E[Registrar error y continuar]
+    D -->|Sí| F[Resolver y verificar]
+    F --> G[Medir y guardar evidencia]
+    E --> H[Resumen CSV e informe JSON]
+    G --> H
+```
+
+Las entradas suministradas se ubican en `datos/suministrados/`; las instancias sintéticas generadas se conservan en `datos/sinteticos/`.

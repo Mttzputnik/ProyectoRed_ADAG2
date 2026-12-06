@@ -18,6 +18,7 @@ from interfaz.paginas.variante1 import render as render_v1
 from interfaz.paginas.variante2 import render as render_v2
 from interfaz.paginas.variante3 import render as render_v3, render_neighbor, render_neighbor_rounds, render_table_neighbor
 from interfaz.paginas.experimentos import render as render_experiments
+from interfaz.paginas.lote import render as render_batch
 
 
 def _render_execution() -> None:
@@ -85,9 +86,11 @@ def _render_execution() -> None:
 def main() -> None:
     st.set_page_config(page_title="Proyecto Red ADAG2", page_icon="🕸️", layout="wide")
     with st.sidebar:
-        section = st.radio("Navegación", ("Ejecutar caso", "Historial y experimentos"))
+        section = st.radio("Navegación", ("Ejecutar caso", "Lote de JSON", "Historial y experimentos"))
     if section == "Historial y experimentos":
         render_experiments()
+    elif section == "Lote de JSON":
+        render_batch()
     else:
         _render_execution()
 

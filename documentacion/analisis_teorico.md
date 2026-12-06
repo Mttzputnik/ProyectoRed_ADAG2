@@ -97,3 +97,14 @@ El contrato `variante_3_vecinal_tabla` conserva dos subcasos independientes. En 
 En competencia, la entrada efectiva es `y_i = max(0, x_i - gamma * sum_{j vecino de i} x_j)` y la utilidad es `sum_i u_i(y_i)`. Las ganancias marginales pueden aumentar tras una asignación vecina; por ello se recalculan todos los candidatos y no se usa lazy greedy. El algoritmo voraz se detiene si ninguna unidad tiene ganancia positiva. El exacto enumera repartos con presupuesto **a lo sumo** B porque usar todo el presupuesto puede reducir la utilidad. No se atribuye garantía de aproximación al greedy de competencia.
 
 Ambos subcasos son hipótesis de modelado tabuladas, documentadas como tales y separadas del modelo logarítmico ponderado. La interpolación entre entradas de tabla es lineal y el valor se mantiene constante tras el último punto.
+
+
+## 11. Interpretación de métricas de ejecución
+
+El proyecto distingue tres niveles de análisis:
+
+1. **Complejidad teórica:** se expresa mediante el crecimiento asintótico del algoritmo bajo las hipótesis de su modelo.
+2. **Benchmark empírico:** mide tiempos y otras magnitudes en instancias controladas, con repeticiones y semillas registradas.
+3. **Perfilado de lotes:** registra llamadas de funciones Python, memoria rastreada y duración por archivo para diagnosticar ejecuciones reales.
+
+Las llamadas de funciones Python observadas por `cProfile` no equivalen a operaciones elementales del análisis asintótico. Del mismo modo, `tracemalloc` observa asignaciones rastreadas por Python y no necesariamente toda la memoria residente del proceso. Ninguna de estas métricas, por sí sola, demuestra una cota de complejidad ni una garantía de aproximación.

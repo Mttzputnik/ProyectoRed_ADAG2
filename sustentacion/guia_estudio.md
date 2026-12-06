@@ -112,3 +112,22 @@ Ensayar con un archivo JSON sintético que respete uno de los contratos existent
 8. ¿Qué información aporta la verificación independiente?
 9. ¿Qué diferencia existe entre un benchmark sintético y una instancia docente?
 10. ¿Cómo ejecutarías un JSON nuevo sin modificar el código fuente?
+
+
+## 9. Demostración de ejecución por lotes
+
+El proyecto permite ejecutar varias instancias JSON sin detener el lote por un archivo inválido:
+
+```bash
+python -m algoritmos.lote_casos datos/suministrados --output-dir resultados/lote_sustentacion
+```
+
+El proceso genera `resumen_lote.csv` e `informe_lote.json`. La carpeta `datos/suministrados/` contiene instancias de entrada preparadas; `datos/sinteticos/` contiene ejemplos y datos generados por los experimentos.
+
+Preguntas que pueden surgir:
+
+1. **¿Qué ocurre si un JSON está mal formado?** Se registra el error de ese archivo y se continúa con los siguientes.
+2. **¿Qué significa una verificación válida?** Que las restricciones comprobadas por el verificador se cumplen; no significa automáticamente que la solución sea óptima.
+3. **¿Las llamadas Python son operaciones del algoritmo?** No. Son llamadas observadas por el perfilador y sirven como proxy de ejecución.
+4. **¿La memoria pico es toda la memoria del programa?** No necesariamente; `tracemalloc` registra asignaciones rastreadas por Python.
+5. **¿Por qué separar los datos suministrados y sintéticos?** Para distinguir las instancias de entrada preparadas de las generadas por las campañas experimentales.
