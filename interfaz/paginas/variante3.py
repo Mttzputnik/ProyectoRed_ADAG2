@@ -31,6 +31,14 @@ def render_neighbor(data: dict, result: dict) -> None:
                   delta=f"{local['total_utility'] - greedy['total_utility']:.5f} vs greedy")
     right.metric("Presupuesto usado", greedy["budget_used"])
     st.metric("Cota superior continua (tangente)", f"{result['continuous_upper_bound']:.5f}")
+    relaxation = result.get("frank_wolfe_relaxation")
+    if relaxation:
+        st.metric("Cota superior Frank-Wolfe", f"{relaxation['upper_bound']:.5f}")
+        st.caption(
+            f"Relajación continua: {relaxation['utility']:.5f} · "
+            f"gap dual: {relaxation['duality_gap']:.3e} · "
+            f"iteraciones: {relaxation['iterations']}"
+        )
     if exact:
         st.metric("Óptimo exacto", f"{exact['total_utility']:.5f}")
         if exact["total_utility"] > 0:
