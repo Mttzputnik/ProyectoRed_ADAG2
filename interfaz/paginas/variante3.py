@@ -56,3 +56,25 @@ def render_neighbor(data: dict, result: dict) -> None:
                            "exacto": exact["allocation"][i]}
                           for i, node in enumerate(data["nodos"])],
                          use_container_width=True, hide_index=True)
+
+
+def render_neighbor_rounds(result: dict) -> None:
+    """Visualiza la extensión experimental vecinal con fallas por ronda."""
+    st.subheader("G2 · V3 — influencia vecinal multirronda (experimental)")
+    st.caption("Modelo independiente: cada ronda resuelve sobre el subgrafo activo y consume capacidades acumuladas.")
+    st.metric("Unidades asignadas", result["total_allocated"])
+    st.write({"semilla": result["seed"], "alpha": result["alpha"],
+              "probabilidad de falla": result["failure_probability"]})
+    rows = []
+    for round_data in result["rounds"]:
+        rows.append({
+            "Ronda": round_data["round"],
+            "Nodos activos": len(round_data["active_nodes"]),
+            "Utilidad": round_data["round_utility"],
+            "Asignación": str(round_data["allocation"]),
+        })
+    st.dataframe(rows, use_container_width=True, hide_index=True)
+    with st.expander("Detalle completo por ronda"):
+        st.json(result["rounds"])
+    st.write("**Asignación acumulada**")
+    st.json(result["cumulative_allocation"])
