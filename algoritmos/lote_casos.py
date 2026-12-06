@@ -1,16 +1,15 @@
-"""Ejecución por lotes de archivos JSON con aislamiento de errores y resumen auditable.
-
-Permite procesar conjuntos de instancias sin detenerse cuando un archivo es inválido.
-Cada caso válido usa el mismo dispatcher y verificador independiente que la CLI normal.
-"""
+"""Ejecución por lotes de archivos JSON con perfilado y evidencia reproducible."""
 from __future__ import annotations
 
 import argparse
+import cProfile
 import csv
 import json
+import pstats
 import time
+import tracemalloc
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Mapping
 
 from .ejecutor_casos import solve_case
 from .evidencias import save_execution_evidence
@@ -18,26 +17,26 @@ from .evidencias import save_execution_evidence
 
 def _case_summary(report: Mapping[str, Any]) -> tuple[str, Any, Any]:
     case = str(report.get("caso", "desconocido"))
-    verification = report.get("verificacion", {})
+    valid = report.get("verificacion", {}).get("valido", False)
     result = report.get("resultado", {})
     utility = result.get("total_utility", result.get("utilidad_total", ""))
-    if utility == "" and isinstance(result, Mapping):
-        def search(value: Any) -> Any:
+    if utility == "":
+        def find(value: Any) -> Any:
             if isinstance(value, Mapping):
                 for key, item in value.items():
                     if key in {"total_utility", "coverage", "exact_coverage"} and isinstance(item, (int, float)):
                         return item
-                    found = search(item)
+                    found = find(item)
                     if found != "":
                         return found
             elif isinstance(value, list):
                 for item in value:
-                    found = search(item)
+                    found = find(item)
                     if found != "":
                         return found
             return ""
-        utility = search(result)
-    return case, verification.get("valido", False), utility
+        utility = find(result)
+    return case, valid, utility
 
 
 def run_batch(
@@ -49,7 +48,7 @@ def run_batch(
     save_evidence: bool = True,
     solver_options: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Ejecuta todos los JSON de un directorio; un fallo individual no aborta el lote."""
+    """Procesa todos los JSON; los errores individuales no abortan el lote."""
     source = Path(input_dir).expanduser().resolve()
     destination = Path(output_dir).expanduser().resolve()
     if not source.exists() or not source.is_dir():
@@ -63,7 +62,6 @@ def run_batch(
     files = sorted(path for path in iterator if path.is_file())
     destination.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
-    reports: list[dict[str, Any]] = []
     options = dict(solver_options or {})
 
     for path in files:
@@ -71,16 +69,37 @@ def run_batch(
         started = time.perf_counter()
         row: dict[str, Any] = {
             "archivo": relative, "estado": "error", "caso": "", "valido": False,
-            "utilidad": "", "duracion_segundos": "", "evidencias": "", "error": "",
+            "utilidad": "", "duracion_segundos": "", "tamano_entrada_bytes": "",
+            "llamadas_funcion_python": "", "llamadas_primitivas_python": "",
+            "memoria_pico_bytes": "", "evidencias": "", "error": "",
         }
         try:
-            size = path.stat().st_size
-            if size > max_file_bytes:
+            raw = path.read_bytes()
+            row["tamano_entrada_bytes"] = len(raw)
+            if len(raw) > max_file_bytes:
                 raise ValueError(f"Archivo excede el límite de {max_file_bytes} bytes")
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(raw.decode("utf-8"))
             if not isinstance(data, Mapping):
                 raise ValueError("La raíz del JSON debe ser un objeto")
-            report = solve_case(data, **options)
+
+            profiler = cProfile.Profile()
+            tracing_was_active = tracemalloc.is_tracing()
+            if not tracing_was_active:
+                tracemalloc.start()
+            tracemalloc.reset_peak()
+            profiler.enable()
+            try:
+                report = solve_case(data, **options)
+            finally:
+                profiler.disable()
+                _, peak_memory = tracemalloc.get_traced_memory()
+                if not tracing_was_active:
+                    tracemalloc.stop()
+
+            stats = pstats.Stats(profiler)
+            row["llamadas_funcion_python"] = sum(item[1] for item in stats.stats.values())
+            row["llamadas_primitivas_python"] = sum(item[0] for item in stats.stats.values())
+            row["memoria_pico_bytes"] = peak_memory
             elapsed = time.perf_counter() - started
             case, valid, utility = _case_summary(report)
             row.update({
@@ -96,15 +115,17 @@ def run_batch(
                     elapsed_seconds=elapsed,
                 )
                 row["evidencias"] = str(evidence)
-            reports.append({"archivo": relative, "informe": report})
         except (OSError, UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError, KeyError) as exc:
             row["error"] = f"{type(exc).__name__}: {exc}"
             row["duracion_segundos"] = round(time.perf_counter() - started, 9)
         rows.append(row)
 
     summary_path = destination / "resumen_lote.csv"
-    fields = ["archivo", "estado", "caso", "valido", "utilidad",
-              "duracion_segundos", "tamano_entrada_bytes", "llamadas_funcion_python",\n              "llamadas_primitivas_python", "memoria_pico_bytes", "evidencias", "error"]
+    fields = [
+        "archivo", "estado", "caso", "valido", "utilidad", "duracion_segundos",
+        "tamano_entrada_bytes", "llamadas_funcion_python",
+        "llamadas_primitivas_python", "memoria_pico_bytes", "evidencias", "error",
+    ]
     with summary_path.open("w", newline="", encoding="utf-8-sig") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
