@@ -108,6 +108,7 @@ Los archivos administrados están en `datos/administrados/`:
 | `rondas_con_fallas.json` | G2-V2 | Rondas, fallas fijadas, capacidades acumuladas y presupuesto compartido. |
 | `interacciones_grafo.json` | G2-V3 | Escenarios aditivo y competencia sobre un grafo no dirigido. |
 | `influencia_vecinal.json` | G2-V3 adicional | Influencia ponderada sobre grafo con presupuesto y capacidades. |
+| `datos/sinteticos/vecinales/tabla_*_demo.json` | V3 tabulada | Subcasos aditivo y competencia con utilidades tabuladas. |
 | `datos/sinteticos/vecinales/` | Banco experimental | Nueve instancias reproducibles con 8, 16 y 32 nodos y tres densidades. |
 
 Las estructuras específicas y la interpretación de estos casos se describen en [datos/administrados/README.md](../datos/administrados/README.md). No se deben intercambiar los contratos de las variantes: cada una tiene campos y reglas de validación propios.
@@ -125,6 +126,7 @@ Las estructuras específicas y la interpretación de estos casos se describen en
 | `optimizacion_interacciones_grafo.py` | Modelos de interacción y referencia exacta de G2-V3. |
 | `asignacion_influencia_vecinal.py` | API independiente de asignación con influencia vecinal. |
 | `cotas_continuas_vecinales.py` | Relajación continua Frank-Wolfe y cota superior por tangentes. |
+| `vecinos_tabla.py` | Modelo tabulado aditivo/competencia, con greedy y exacto acotado. |
 | `simulacion_vecinal_multirronda.py` | Extensión experimental con fallas reproducibles y capacidades acumuladas. |
 | `simulacion_multirronda.py` | Simulación con fallas y efectos entre rondas. |
 | `verificacion_independiente.py` | Revisión independiente de restricciones y objetivos de G2. |
