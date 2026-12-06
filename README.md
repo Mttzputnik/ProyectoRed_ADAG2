@@ -44,7 +44,8 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/selection.py` | `exact_max_coverage` | Solución exacta por enumeración para comparar instancias pequeñas. |
 | `src/selection.py` | `greedy_budgeted_coverage` | Heurística basada en ganancia marginal/costo para la variante con presupuesto. |
 | `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
-| `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |\n| `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
+| `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
+| `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
 
 ## Modelo y supuestos
 
@@ -182,7 +183,8 @@ ProyectoRed_ADAG2/
 │   ├── allocation.py       # Asignación de presupuesto
 │   ├── selection.py        # Algoritmos de selección
 │   ├── simulation.py       # Simulación por rondas
-│   ├── g2.py                # Adaptador y resolución de G2 variante 1\n│   ├── g2_variant2.py       # Optimizador exacto conjunto de G2 variante 2
+│   ├── g2.py                # Adaptador y resolución de G2 variante 1
+│   ├── g2_variant2.py       # Optimizador exacto conjunto de G2 variante 2
 │   ├── instances.py        # Generación de instancias sintéticas
 │   └── __init__.py
 ├── tests/
