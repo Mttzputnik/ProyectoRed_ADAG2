@@ -46,7 +46,7 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
 | `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
 | `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
-| `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |\n| `src/g3_variant1.py` | `solve_g3_variant1` | Auditoría ponderada por costo como cobertura total de riesgos de costo mínimo; compara voraz con referencia exacta. El objetivo es un supuesto documentado del equipo. |
+| `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |\n| `src/g3_variant1.py` | `solve_g3_variant1` | Auditoría ponderada por costo como cobertura total de riesgos de costo mínimo; compara voraz con referencia exacta. El objetivo es un supuesto documentado del equipo. |\n| `src/g3_variant2.py` | `solve_g3_variant2` | Presupuesto conjunto de auditoría y aceleración; compara cobertura voraz/exacta y mochila 0/1. La formalización es un supuesto documentado del equipo. |
 
 ## Modelo y supuestos
 
@@ -253,3 +253,15 @@ python -m unittest discover -s tests -p "test_g3_variant1.py" -v
 ```
 
 El modelo seleccionado es Weighted Set Cover: elegir auditorías de costo mínimo que cubran todas las categorías de riesgo. El JSON no declara un presupuesto de auditoría ni especifica expresamente el objetivo de cobertura total; por eso, esta formalización es un supuesto del equipo, no una ecuación oficial del docente. La definición, resultados, complejidad y límites están en [docs/g3_variante_1_modelo.md](docs/g3_variante_1_modelo.md).
+
+
+## G3 variante 2: presupuesto conjunto
+
+La implementación se encuentra en `src/g3_variant2.py`. Ejecutar:
+
+```bash
+python -m src.g3_variant2
+python -m unittest discover -s tests -p "test_g3_variant2.py" -v
+```
+
+El modelo cubre todos los riesgos mediante auditorías y utiliza el presupuesto restante en una mochila 0/1 que maximiza la reducción total de duración. Se comparan una selección voraz de auditorías y una cobertura exacta de costo mínimo. Para los datos actuales, el voraz gasta 10 en auditorías y logra una reducción de 27; la estrategia exacta gasta 7 y logra una reducción de 31. La cobertura total, la suma de reducciones y la independencia de decisiones por etapa son supuestos del equipo, documentados en [docs/g3_variante_2_modelo.md](docs/g3_variante_2_modelo.md).
