@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import json
 import tempfile
 from pathlib import Path
 
@@ -18,7 +19,6 @@ def render() -> None:
         type=("json",), accept_multiple_files=True,
         help="Cada archivo debe cumplir uno de los contratos documentados del proyecto.",
     )
-    recursive = st.checkbox("Incluir subdirectorios (para ejecución desde CLI)", value=True, disabled=True)
     save_evidence = st.checkbox("Guardar expediente individual por caso", value=True)
     if not uploads:
         st.info("Selecciona archivos JSON para iniciar una campaña.")
@@ -38,7 +38,7 @@ def render() -> None:
         try:
             report = run_batch(
                 source, output_dir=Path("resultados/lotes"),
-                recursive=recursive, save_evidence=save_evidence,
+                recursive=True, save_evidence=save_evidence,
             )
         except (OSError, ValueError) as exc:
             st.error(f"No fue posible ejecutar el lote: {exc}")
@@ -56,6 +56,9 @@ def render() -> None:
             "Descargar resumen CSV", data=csv_path.read_bytes(),
             file_name="resumen_lote.csv", mime="text/csv",
         )
-    st.caption(f"Informe completo: {Path('resultados/lotes/informe_lote.json')}")
+    st.download_button(
+        "Descargar informe JSON", data=json.dumps(report, ensure_ascii=False, indent=2),
+        file_name="informe_lote.json", mime="application/json",
+    )
     with st.expander("Informe JSON del lote"):
         st.json(report)
