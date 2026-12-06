@@ -59,7 +59,8 @@ main.py
   ├── src/g2.py                adapta y resuelve G2 variante 1
   ├── src/g2_variant2.py       optimiza G2-V2 mediante programación dinámica
   ├── src/g2_variant2_greedy.py compara la estrategia secuencial de V2
-  └── src/g2_variant3.py       resuelve los modelos de interacción en grafo
+  ├── src/g2_variant3.py       resuelve los modelos de interacción en grafo
+  └── src/neighbor_allocation.py implementa influencia entre vecinos de la referencia
 
 experiments/benchmark.py   mide tiempos en instancias sintéticas
 tests/test_algorithms.py       verifica contratos y propiedades básicas
@@ -92,6 +93,30 @@ streamlit run app/main.py
 ```
 
 La interfaz permite cargar un JSON G2 o elegir uno de los casos de ejemplo. Los límites configurables se aplican a los algoritmos exactos y a la enumeración parcial de V1-B. La aplicación muestra resultados y verificaciones; no reemplaza la ejecución automatizada de pruebas.
+
+### Asignación con influencia entre vecinos
+
+El módulo `src/neighbor_allocation.py` implementa la función de utilidad acoplada por vecinos. Ejemplo desde Python:
+
+```python
+from src.neighbor_allocation import (
+    build_neighbors,
+    greedy_neighbor_allocate,
+    exact_neighbor_allocate,
+)
+
+neighbors = build_neighbors(3, [(0, 1, 0.5), (1, 2, 1.0)])
+a = [1.0, 1.5, 1.2]
+capacities = [3, 3, 3]
+
+greedy = greedy_neighbor_allocate(a, neighbors, capacities, 5, alpha=0.2)
+exact = exact_neighbor_allocate(a, neighbors, capacities, 5, alpha=0.2)
+
+print(greedy.allocation, greedy.total_utility)
+print(exact.allocation, exact.total_utility)
+```
+
+La enumeración exacta es exponencial y solo debe usarse con instancias pequeñas. La función objetivo requiere una función `g` creciente y cóncava; por defecto utiliza `log1p`. Las listas de adyacencia deben ser simétricas.
 
 ### Benchmark de G2-V1
 
