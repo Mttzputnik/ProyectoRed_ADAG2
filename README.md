@@ -89,16 +89,16 @@ python demostracion.py
 **Ejecutor unificado de los casos G2**
 
 ```bash
-python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json
-python -m algoritmos.ejecutor_casos datos/administrados/rondas_con_fallas.json
-python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json
-python -m algoritmos.ejecutor_casos datos/administrados/influencia_vecinal.json
+python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json
+python -m algoritmos.ejecutor_casos datos/suministrados/rondas_con_fallas.json
+python -m algoritmos.ejecutor_casos datos/suministrados/interacciones_grafo.json
+python -m algoritmos.ejecutor_casos datos/suministrados/influencia_vecinal.json
 ```
 
 Guardar el resultado en un archivo:
 
 ```bash
-python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json --output resultados/mi_resultado.json
+python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json --output resultados/mi_resultado.json
 ```
 
 El ejecutor identifica la variante desde el campo `caso`, ejecuta el algoritmo correspondiente y agrega una verificación independiente. Los límites de búsqueda exacta se pueden ajustar mediante las opciones CLI descritas en el [manual técnico](documentacion/manual_tecnico.md).
@@ -184,9 +184,9 @@ ProyectoRed_ADAG2/
 | [Análisis teórico](documentacion/analisis_teorico.md) | Modelo de asignación, Maximum Coverage, complejidad, submodularidad y NP-dureza. |
 | [Manual técnico](documentacion/manual_tecnico.md) | Arquitectura, contratos, formatos de entrada/salida, comandos y límites operativos. |
 | [Modelo de influencia vecinal](documentacion/modelo_influencia_vecinal.md) | Ecuaciones, hipótesis, propiedades DR-submodulares, relajación continua y cotas. |
-| [Datos sintéticos](datos/administrados/README.md) | Catálogo de casos administrados y banco reproducible de grafos vecinales sintéticos. |
+| [Datos sintéticos](datos/suministrados/README.md) | Catálogo de casos administrados y banco reproducible de grafos vecinales sintéticos. |
 | [Modelo G2-V3](documentacion/modelo_interacciones_grafo.md) | Ecuaciones, hipótesis y consecuencias de los escenarios de interacción. |
-| [Datos administrados](datos/administrados/README.md) | Descripción de los casos JSON de prueba y cómo ejecutarlos. |
+| [Datos suministrados](datos/suministrados/README.md) | Descripción de los casos JSON de prueba y cómo ejecutarlos. |
 | [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
 | [Análisis experimental](documentacion/analisis_experimental.md) | Variables de experimentación, proxies de complejidad y límites de interpretación. |
 | [Guía de sustentación](sustentacion/guia_estudio.md) | Modelos, garantías, complejidad y preguntas de práctica. |
@@ -224,3 +224,26 @@ streamlit run interfaz/aplicacion.py
 |---|---:|
 | Mateo Andrés Fracica Calderón | 11419 |
 | Andrés Felipe Ríos Castaño | 31381 |
+
+
+## Ejecución masiva
+
+Procesa una carpeta completa de instancias JSON, de forma recursiva y en orden determinista:
+
+```bash
+python -m algoritmos.lote_casos datos/suministrados --output-dir resultados/lote_suministrados
+```
+
+El proceso continúa ante errores individuales y produce `resumen_lote.csv` e `informe_lote.json`. Las métricas de llamadas Python son proxies del perfilador, no conteos de operaciones matemáticas; el perfilado añade sobrecarga y sus tiempos no sustituyen los benchmarks dedicados.
+
+## Calidad y reproducibilidad
+
+```bash
+python -m compileall -q algoritmos pruebas interfaz experimentos
+python -m unittest discover -s pruebas -v
+python -m pytest -q
+```
+
+Las instancias de `datos/suministrados/` se mantienen separadas del banco generado en `datos/sinteticos/`. Las garantías teóricas solo aplican bajo las hipótesis documentadas. Una verificación satisfactoria no implica automáticamente optimalidad.
+
+Consulta el [índice de documentación](documentacion/README.md) para el recorrido técnico y académico.
