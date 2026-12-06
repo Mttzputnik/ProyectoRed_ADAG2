@@ -212,6 +212,10 @@ def _verify_v2_greedy(data: Mapping[str, Any], result: Any, exact_result: Any | 
                  f"V2 voraz ronda {r + 1}: cobertura reportada incorrecta")
         _require(sum(result.trace[r]["cobertura_marginal"]) == len(covered),
                  f"V2 voraz ronda {r + 1}: marginales de cobertura incorrectas")
+        _require(tuple(result.trace[r]["asignacion"]) == allocation,
+                 f"V2 voraz ronda {r + 1}: traza de asignación incorrecta")
+        _require(sum(allocation) == result.trace[r]["presupuesto_usado"],
+                 f"V2 voraz ronda {r + 1}: gasto de ronda incorrecto")
 
     for i, node in enumerate(nodes):
         _require(cumulative[i] <= node["presupuesto_total_nodo"],
