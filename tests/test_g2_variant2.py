@@ -42,6 +42,10 @@ class G2Variant2Tests(unittest.TestCase):
             )
             previous = row["presupuesto_consumido_acumulado"]
 
+    def test_exact_search_respects_transition_limit(self):
+        with self.assertRaisesRegex(ValueError, "max_transitions"):
+            solve_g2_variant2(self.data, max_transitions=1)
+
     def test_result_is_reproducible(self):
         self.assertEqual(solve_g2_variant2(self.data), solve_g2_variant2(self.data))
 

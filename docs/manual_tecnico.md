@@ -169,9 +169,9 @@ python -m src.g2 data/segundaEntrega/g2/variante_1.json
 
 El cargador valida el identificador del caso, la variante, el presupuesto entero no negativo, el número declarado de nodos, la unicidad de identificadores, los costos enteros positivos y las listas de cobertura.
 
-El modelo es Maximum Coverage con costos: cada nodo tiene un costo de participación y se puede seleccionar un subconjunto cuyo costo total no supere W, maximizando la cantidad de elementos distintos cubiertos. La solución principal usa `greedy_budgeted_coverage`, ordenada de forma determinista ante empates. Como el conjunto de datos es pequeño, el adaptador también enumera subconjuntos factibles y reporta el óptimo exacto como referencia; esa enumeración no se debe escalar a instancias grandes.
+El modelo es Maximum Coverage con costos: cada nodo tiene un costo de participación y se puede seleccionar un subconjunto cuyo costo total no supere W, maximizando la cantidad de elementos distintos cubiertos. La solución principal usa `greedy_budgeted_coverage`, ordenada de forma determinista ante empates. La referencia exacta enumera subconjuntos y se calcula por defecto hasta 18 nodos. En entradas mayores se omite para evitar una enumeración exponencial; puede ajustarse con `exact_max_nodes` en la función o `--exact-max-nodes` en CLI. El valor `0` omite la referencia y `None` en la función la solicita sin límite.
 
-La salida JSON incluye selección voraz, costo consumido, cobertura, ganancias marginales, presupuesto restante, traza por paso y resultado exacto de referencia. La traza permite verificar que el costo acumulado nunca supera W.
+La salida JSON incluye selección voraz, costo consumido, cobertura, ganancias marginales, presupuesto restante y traza por paso. Los campos de referencia exacta son `null` cuando se omite. La traza permite verificar que el costo acumulado nunca supera W.
 
 ### 4.5 G2 variante 2: rondas con fallas y selección conjunta
 
@@ -187,11 +187,11 @@ También admite una ruta JSON explícita:
 python -m src.g2_variant2 data/segundaEntrega/g2/variante_2.json
 ```
 
-El modelo implementado interpreta `presupuesto_ruido_B` como presupuesto total disponible para las tres rondas y `presupuesto_total_nodo` como capacidad acumulada de cada nodo durante toda la ejecución. La tabla `utilidad[x]` representa la utilidad total del nodo cuando ha recibido `x` unidades acumuladas; por ello, la utilidad de cada nodo se contabiliza una sola vez al final.
+El modelo implementado interpreta `presupuesto_ruido_B` como presupuesto total disponible durante las `numero_rondas` declaradas en el JSON y `presupuesto_total_nodo` como capacidad acumulada de cada nodo durante toda la ejecución. La tabla `utilidad[x]` representa la utilidad total del nodo cuando ha recibido `x` unidades acumuladas; por ello, la utilidad de cada nodo se contabiliza una sola vez al final.
 
 En cada ronda solo pueden recibir unidades los nodos que no aparecen en `fallas.por_ronda`. Como máximo `cupo_participantes_por_ronda_k` nodos pueden recibir una asignación positiva. El presupuesto no utilizado queda disponible en las rondas siguientes.
 
-La selección de participantes y el reparto se optimizan conjuntamente mediante programación dinámica exacta: se consideran las distribuciones factibles por ronda y se conserva el mejor resultado futuro para cada vector de asignaciones acumuladas. El método es apropiado para estos datos pequeños; el número de estados crece con el producto de las capacidades de los nodos. No es un algoritmo pensado para escalar a cientos de nodos o grandes presupuestos.
+La selección de participantes y el reparto se optimizan conjuntamente mediante programación dinámica exacta: se consideran las distribuciones factibles por ronda y se conserva el mejor resultado futuro para cada vector de asignaciones acumuladas. El método es apropiado para estos datos pequeños; el número de estados crece con el producto de las capacidades de los nodos. No es un algoritmo pensado para escalar a cientos de nodos o grandes presupuestos. Para evitar que una entrada grande consuma recursos indefinidamente, la API limita por defecto la búsqueda a 1 000 000 de estados y 10 000 000 de transiciones. Los límites se pueden ajustar con `max_states` y `max_transitions`; en CLI se usan `--max-states` y `--max-transitions`. Si se supera alguno, se informa mediante `ValueError` en lugar de devolver una solución parcial.
 
 La salida incluye participantes y asignaciones por ronda, asignación acumulada por nodo, utilidad total, presupuesto gastado/restante y una traza de fallos y consumo. La selección resultante puede incluir menos de `k` participantes si asignar a otro nodo no mejora la utilidad.
 
@@ -245,7 +245,7 @@ La salida informa selección voraz, ganancias marginales de cobertura por paso, 
 python -m unittest discover -s tests -v
 ```
 
-Las pruebas cubren comparación voraz/exacto en casos pequeños, validación de concavidad, capacidad de presupuesto, casos de borde de cardinalidad, presupuesto de la heurística con costos y reproducibilidad de la simulación.
+Las pruebas cubren comparación voraz/exacto en casos pequeños, validación de concavidad, capacidad de presupuesto, casos de borde de cardinalidad, presupuesto de la heurística con costos y reproducibilidad de la simulación. Las pruebas específicas de G2 también comprueban cantidades variables de nodos, omisión configurable de referencias exactas y, en G2 V3, presupuestos superiores a la capacidad disponible.
 
 ### Benchmark
 
@@ -281,7 +281,8 @@ Para validar una entrada externa adicional se necesita incorporar el archivo ori
 | Condición | Comportamiento esperado |
 |---|---|
 | Presupuesto negativo o no entero | Rechazo con `ValueError` en asignación. |
-| Presupuesto mayor que la capacidad total | Rechazo con mensaje de capacidad total. |
+| Presupuesto mayor que la capacidad total en G2 V3 | Se acepta como cota máxima; se asigna hasta la capacidad disponible. |
+| Presupuesto mayor que la capacidad total en `greedy_allocate` | Rechazo con mensaje de capacidad total. |
 | Marginal negativa, no finita o creciente | Rechazo; la fila no representa una utilidad cóncava válida. |
 | (k<0\) o (k>N\) | Rechazo en selección. |
 | Costo ausente o no positivo | Rechazo en cobertura con costos. |
@@ -305,11 +306,11 @@ La implementación se encuentra en `src/g2_variant3.py`. Ejecutar:
 python -m src.g2_variant3
 ```
 
-El módulo valida los dos escenarios del JSON, construye el grafo no dirigido, comprueba capacidades y tablas de utilidad, y compara un voraz con una enumeración exacta.
+El módulo valida los dos escenarios del JSON, construye el grafo no dirigido y comprueba capacidades y tablas de utilidad. Siempre calcula el voraz; la referencia exacta se calcula solo si la cota superior de estados factibles no supera 250 000 por defecto. El umbral se configura con `exact_max_states` o `--exact-max-states`; `0` omite la referencia y `None` solicita la enumeración sin límite. Si se omite, `exact` y `greedy_is_optimal` aparecen como `null`.
 
 **Advertencia académica:** el enunciado y el LEEME describen la influencia entre vecinos, pero no proporcionan las ecuaciones. Por ello, las fórmulas de influencia aditiva y competencia implementadas son supuestos explícitos del equipo, no requisitos oficiales del docente. La definición completa, sus consecuencias, resultados y complejidad están en [g2_variante_3_modelo.md](g2_variante_3_modelo.md).
 
-En el escenario aditivo, el modelo es separable y discretamente cóncavo bajo las validaciones realizadas; el voraz de asignación es óptimo para ese modelo. En competencia se descuenta por arista el solapamiento de utilidades de nodos adyacentes; no se atribuye garantía de aproximación al voraz. La enumeración exacta se reserva para instancias pequeñas.
+En el escenario aditivo, el modelo es separable y discretamente cóncavo bajo las validaciones realizadas; el voraz de asignación es óptimo para ese modelo. En competencia se descuenta por arista el solapamiento de utilidades de nodos adyacentes; no se atribuye garantía de aproximación al voraz. El presupuesto es un máximo y puede ser mayor que la capacidad total; en ese caso se asigna hasta agotar las capacidades y se reporta el saldo. La enumeración exacta se reserva para instancias pequeñas.
 
 Pruebas específicas:
 

@@ -104,10 +104,28 @@ Ejecutar el ejemplo principal:
 python main.py
 ```
 
-Resolver G2 variante 1:
+Resolver G2 variante 1 con el JSON de ejemplo:
 
 ```bash
 python -m src.g2
+```
+
+Indicar un JSON externo y limitar la referencia exacta a 18 nodos:
+
+```bash
+python -m src.g2 ruta/al/archivo.json --exact-max-nodes 18
+```
+
+Resolver G2 variante 2:
+
+```bash
+python -m src.g2_variant2
+```
+
+La búsqueda exacta se protege con límites de 1 000 000 de estados y 10 000 000 de transiciones. Se pueden ajustar, por ejemplo:
+
+```bash
+python -m src.g2_variant2 ruta/al/archivo.json --max-states 2000000 --max-transitions 20000000
 ```
 
 Resolver G2 variante 3:
@@ -116,7 +134,13 @@ Resolver G2 variante 3:
 python -m src.g2_variant3
 ```
 
-El comando también acepta una ruta JSON como argumento. Imprime la selección voraz, la traza de cobertura y presupuesto, y una referencia exacta por enumeración para este conjunto pequeño.
+Indicar un JSON externo y limitar la referencia exacta a 250 000 estados estimados:
+
+```bash
+python -m src.g2_variant3 ruta/al/archivo.json --exact-max-states 250000
+```
+
+En ambas variantes el algoritmo voraz se ejecuta aunque se omita la referencia exacta. Si se supera el umbral, los campos de la solución exacta aparecen como `null` en la salida JSON. En G2 V3 el presupuesto es un máximo: si supera la capacidad total, se asigna hasta donde sea factible y se informa el saldo sin utilizar.
 
 El programa muestra una demostración de selección voraz, comparación con el óptimo exacto en una instancia pequeña, reparto del presupuesto y simulación de cinco rondas.
 
