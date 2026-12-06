@@ -45,7 +45,7 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/selection.py` | `greedy_budgeted_coverage` | Heurística basada en ganancia marginal/costo para la variante con presupuesto. |
 | `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
 | `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
-| `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
+| `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |\n| `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |
 
 ## Modelo y supuestos
 
@@ -184,7 +184,7 @@ ProyectoRed_ADAG2/
 │   ├── selection.py        # Algoritmos de selección
 │   ├── simulation.py       # Simulación por rondas
 │   ├── g2.py                # Adaptador y resolución de G2 variante 1
-│   ├── g2_variant2.py       # Optimizador exacto conjunto de G2 variante 2
+│   ├── g2_variant2.py       # Optimizador exacto conjunto de G2 variante 2\n│   ├── g2_variant3.py       # Interacciones aditiva y competencia en grafo
 │   ├── instances.py        # Generación de instancias sintéticas
 │   └── __init__.py
 ├── tests/
@@ -228,3 +228,4 @@ El documento [docs/analisis_teorico.md](docs/analisis_teorico.md) desarrolla la 
 ## Manual técnico
 
 El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; G2 variante 2 también cuenta con un optimizador exacto para el JSON de prueba. G2 variante 3 y G3 variantes 1–4 siguen pendientes.
+\n## G2 variante 3: modelo de interacción\n\nLa variante 3 tiene dos escenarios sobre un grafo no dirigido. Como el enunciado y el LEEME no especifican las ecuaciones de interacción, el equipo adoptó supuestos explícitos para influencia aditiva y competencia. **No son fórmulas oficiales del docente**. La formalización, las restricciones, los resultados de referencia y las limitaciones están en [docs/g2_variante_3_modelo.md](docs/g2_variante_3_modelo.md).\n
