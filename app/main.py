@@ -50,7 +50,7 @@ def _show_v1(result: dict) -> None:
     if result["exact_coverage"] is not None:
         labels.append("Óptimo exacto")
         values.append(result["exact_coverage"])
-    st.bar_chart({"Cobertura": values}, x=labels)
+    st.bar_chart({"Algoritmo": labels, "Cobertura": values}, x="Algoritmo", y="Cobertura")
     columns = st.columns(3)
     columns[0].metric("Voraz por razón", result["coverage"])
     columns[1].metric("Algoritmo A", result["algorithm_a_coverage"])
