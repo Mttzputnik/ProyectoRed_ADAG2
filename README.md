@@ -71,6 +71,7 @@ Instalar dependencias:
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt  # pytest y herramientas de desarrollo
 
 # Dependencias de desarrollo y pruebas
 python -m pip install -r requirements-dev.txt
@@ -117,6 +118,7 @@ La aplicación permite cargar casos individuales o ejecutar varios JSON desde «
 
 ```bash
 python -m unittest discover -s pruebas -v
+python -m pytest -q
 ```
 
 **Ejecución masiva y perfilado por caso**
@@ -126,6 +128,14 @@ python -m algoritmos.lote_casos carpeta/de/casos --output-dir resultados/sustent
 ```
 
 El lote continúa después de errores individuales y genera `resumen_lote.csv` e `informe_lote.json`. Para cada JSON válido registra tamaño de entrada, tiempo, llamadas de funciones Python y memoria pico observada por `tracemalloc`. Estas llamadas son un proxy de instrumentación del intérprete, no un conteo de operaciones matemáticas del algoritmo.
+
+**Ejecución masiva y perfilado por caso**
+
+```bash
+python -m algoritmos.lote_casos carpeta/de/casos --output-dir resultados/sustentacion
+```
+
+El proceso continúa ante errores individuales y genera `resumen_lote.csv` e `informe_lote.json`. Para cada JSON válido registra tamaño de entrada, duración, llamadas de funciones Python y memoria pico con `tracemalloc`. Las llamadas Python son un proxy del perfilador, no un conteo exacto de operaciones matemáticas.
 
 **Benchmark de complejidad**
 
