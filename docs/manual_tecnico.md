@@ -52,7 +52,8 @@ main.py
   ├── src/selection.py     selecciona nodos por cobertura
   ├── src/allocation.py    reparte el presupuesto entre nodos seleccionados
   ├── src/simulation.py    coordina rondas, fallos y efectos de vecindad
-  ├── src/g2.py            adapta y resuelve G2 variante 1\n  └── src/g2_variant2.py   optimiza G2 variante 2 con programación dinámica
+  ├── src/g2.py            adapta y resuelve G2 variante 1
+  └── src/g2_variant2.py   optimiza G2 variante 2 con programación dinámica
 
 experiments/benchmark.py   mide tiempos en instancias sintéticas
 tests/test_algorithms.py   verifica contratos y propiedades básicas
@@ -172,7 +173,31 @@ El modelo es Maximum Coverage con costos: cada nodo tiene un costo de participac
 
 La salida JSON incluye selección voraz, costo consumido, cobertura, ganancias marginales, presupuesto restante, traza por paso y resultado exacto de referencia. La traza permite verificar que el costo acumulado nunca supera W.
 
-### 4.5 G2 variante 2: rondas con fallas y selección conjunta\n\nEl adaptador se encuentra en `src/g2_variant2.py`. Ejecutar desde la raíz:\n\n```bash\npython -m src.g2_variant2\n```\n\nTambién admite una ruta JSON explícita:\n\n```bash\npython -m src.g2_variant2 data/segundaEntrega/g2/variante_2.json\n```\n\nEl modelo implementado interpreta `presupuesto_ruido_B` como presupuesto total disponible para las tres rondas y `presupuesto_total_nodo` como capacidad acumulada de cada nodo durante toda la ejecución. La tabla `utilidad[x]` representa la utilidad total del nodo cuando ha recibido `x` unidades acumuladas; por ello, la utilidad de cada nodo se contabiliza una sola vez al final.\n\nEn cada ronda solo pueden recibir unidades los nodos que no aparecen en `fallas.por_ronda`. Como máximo `cupo_participantes_por_ronda_k` nodos pueden recibir una asignación positiva. El presupuesto no utilizado queda disponible en las rondas siguientes.\n\nLa selección de participantes y el reparto se optimizan conjuntamente mediante programación dinámica exacta: se consideran las distribuciones factibles por ronda y se conserva el mejor resultado futuro para cada vector de asignaciones acumuladas. El método es apropiado para estos datos pequeños; el número de estados crece con el producto de las capacidades de los nodos. No es un algoritmo pensado para escalar a cientos de nodos o grandes presupuestos.\n\nLa salida incluye participantes y asignaciones por ronda, asignación acumulada por nodo, utilidad total, presupuesto gastado/restante y una traza de fallos y consumo. La selección resultante puede incluir menos de `k` participantes si asignar a otro nodo no mejora la utilidad.\n\n**Alcance del modelo:** la interpretación acumulada de la capacidad y de la utilidad es explícita para esta implementación y debe contrastarse con el enunciado docente si este define reinicio de capacidades o utilidad por ronda.\n\n### 4.6 Simulación
+### 4.5 G2 variante 2: rondas con fallas y selección conjunta
+
+El adaptador se encuentra en `src/g2_variant2.py`. Ejecutar desde la raíz:
+
+```bash
+python -m src.g2_variant2
+```
+
+También admite una ruta JSON explícita:
+
+```bash
+python -m src.g2_variant2 data/segundaEntrega/g2/variante_2.json
+```
+
+El modelo implementado interpreta `presupuesto_ruido_B` como presupuesto total disponible para las tres rondas y `presupuesto_total_nodo` como capacidad acumulada de cada nodo durante toda la ejecución. La tabla `utilidad[x]` representa la utilidad total del nodo cuando ha recibido `x` unidades acumuladas; por ello, la utilidad de cada nodo se contabiliza una sola vez al final.
+
+En cada ronda solo pueden recibir unidades los nodos que no aparecen en `fallas.por_ronda`. Como máximo `cupo_participantes_por_ronda_k` nodos pueden recibir una asignación positiva. El presupuesto no utilizado queda disponible en las rondas siguientes.
+
+La selección de participantes y el reparto se optimizan conjuntamente mediante programación dinámica exacta: se consideran las distribuciones factibles por ronda y se conserva el mejor resultado futuro para cada vector de asignaciones acumuladas. El método es apropiado para estos datos pequeños; el número de estados crece con el producto de las capacidades de los nodos. No es un algoritmo pensado para escalar a cientos de nodos o grandes presupuestos.
+
+La salida incluye participantes y asignaciones por ronda, asignación acumulada por nodo, utilidad total, presupuesto gastado/restante y una traza de fallos y consumo. La selección resultante puede incluir menos de `k` participantes si asignar a otro nodo no mejora la utilidad.
+
+**Alcance del modelo:** la interpretación acumulada de la capacidad y de la utilidad es explícita para esta implementación y debe contrastarse con el enunciado docente si este define reinicio de capacidades o utilidad por ronda.
+
+### 4.6 Simulación
 
 ```python
 run_rounds(
