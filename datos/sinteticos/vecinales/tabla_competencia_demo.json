@@ -1,0 +1,51 @@
+{
+  "descripcion": "Caso sintético tabulado; las ecuaciones aditiva/competencia son supuestos explícitos del equipo, no fórmulas oficiales confirmadas.",
+  "parametros": {
+    "presupuesto": 4,
+    "gamma": 0.8
+  },
+  "nodos": [
+    {
+      "id": "A",
+      "capacidad": 2,
+      "tabla": [
+        0,
+        6,
+        10,
+        12
+      ]
+    },
+    {
+      "id": "B",
+      "capacidad": 2,
+      "tabla": [
+        0,
+        5,
+        9,
+        11
+      ]
+    },
+    {
+      "id": "C",
+      "capacidad": 2,
+      "tabla": [
+        0,
+        4,
+        7,
+        9
+      ]
+    }
+  ],
+  "grafo": [
+    {
+      "u": "A",
+      "v": "B"
+    },
+    {
+      "u": "B",
+      "v": "C"
+    }
+  ],
+  "caso": "variante_3_vecinal_tabla",
+  "subcaso": "competencia"
+}
