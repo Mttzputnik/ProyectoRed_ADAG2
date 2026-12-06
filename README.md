@@ -12,7 +12,7 @@ Proyecto académico de Análisis y Diseño de Algoritmos, Universidad de Caldas.
 - [Ejecución](#ejecución)
 - [Interfaz](#interfaz)
 - [Pruebas y experimentos](#pruebas-y-experimentos)
-- [Estructura](#estructura)
+- [Evidencias](#evidencias)\n- [Estructura](#estructura)
 - [Documentación](#documentación)
 - [Consideraciones](#consideraciones)
 
@@ -119,12 +119,12 @@ python experimentos/benchmark_complejidad.py
 **Benchmark de cobertura con costos**
 
 ```bash
-python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
+python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026\n\n# Benchmarks de V2 y V3\npython -m experimentos.benchmark_v2_v3 --repetitions 3 --seed 2026
 ```
 
 Los resultados de benchmarks se almacenan en `resultados/`. Cada ejecución del ejecutor o de Streamlit también genera evidencias en `resultados/ejecuciones/`. Los tiempos dependen del equipo y de las condiciones de ejecución. Las mediciones sintéticas sirven para comparar implementaciones, pero no sustituyen una validación sobre datos reales o una instancia oficial.
 
-## Estructura
+## Evidencias\n\nCada ejecución genera una carpeta independiente con `informe.json`, `resultado.json`/`resultado.csv`, `trazas.json`/`trazas.csv`, `verificacion.json`/`verificacion.csv` y `metadatos.json`. En CLI se puede desactivar con `--no-evidence` o cambiar el directorio con `--evidence-dir`.\n\n## Estructura
 
 ```text
 ProyectoRed_ADAG2/
@@ -132,7 +132,7 @@ ProyectoRed_ADAG2/
 ├── datos/            # Casos JSON de entrada
 ├── documentacion/    # Análisis teórico y manual técnico
 ├── experimentos/     # Benchmarks reproducibles
-├── interfaz/         # Aplicación Streamlit modular (componentes y páginas)
+├── interfaz/         # Aplicación Streamlit modular (componentes y páginas) modular (componentes y páginas)
 ├── pruebas/          # Pruebas automatizadas
 ├── resultados/       # Benchmarks, gráficas y evidencias por ejecución
 ├── demostracion.py   # Ejemplo de ejecución
@@ -146,7 +146,7 @@ ProyectoRed_ADAG2/
 | [Análisis teórico](documentacion/analisis_teorico.md) | Modelo de asignación, Maximum Coverage, complejidad, submodularidad y NP-dureza. |
 | [Manual técnico](documentacion/manual_tecnico.md) | Arquitectura, contratos, formatos de entrada/salida, comandos y límites operativos. |
 | [Modelo G2-V3](documentacion/modelo_interacciones_grafo.md) | Ecuaciones, hipótesis y consecuencias de los escenarios de interacción. |
-| [Datos administrados](datos/administrados/README.md) | Descripción de los tres JSON de prueba y cómo ejecutarlos. |\n| [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
+| [Datos administrados](datos/administrados/README.md) | Descripción de los tres JSON de prueba y cómo ejecutarlos. |\n| [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |\n| [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
 
 ## Consideraciones
 
