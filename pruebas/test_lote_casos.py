@@ -20,7 +20,7 @@ class BatchExecutionTests(unittest.TestCase):
             (source / "02_invalid.json").write_text("{invalid", encoding="utf-8")
             report = run_batch(source, output_dir=output, save_evidence=False)
             self.assertEqual(report["total_archivos"], 2)
-            self.assertEqual(report["correctos"], 1)
+            self.assertEqual(report["correctos"], 1)\n            valid_row = report["casos"][0]\n            self.assertGreater(valid_row["tamano_entrada_bytes"], 0)\n            self.assertGreater(valid_row["llamadas_funcion_python"], 0)\n            self.assertGreater(valid_row["memoria_pico_bytes"], 0)
             self.assertEqual(report["errores"], 1)
             self.assertTrue((output / "resumen_lote.csv").exists())
             self.assertTrue((output / "informe_lote.json").exists())
