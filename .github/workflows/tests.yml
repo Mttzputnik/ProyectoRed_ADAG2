@@ -2,16 +2,23 @@ name: Tests
 
 on:
   push:
-    branches: ["main", "feat/**", "fix/**"]
+    branches: ["main"]
   pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
+# Una ejecución por PR (o por rama en push directo). Evita duplicados entre
+# push a una rama con PR abierto y el evento pull_request.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  unittest:
+  tests:
+    name: Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -20,17 +27,33 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install test and app dependencies
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
+
+      - name: Verify supplied test fixtures
+        run: |
+          test -f datos/suministrados/costos_participacion.json
+          test -f datos/suministrados/rondas_con_fallas.json
+          test -f datos/suministrados/interacciones_grafo.json
+          test -f datos/suministrados/influencia_vecinal.json
+
       - name: Compile Python modules
         run: python -m compileall -q algoritmos pruebas interfaz experimentos
+
       - name: Run unittest suite
         run: python -m unittest discover -s pruebas -v
+
       - name: Run pytest suite
         run: python -m pytest -q

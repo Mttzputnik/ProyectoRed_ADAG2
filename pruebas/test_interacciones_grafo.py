@@ -7,7 +7,7 @@ from algoritmos.optimizacion_interacciones_grafo import solve_g2_variant3, valid
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / "datos" / "administrados" / "interacciones_grafo.json"
+DATA_PATH = ROOT / "datos" / "suministrados" / "interacciones_grafo.json"
 
 
 class G2Variant3Tests(unittest.TestCase):
