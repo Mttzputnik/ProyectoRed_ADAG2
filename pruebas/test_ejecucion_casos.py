@@ -7,7 +7,7 @@ from algoritmos.ejecutor_casos import solve_case
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "datos" / "administrados"
+DATA = ROOT / "datos" / "suministrados"
 
 
 class G2RunnerTests(unittest.TestCase):
