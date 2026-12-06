@@ -70,7 +70,10 @@ source .venv/bin/activate
 Instalar dependencias:
 
 ```bash
-python -m pip install -r requirements.txt\n\n# Dependencias de desarrollo y pruebas\npython -m pip install -r requirements-dev.txt
+python -m pip install -r requirements.txt
+
+# Dependencias de desarrollo y pruebas
+python -m pip install -r requirements-dev.txt
 ```
 
 ## Ejecución
@@ -116,7 +119,15 @@ La aplicación permite cargar casos individuales o ejecutar varios JSON desde «
 python -m unittest discover -s pruebas -v
 ```
 
-**Ejecución masiva y perfilado por caso**\n\n```bash\npython -m algoritmos.lote_casos carpeta/de/casos --output-dir resultados/sustentacion\n```\n\nEl lote continúa después de errores individuales y genera `resumen_lote.csv` e `informe_lote.json`. Para cada JSON válido registra tamaño de entrada, tiempo, llamadas de funciones Python y memoria pico observada por `tracemalloc`. Estas llamadas son un proxy de instrumentación del intérprete, no un conteo de operaciones matemáticas del algoritmo.\n\n**Benchmark de complejidad**
+**Ejecución masiva y perfilado por caso**
+
+```bash
+python -m algoritmos.lote_casos carpeta/de/casos --output-dir resultados/sustentacion
+```
+
+El lote continúa después de errores individuales y genera `resumen_lote.csv` e `informe_lote.json`. Para cada JSON válido registra tamaño de entrada, tiempo, llamadas de funciones Python y memoria pico observada por `tracemalloc`. Estas llamadas son un proxy de instrumentación del intérprete, no un conteo de operaciones matemáticas del algoritmo.
+
+**Benchmark de complejidad**
 
 ```bash
 python experimentos/benchmark_complejidad.py
