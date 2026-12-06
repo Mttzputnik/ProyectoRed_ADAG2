@@ -1,0 +1,23 @@
+{
+  "caso": "variante_3_vecinal",
+  "descripcion": "Caso sintético de asignación con influencia vecinal ponderada.",
+  "parametros": {"numero_nodos": 6, "presupuesto": 9, "alpha": 0.3},
+  "nodos": [
+    {"id":"N1","coeficiente":1.8,"capacidad":3},
+    {"id":"N2","coeficiente":1.4,"capacidad":3},
+    {"id":"N3","coeficiente":2.1,"capacidad":3},
+    {"id":"N4","coeficiente":1.2,"capacidad":3},
+    {"id":"N5","coeficiente":1.7,"capacidad":3},
+    {"id":"N6","coeficiente":1.5,"capacidad":3}
+  ],
+  "grafo": [
+    {"u":"N1","v":"N2","peso":0.8},
+    {"u":"N1","v":"N3","peso":0.5},
+    {"u":"N2","v":"N3","peso":1.0},
+    {"u":"N2","v":"N4","peso":0.6},
+    {"u":"N3","v":"N5","peso":0.9},
+    {"u":"N4","v":"N5","peso":0.7},
+    {"u":"N4","v":"N6","peso":0.4},
+    {"u":"N5","v":"N6","peso":0.8}
+  ]
+}
