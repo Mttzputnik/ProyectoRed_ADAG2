@@ -24,7 +24,7 @@ class G3Variant1Tests(unittest.TestCase):
             result.greedy_covered_risks,
             tuple(f"R{i}" for i in range(1, 9)),
         )
-        self.assertEqual(result.selected_greedy, ("E03", "E10", "E01", "E09"))
+        self.assertEqual(result.selected_greedy, ("E03", "E01", "E10", "E09"))
         self.assertEqual(result.greedy_cost, 16)
 
     def test_exacto_encuentra_costo_minimo(self):
