@@ -29,6 +29,16 @@ class BudgetedCoverageVariantsTests(unittest.TestCase):
                 self.assertEqual(len(set(result.selected)), len(result.selected))
                 self.assertEqual(result.utility, len(set().union(*(self.sets[node] for node in result.selected))))
 
+    def test_algorithm_a_protects_against_expensive_best_singleton(self):
+        sets = {
+            "cheap": {"a", "b"},
+            "expensive": set("abcdefghij"),
+        }
+        costs = {"cheap": 1, "expensive": 10}
+        result = budgeted_coverage_algorithm_a(sets, costs, 10)
+        self.assertEqual(result.selected, ("expensive",))
+        self.assertEqual(result.utility, 10)
+
     def test_b_is_not_worse_than_a_on_reference_case(self):
         a = budgeted_coverage_algorithm_a(self.sets, self.costs, self.budget)
         b = budgeted_coverage_algorithm_b(self.sets, self.costs, self.budget)
