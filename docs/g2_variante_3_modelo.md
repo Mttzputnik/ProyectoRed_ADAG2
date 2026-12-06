@@ -108,7 +108,7 @@ En el JSON de competencia, con \(B=2\) y \(\gamma=1\):
 - El voraz asigna una unidad a N10 y otra a N10; obtiene 16.
 - El exacto asigna dos unidades a N09; obtiene 18.
 
-Así, el voraz no alcanza el óptimo, como indica la pista de \`LEEME.md\`. Esta coincidencia es una comprobación de consistencia de la propuesta, no una prueba de que la fórmula sea la que el docente tenía en mente.
+Así, el voraz no alcanza el óptimo, como indica la pista de \`README.md\`. Esta coincidencia es una comprobación de consistencia de la propuesta, no una prueba de que la fórmula sea la que el docente tenía en mente.
 
 ## 5. Algoritmos implementados
 
