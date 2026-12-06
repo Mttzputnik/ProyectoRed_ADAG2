@@ -8,7 +8,7 @@ from pathlib import Path
 from algoritmos.evidencias import save_execution_evidence
 from algoritmos.optimizacion_interacciones_grafo import solve_g2_variant3, validate_g2_variant3
 from algoritmos.optimizacion_rondas_fallas import solve_g2_variant2, validate_g2_variant2
-from experimentos.benchmark_v2_v3 import build_v2_instance, build_v3_instance
+from experimentos.benchmark_v2_v3 import build_v2_instance, build_v3_instance, run as run_benchmarks
 
 
 class EvidenceTests(unittest.TestCase):
@@ -81,6 +81,16 @@ class EvidenceTests(unittest.TestCase):
     def test_instancia_sintetica_mayor_se_valida_sin_forzar_optimo(self):
         validate_g2_variant2(build_v2_instance(8, 99))
         validate_g2_variant3(build_v3_instance(8, 99))
+
+    def test_benchmark_v2_v3_exporta_comparaciones(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            rows = run_benchmarks(repetitions=1, seed=7, output_dir=temporary)
+            output = Path(temporary) / "benchmark_v2_v3.csv"
+            self.assertTrue(output.exists())
+            self.assertTrue(any(row["variant"] == "V2" for row in rows))
+            self.assertTrue(any(row["variant"] == "V3" for row in rows))
+            self.assertTrue(any(row["algorithm"] == "sequential_greedy" for row in rows))
+            self.assertTrue(any(row["algorithm"] == "marginal_greedy" for row in rows))
 
 
 if __name__ == "__main__":
