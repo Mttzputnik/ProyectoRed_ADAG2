@@ -272,7 +272,7 @@ El benchmark actual no produce todas estas trazas por instancia docente; sus CSV
 
 ## 7. Formato externo del curso: estado y compatibilidad
 
-El repositorio contiene ahora los siete JSON de prueba de `data/segundaEntrega/`. G2 variantes 1 y 2 ya disponen de adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 y G3 variantes 1–4 todavía requieren sus algoritmos específicos; la presencia de sus JSON no significa que ya estén resueltas. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
+El repositorio contiene ahora los siete JSON de prueba de `data/segundaEntrega/`. G2 variantes 1 y 2 ya disponen de adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 cuenta con una implementación inicial basada en supuestos documentados por el equipo; G3 variantes 1–4 todavía requieren sus algoritmos específicos; la presencia de sus JSON no significa que ya estén resueltas. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
 
 Para validar una entrada externa adicional se necesita incorporar el archivo original y su especificación: orden de campos, delimitadores, codificación, representación de nodos/conjuntos, presupuesto, capacidades y reglas de validación. No se deben presentar las salidas de los JSON de prueba como resultados de ese archivo externo.
 
@@ -295,3 +295,24 @@ Para validar una entrada externa adicional se necesita incorporar el archivo ori
 - La heurística de cobertura con costos no tiene aquí una garantía formal de (1-1/e\).
 - La simulación con externalidades no hereda automáticamente la garantía de Maximum Coverage.
 - La compatibilidad con el formato docente y la evidencia de quince nodos quedan pendientes del archivo y especificación oficiales.
+
+
+## 10. G2 variante 3: interacción en grafo
+
+La implementación se encuentra en `src/g2_variant3.py`. Ejecutar:
+
+```bash
+python -m src.g2_variant3
+```
+
+El módulo valida los dos escenarios del JSON, construye el grafo no dirigido, comprueba capacidades y tablas de utilidad, y compara un voraz con una enumeración exacta.
+
+**Advertencia académica:** el enunciado y el LEEME describen la influencia entre vecinos, pero no proporcionan las ecuaciones. Por ello, las fórmulas de influencia aditiva y competencia implementadas son supuestos explícitos del equipo, no requisitos oficiales del docente. La definición completa, sus consecuencias, resultados y complejidad están en [g2_variante_3_modelo.md](g2_variante_3_modelo.md).
+
+En el escenario aditivo, el modelo es separable y discretamente cóncavo bajo las validaciones realizadas; el voraz de asignación es óptimo para ese modelo. En competencia se descuenta por arista el solapamiento de utilidades de nodos adyacentes; no se atribuye garantía de aproximación al voraz. La enumeración exacta se reserva para instancias pequeñas.
+
+Pruebas específicas:
+
+```bash
+python -m unittest discover -s tests -p "test_g2_variant3.py" -v
+```

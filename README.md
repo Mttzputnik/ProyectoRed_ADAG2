@@ -46,6 +46,7 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
 | `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
 | `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
+| `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |
 
 ## Modelo y supuestos
 
@@ -109,6 +110,12 @@ Resolver G2 variante 1:
 python -m src.g2
 ```
 
+Resolver G2 variante 3:
+
+```bash
+python -m src.g2_variant3
+```
+
 El comando también acepta una ruta JSON como argumento. Imprime la selección voraz, la traza de cobertura y presupuesto, y una referencia exacta por enumeración para este conjunto pequeño.
 
 El programa muestra una demostración de selección voraz, comparación con el óptimo exacto en una instancia pequeña, reparto del presupuesto y simulación de cinco rondas.
@@ -131,7 +138,7 @@ Las pruebas cubren, entre otros aspectos:
 - Respeto del presupuesto en la variante con costos.
 - Reproducibilidad de la simulación cuando se utiliza la misma semilla.
 - Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
-- Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
+- Validación de grafos, capacidades, concavidad y comparación voraz/exacto de G2 variante 3.
 
 ### Evidencia de ejecución
 
@@ -185,6 +192,7 @@ ProyectoRed_ADAG2/
 │   ├── simulation.py       # Simulación por rondas
 │   ├── g2.py                # Adaptador y resolución de G2 variante 1
 │   ├── g2_variant2.py       # Optimizador exacto conjunto de G2 variante 2
+│   ├── g2_variant3.py       # Interacciones aditiva y competencia en grafo
 │   ├── instances.py        # Generación de instancias sintéticas
 │   └── __init__.py
 ├── tests/
@@ -194,7 +202,8 @@ ProyectoRed_ADAG2/
 │   └── benchmark.py        # Experimentos de rendimiento
 ├── docs/
 │   ├── analisis_teorico.md # Formalización y pruebas teóricas
-│   └── manual_tecnico.md   # Arquitectura, contratos y operación
+│   ├── manual_tecnico.md   # Arquitectura, contratos y operación
+│   └── g2_variante_3_modelo.md # Ecuaciones y supuestos de G2 variante 3
 ├── main.py                 # Ejecución de demostración y trazas
 ├── requirements.txt
 └── README.md
@@ -227,4 +236,8 @@ El documento [docs/analisis_teorico.md](docs/analisis_teorico.md) desarrolla la 
 
 ## Manual técnico
 
-El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; G2 variante 2 también cuenta con un optimizador exacto para el JSON de prueba. G2 variante 3 y G3 variantes 1–4 siguen pendientes.
+El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; G2 variante 2 también cuenta con un optimizador exacto para el JSON de prueba. G2 variante 3 cuenta con una implementación inicial cuyos supuestos están documentados; G3 variantes 1–4 siguen pendientes.
+
+## G2 variante 3: modelo de interacción
+
+La variante 3 tiene dos escenarios sobre un grafo no dirigido. Como el enunciado y el LEEME no especifican las ecuaciones de interacción, el equipo adoptó supuestos explícitos para influencia aditiva y competencia. **No son fórmulas oficiales del docente**. La formalización, las restricciones, los resultados de referencia y las limitaciones están en [docs/g2_variante_3_modelo.md](docs/g2_variante_3_modelo.md).
