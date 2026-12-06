@@ -88,3 +88,12 @@ Los datos de `datos/sinteticos/` son instancias sintéticas generadas con semill
 python -m experimentos.generar_datos_vecinales
 python -m experimentos.benchmark_vecinal_ampliado --repetitions 3 --seed 2026
 ```
+
+
+## 10. Modelo tabulado aditivo/competencia
+
+El contrato `variante_3_vecinal_tabla` conserva dos subcasos independientes. En el aditivo, la utilidad propuesta es `sum_i u_i(x_i) + gamma * sum_i sum_{j vecino de i} h(x_j)`. Al reordenar la doble suma, se obtiene una función separable `sum_j [u_j(x_j) + gamma * grado(j) * h(x_j)]`. Si las tablas son crecientes y cóncavas, el greedy de marginales es óptimo por el argumento de intercambio de la asignación separable.
+
+En competencia, la entrada efectiva es `y_i = max(0, x_i - gamma * sum_{j vecino de i} x_j)` y la utilidad es `sum_i u_i(y_i)`. Las ganancias marginales pueden aumentar tras una asignación vecina; por ello se recalculan todos los candidatos y no se usa lazy greedy. El algoritmo voraz se detiene si ninguna unidad tiene ganancia positiva. El exacto enumera repartos con presupuesto **a lo sumo** B porque usar todo el presupuesto puede reducir la utilidad. No se atribuye garantía de aproximación al greedy de competencia.
+
+Ambos subcasos son hipótesis de modelado tabuladas, documentadas como tales y separadas del modelo logarítmico ponderado. La interpolación entre entradas de tabla es lineal y el valor se mantiene constante tras el último punto.
