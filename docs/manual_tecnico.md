@@ -75,9 +75,9 @@ docs/manual_tecnico.md    manual técnico y operativo
 Desde la raíz del repositorio se puede ejecutar cualquier archivo de caso:
 
 ```bash
-python -m src.g2_runner data/segundaEntrega/g2/variante_1.json --output results/g2_v1.json
-python -m src.g2_runner data/segundaEntrega/g2/variante_2.json --output results/g2_v2.json
-python -m src.g2_runner data/segundaEntrega/g2/variante_3.json --output results/g2_v3.json
+python -m src.g2_runner datos/administrados/g2_costos_participacion.json --output results/g2_v1.json
+python -m src.g2_runner datos/administrados/g2_rondas_con_fallas.json --output results/g2_v2.json
+python -m src.g2_runner datos/administrados/g2_interacciones_grafo.json --output results/g2_v3.json
 ```
 
 En V1 se calculan el voraz por razón, los algoritmos A y B y, si el tamaño lo permite, una referencia exacta. En V2 se calcula además una estrategia secuencial por cobertura y heap, que se verifica de manera independiente y se compara con la búsqueda exacta conjunta. El parámetro `--max-seed-combinations` limita las semillas triples de B. V2 expone los límites de estados y transiciones de su búsqueda exacta. V3 limita el cálculo de referencias exactas por estados estimados.
@@ -229,7 +229,7 @@ python -m src.g2
 También admite una ruta explícita:
 
 ```bash
-python -m src.g2 data/segundaEntrega/g2/variante_1.json
+python -m src.g2 datos/administrados/g2_costos_participacion.json
 ```
 
 El cargador valida el identificador del caso, la variante, el presupuesto entero no negativo, el número declarado de nodos, la unicidad de identificadores, los costos enteros positivos y las listas de cobertura.
@@ -249,7 +249,7 @@ python -m src.g2_variant2
 También admite una ruta JSON explícita:
 
 ```bash
-python -m src.g2_variant2 data/segundaEntrega/g2/variante_2.json
+python -m src.g2_variant2 datos/administrados/g2_rondas_con_fallas.json
 ```
 
 El modelo implementado interpreta `presupuesto_ruido_B` como presupuesto total disponible durante las `numero_rondas` declaradas en el JSON y `presupuesto_total_nodo` como capacidad acumulada de cada nodo durante toda la ejecución. La tabla `utilidad[x]` representa la utilidad total del nodo cuando ha recibido `x` unidades acumuladas; por ello, la utilidad de cada nodo se contabiliza una sola vez al final.
@@ -337,7 +337,7 @@ El benchmark actual no produce todas estas trazas por instancia docente; sus CSV
 
 ## 7. Formato externo del curso: estado y compatibilidad
 
-El repositorio contiene tres JSON de prueba de G2 en `data/segundaEntrega/g2/`, uno por variante. G2 variantes 1 y 2 cuentan con adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 cuenta con una implementación cuyos supuestos de interacción están documentados por el equipo. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
+El repositorio contiene tres JSON de prueba de G2 en `datos/administrados/`, uno por variante. G2 variantes 1 y 2 cuentan con adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 cuenta con una implementación cuyos supuestos de interacción están documentados por el equipo. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
 
 Para validar una entrada externa adicional se necesita incorporar el archivo original y su especificación: orden de campos, delimitadores, codificación, representación de nodos/conjuntos, presupuesto, capacidades y reglas de validación. No se deben presentar las salidas de los JSON de prueba como resultados de ese archivo externo.
 

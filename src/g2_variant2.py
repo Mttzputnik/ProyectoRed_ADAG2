@@ -297,7 +297,7 @@ def main() -> None:
     parser.add_argument(
         "input",
         nargs="?",
-        default="data/segundaEntrega/g2/variante_2.json",
+        default="datos/administrados/g2_rondas_con_fallas.json",
         help="Ruta al JSON de G2 variante 2",
     )
     parser.add_argument("--max-states", type=int, default=1_000_000)

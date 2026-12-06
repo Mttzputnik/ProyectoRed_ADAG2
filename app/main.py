@@ -15,9 +15,9 @@ if str(ROOT) not in sys.path:
 from src.g2_runner import solve_case  # noqa: E402
 
 SAMPLES = {
-    "Variante 1 — costos de participación": ROOT / "data/segundaEntrega/g2/variante_1.json",
-    "Variante 2 — rondas con fallas": ROOT / "data/segundaEntrega/g2/variante_2.json",
-    "Variante 3 — interacciones en grafo": ROOT / "data/segundaEntrega/g2/variante_3.json",
+    "Variante 1 — costos de participación": ROOT / "datos/administrados/g2_costos_participacion.json",
+    "Variante 2 — rondas con fallas": ROOT / "datos/administrados/g2_rondas_con_fallas.json",
+    "Variante 3 — interacciones en grafo": ROOT / "datos/administrados/g2_interacciones_grafo.json",
 }
 
 

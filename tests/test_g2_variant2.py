@@ -4,7 +4,7 @@ from pathlib import Path
 from src.g2_variant2 import load_g2_variant2, solve_g2_variant2, validate_g2_variant2
 
 
-DATA = Path(__file__).resolve().parents[1] / "data/segundaEntrega/g2/variante_2.json"
+DATA = Path(__file__).resolve().parents[1] / "datos/administrados/g2_rondas_con_fallas.json"
 
 
 class G2Variant2Tests(unittest.TestCase):

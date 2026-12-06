@@ -1,0 +1,36 @@
+# Datos de prueba administrados
+
+Esta carpeta reúne los tres casos JSON de prueba de **G2** utilizados por los ejecutores, la interfaz y las pruebas automatizadas del proyecto.
+
+Los archivos contienen datos de entrada; los resultados se calculan al ejecutar los algoritmos y no están precargados.
+
+## Archivos
+
+| Archivo | Variante | Descripción |
+|---|---|---|
+| `g2_costos_participacion.json` | G2-V1 | Cobertura máxima con costos de participación distintos y presupuesto global `presupuesto_participacion_W`. |
+| `g2_rondas_con_fallas.json` | G2-V2 | Asignación en varias rondas, con fallas fijadas, capacidad acumulada por nodo y presupuesto global compartido. |
+| `g2_interacciones_grafo.json` | G2-V3 | Dos escenarios sobre un mismo grafo no dirigido: modelo aditivo y modelo de competencia. |
+
+## Descripción de los casos
+
+### G2-V1 — Costos de participación
+La cobertura de un conjunto de nodos es la cardinalidad de la unión de sus listas `cubre`. Cada nodo tiene un costo de participación y la selección debe respetar el presupuesto global.
+
+### G2-V2 — Rondas con fallas
+Las fallas están definidas en `fallas.por_ronda`; no se generan aleatoriamente. El presupuesto no gastado en una ronda puede utilizarse en las siguientes. La capacidad `presupuesto_total_nodo` limita la asignación acumulada de cada nodo.
+
+### G2-V3 — Interacciones en grafo
+El archivo contiene los escenarios `aditivo` y `competencia` sobre los mismos nodos y aristas. El escenario aditivo incluye el vector `h`; ambos escenarios conservan sus propios parámetros y tablas de utilidad.
+
+## Ejecución
+
+Desde la raíz del repositorio:
+
+```bash
+python -m src.g2_runner datos/administrados/g2_costos_participacion.json
+python -m src.g2_runner datos/administrados/g2_rondas_con_fallas.json
+python -m src.g2_runner datos/administrados/g2_interacciones_grafo.json
+```
+
+También se pueden ejecutar las variantes directamente con sus módulos o seleccionarlas desde la interfaz Streamlit.
