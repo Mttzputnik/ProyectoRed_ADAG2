@@ -18,23 +18,7 @@ La organización separa responsabilidades:
 | `resultados/` | CSV y gráficas generadas por los experimentos. |
 | `documentacion/` | Análisis teórico, manual y supuestos del modelo de interacción. |
 
-El flujo principal es:
-
-```text
-JSON de entrada
-     |
-     v
-Ejecutor de casos
-     |
-     +--> Selección / asignación / variante G2
-     |
-     v
-Verificación independiente
-     |
-     v
-Informe JSON y visualización
-```
-
+Los diagramas detallados de arquitectura, auditoría y modelos se encuentran en [diagramas.md](diagramas.md). La interfaz separa la carga de entradas, las vistas por variante y los componentes gráficos.
 ## 3. Requisitos e instalación
 
 - Python 3.10 o superior.
@@ -85,11 +69,13 @@ python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json
 
 El campo raíz `caso` identifica una de las variantes `variante_1`, `variante_2` o `variante_3`. El ejecutor carga el JSON, invoca el módulo correspondiente y adjunta un bloque `verificacion` con comprobaciones independientes.
 
-Para guardar la salida:
+Cada ejecución genera automáticamente una carpeta única en `resultados/ejecuciones/` con informe, resultados, trazas, verificaciones y metadatos en JSON y CSV. Para guardar además una copia en una ruta explícita:
 
 ```bash
-python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json --output resultados/resultado.json
+python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json --output resultados/mi_resultado.json
 ```
+
+Opciones adicionales: `--no-evidence` desactiva la generación automática y `--evidence-dir ruta/alternativa` cambia el directorio raíz de las evidencias.
 
 Opciones disponibles:
 
@@ -110,7 +96,7 @@ Los límites evitan búsquedas exactas de tamaño excesivo. Si se supera uno, la
 streamlit run interfaz/aplicacion.py
 ```
 
-Streamlit inicia un servidor local y muestra la dirección en la terminal. Desde la aplicación se pueden cargar los casos de entrada, elegir la variante y consultar selecciones, asignaciones, grafos y verificaciones.
+Streamlit inicia un servidor local y muestra la dirección en la terminal. La coordinación está en `interfaz/aplicacion.py`; `interfaz/componentes/` contiene carga y gráficas, y `interfaz/paginas/` contiene las vistas de V1, V2 y V3. Al ejecutar, la interfaz también guarda evidencias.
 
 ## 5. Datos de entrada
 
@@ -174,11 +160,17 @@ python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 
 Compara voraz por razón, algoritmos A/B y referencia exacta en instancias sintéticas. Guarda `resultados/benchmark_cobertura_costos.csv`.
 
-Los tiempos deben interpretarse como mediciones del entorno donde se ejecuta el benchmark. La comparación requiere mantener constantes equipo, versión de Python, parámetros y condiciones de carga.
+### Benchmark G2-V2 y G2-V3
+
+```bash
+python -m experimentos.benchmark_v2_v3 --repetitions 3 --seed 2026
+```
+
+Genera instancias sintéticas reproducibles de tamaños 4, 6 y 8. En V2 compara la heurística secuencial con la optimización exacta conjunta. En V3 mide por separado el voraz marginal y la referencia exacta para los escenarios aditivo y competencia. Si el número de estados excede el umbral, el CSV marca `exact_available=false` y no calcula una razón respecto a un óptimo no disponible. El resultado se guarda en `resultados/benchmark_v2_v3.csv`.
 
 ## 9. Resultados y verificación
 
-El ejecutor produce un documento JSON con:
+El ejecutor produce un informe JSON y un expediente automático con `informe.json`, `resultado.json`, `resultado.csv`, `trazas.json`, `trazas.csv`, `verificacion.json`, `verificacion.csv` y `metadatos.json`.
 
 - `caso`: variante detectada.
 - `resultado`: salida del algoritmo con selección, asignación, utilidad y trazas que correspondan.
@@ -186,6 +178,8 @@ El ejecutor produce un documento JSON con:
 - `heuristica_secuencial`: comparación adicional para G2-V2.
 
 La verificación comprueba factibilidad y consistencia según las reglas codificadas. No prueba que toda solución heurística sea óptima ni añade garantías de aproximación.
+
+Consulta [diagramas.md](diagramas.md) para los diagramas de arquitectura, flujo de ejecución y modelos.
 
 ## 10. Limitaciones y supuestos
 

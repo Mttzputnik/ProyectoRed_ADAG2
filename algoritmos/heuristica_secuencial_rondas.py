@@ -30,6 +30,11 @@ class G2Variant2GreedyResult:
     utility_by_node: tuple[int, ...]
     trace: tuple[dict[str, Any], ...]
 
+    @property
+    def asignacion_presupuesto_by_round(self) -> tuple[tuple[int, ...], ...]:
+        """Alias de compatibilidad para el verificador independiente."""
+        return self.allocation_by_round
+
 
 def solve_g2_variant2_greedy(data: Mapping[str, Any]) -> G2Variant2GreedyResult:
     """Resuelve V2 con selección de cobertura y reparto voraz por rondas."""

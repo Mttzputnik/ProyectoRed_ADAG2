@@ -28,6 +28,11 @@ class NeighborAllocationResult:
     budget_remaining: int
     trace: tuple[dict, ...]
 
+    @property
+    def asignacion_presupuesto(self) -> tuple[int, ...]:
+        """Alias de compatibilidad con consumidores anteriores."""
+        return self.allocation
+
 
 def build_neighbors(
     n_nodes: int,

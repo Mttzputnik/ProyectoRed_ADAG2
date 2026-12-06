@@ -12,6 +12,7 @@ Proyecto académico de Análisis y Diseño de Algoritmos, Universidad de Caldas.
 - [Ejecución](#ejecución)
 - [Interfaz](#interfaz)
 - [Pruebas y experimentos](#pruebas-y-experimentos)
+- [Evidencias](#evidencias)
 - [Estructura](#estructura)
 - [Documentación](#documentación)
 - [Consideraciones](#consideraciones)
@@ -120,9 +121,16 @@ python experimentos/benchmark_complejidad.py
 
 ```bash
 python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
+
+# Benchmarks de V2 y V3
+python -m experimentos.benchmark_v2_v3 --repetitions 3 --seed 2026
 ```
 
-Los resultados se almacenan en `resultados/`. Los tiempos dependen del equipo y de las condiciones de ejecución. Las mediciones sintéticas sirven para comparar implementaciones, pero no sustituyen una validación sobre datos reales o una instancia oficial.
+Los resultados de benchmarks se almacenan en `resultados/`. Cada ejecución del ejecutor o de Streamlit también genera evidencias en `resultados/ejecuciones/`. Los tiempos dependen del equipo y de las condiciones de ejecución. Las mediciones sintéticas sirven para comparar implementaciones, pero no sustituyen una validación sobre datos reales o una instancia oficial.
+
+## Evidencias
+
+Cada ejecución genera una carpeta independiente con `informe.json`, `resultado.json`/`resultado.csv`, `trazas.json`/`trazas.csv`, `verificacion.json`/`verificacion.csv` y `metadatos.json`. En CLI se puede desactivar con `--no-evidence` o cambiar el directorio con `--evidence-dir`.
 
 ## Estructura
 
@@ -132,9 +140,9 @@ ProyectoRed_ADAG2/
 ├── datos/            # Casos JSON de entrada
 ├── documentacion/    # Análisis teórico y manual técnico
 ├── experimentos/     # Benchmarks reproducibles
-├── interfaz/         # Aplicación Streamlit
+├── interfaz/         # Aplicación Streamlit modular (componentes y páginas)
 ├── pruebas/          # Pruebas automatizadas
-├── resultados/       # CSV y gráficas generadas
+├── resultados/       # Benchmarks, gráficas y evidencias por ejecución
 ├── demostracion.py   # Ejemplo de ejecución
 └── requirements.txt  # Dependencias
 ```
@@ -147,6 +155,7 @@ ProyectoRed_ADAG2/
 | [Manual técnico](documentacion/manual_tecnico.md) | Arquitectura, contratos, formatos de entrada/salida, comandos y límites operativos. |
 | [Modelo G2-V3](documentacion/modelo_interacciones_grafo.md) | Ecuaciones, hipótesis y consecuencias de los escenarios de interacción. |
 | [Datos administrados](datos/administrados/README.md) | Descripción de los tres JSON de prueba y cómo ejecutarlos. |
+| [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
 
 ## Consideraciones
 
