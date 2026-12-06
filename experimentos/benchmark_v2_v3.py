@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from algoritmos.heuristica_secuencial_rondas import solve_g2_variant2_greedy
-from algoritmos.optimizacion_interacciones_grafo import solve_g2_variant3
+from algoritmos.optimizacion_interacciones_grafo import (\n    _count_feasible_states, _solve_exact, _solve_greedy,\n)
 from algoritmos.optimizacion_rondas_fallas import solve_g2_variant2
 
 
@@ -149,33 +149,35 @@ def run(repetitions: int = 3, seed: int = 2026,
         })
 
         v3 = build_v3_instance(n, seed + n)
-        solved, elapsed = _measure(
-            lambda: solve_g2_variant3(v3, exact_max_states=120_000), repetitions
-        )
-        for scenario_name, scenario_result in (
-            ("additive", solved.additive), ("competition", solved.competition)
-        ):
-            exact_value = (
-                scenario_result.exact.total_utility
-                if scenario_result.exact is not None else None
+        for scenario_name in ("aditivo", "competencia"):
+            scenario = v3[scenario_name]
+            greedy, greedy_seconds = _measure(
+                lambda: _solve_greedy(scenario, scenario_name), repetitions
             )
+            capacities = [node["presupuesto_total_nodo"] for node in scenario["nodos"]]
+            budget = scenario["parametros"]["presupuesto_ruido_B"]
+            state_count = _count_feasible_states(capacities, budget, 120_000)
+            exact = None
+            exact_seconds = ""
+            if state_count <= 120_000:
+                exact, exact_seconds = _measure(
+                    lambda: _solve_exact(scenario, scenario_name), repetitions
+                )
+            exact_value = exact.total_utility if exact is not None else None
             rows.append({
                 "variant": "V3", "scenario": scenario_name, "n": n,
-                "algorithm": "marginal_greedy", "utility": scenario_result.greedy.total_utility,
+                "algorithm": "marginal_greedy", "utility": greedy.total_utility,
                 "exact_utility": exact_value if exact_value is not None else "",
-                "ratio_to_exact": (
-                    scenario_result.greedy.total_utility / exact_value
-                    if exact_value else ""
-                ),
-                "seconds_median": elapsed, "repetitions": repetitions,
+                "ratio_to_exact": greedy.total_utility / exact_value if exact_value else "",
+                "seconds_median": greedy_seconds, "repetitions": repetitions,
                 "exact_available": exact_value is not None, "seed": seed + n,
             })
-            if scenario_result.exact is not None:
+            if exact is not None:
                 rows.append({
                     "variant": "V3", "scenario": scenario_name, "n": n,
                     "algorithm": "exact_reference", "utility": exact_value,
                     "exact_utility": exact_value, "ratio_to_exact": 1.0,
-                    "seconds_median": "", "repetitions": repetitions,
+                    "seconds_median": exact_seconds, "repetitions": repetitions,
                     "exact_available": True, "seed": seed + n,
                 })
 
