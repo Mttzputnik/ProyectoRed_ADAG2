@@ -48,7 +48,8 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/g2_runner.py` | `solve_case` | Entrada unificada: detecta la variante G2, ejecuta el solver y valida el resultado. |
 | `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
 | `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
-| `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
+| `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de asignaciones para G2 variante 2. |
+| `src/g2_variant2_greedy.py` | `solve_g2_variant2_greedy` | Estrategia secuencial: selección por cobertura, reparto con heap y presupuesto acumulado entre rondas. |
 | `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |
 
 ## Variantes de cobertura presupuestada (G2-V1)
