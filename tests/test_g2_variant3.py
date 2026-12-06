@@ -34,6 +34,22 @@ class G2Variant3Tests(unittest.TestCase):
         self.assertEqual(result.exact.total_utility, 18)
         self.assertEqual(result.exact.allocation[8], 2)
 
+    def test_admite_grafos_con_cantidad_variable_de_nodos(self):
+        data = json.loads(json.dumps(self.data))
+        for name in ("aditivo", "competencia"):
+            scenario = data[name]
+            scenario["nodos"] = scenario["nodos"][:2]
+            ids = {node["id"] for node in scenario["nodos"]}
+            scenario["grafo"] = [
+                edge for edge in scenario["grafo"]
+                if edge["u"] in ids and edge["v"] in ids
+            ]
+            scenario["parametros"]["numero_nodos"] = 2
+            scenario["parametros"]["presupuesto_ruido_B"] = 1
+        result = solve_g2_variant3(data)
+        self.assertEqual(len(result.additive.greedy.allocation), 2)
+        self.assertEqual(len(result.competition.greedy.allocation), 2)
+
     def test_presupuesto_mayor_que_capacidad_es_factible(self):
         data = json.loads(json.dumps(self.data))
         for scenario in (data["aditivo"], data["competencia"]):
