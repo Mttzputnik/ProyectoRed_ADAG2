@@ -272,7 +272,7 @@ El benchmark actual no produce todas estas trazas por instancia docente; sus CSV
 
 ## 7. Formato externo del curso: estado y compatibilidad
 
-El repositorio contiene ahora los siete JSON de prueba de `data/segundaEntrega/`. G2 variantes 1 y 2 ya disponen de adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 cuenta con una implementación inicial basada en supuestos documentados por el equipo; G3 variantes 1–4 todavía requieren sus algoritmos específicos; la presencia de sus JSON no significa que ya estén resueltas. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
+El repositorio contiene ahora los siete JSON de prueba de `data/segundaEntrega/`. G2 variantes 1 y 2 ya disponen de adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 cuenta con una implementación inicial basada en supuestos documentados por el equipo; G3 variante 1 cuenta con un adaptador basado en un modelo propuesto y documentado por el equipo; G3 variantes 2–4 todavía requieren sus algoritmos específicos. La presencia de sus JSON no significa que ya estén resueltas. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
 
 Para validar una entrada externa adicional se necesita incorporar el archivo original y su especificación: orden de campos, delimitadores, codificación, representación de nodos/conjuntos, presupuesto, capacidades y reglas de validación. No se deben presentar las salidas de los JSON de prueba como resultados de ese archivo externo.
 
@@ -315,4 +315,31 @@ Pruebas específicas:
 
 ```bash
 python -m unittest discover -s tests -p "test_g2_variant3.py" -v
+```
+
+
+## 11. G3 variante 1: auditoría ponderada por costo
+
+El adaptador está en `src/g3_variant1.py`. Ejecutar:
+
+```bash
+python -m src.g3_variant1
+```
+
+Para indicar otra entrada:
+
+```bash
+python -m src.g3_variant1 ruta/al/archivo.json
+```
+
+El cargador valida la cantidad e identificadores de etapas y riesgos, las importancias positivas y finitas, los costos enteros positivos y las referencias de riesgos cubiertos. Conforme al LEEME, no utiliza duración ni flujo y no interpreta `variaciones_auditoria` como auditorías adicionales.
+
+La formalización adoptada es Weighted Set Cover: minimizar el costo de auditorías seleccionadas sujeto a cubrir todas las categorías de riesgo. El algoritmo voraz elige la mayor importancia nueva cubierta por unidad de costo; una enumeración exacta calcula el costo óptimo para instancias pequeñas. La salida contiene ambas soluciones y la traza de cobertura del voraz.
+
+**Supuesto académico:** el JSON de G3-V1 no incluye un presupuesto máximo de auditoría ni define explícitamente que todos los riesgos deban cubrirse. Por ello, el objetivo de cobertura completa con costo mínimo es una propuesta del equipo. Consultar [g3_variante_1_modelo.md](g3_variante_1_modelo.md) antes de presentar las ecuaciones como especificación oficial.
+
+Pruebas específicas:
+
+```bash
+python -m unittest discover -s tests -p "test_g3_variant1.py" -v
 ```

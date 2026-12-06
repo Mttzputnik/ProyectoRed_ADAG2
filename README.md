@@ -46,7 +46,7 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
 | `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
 | `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
-| `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |
+| `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |\n| `src/g3_variant1.py` | `solve_g3_variant1` | Auditoría ponderada por costo como cobertura total de riesgos de costo mínimo; compara voraz con referencia exacta. El objetivo es un supuesto documentado del equipo. |
 
 ## Modelo y supuestos
 
@@ -138,7 +138,7 @@ Las pruebas cubren, entre otros aspectos:
 - Respeto del presupuesto en la variante con costos.
 - Reproducibilidad de la simulación cuando se utiliza la misma semilla.
 - Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
-- Validación de grafos, capacidades, concavidad y comparación voraz/exacto de G2 variante 3.
+- Validación de grafos, capacidades, concavidad y comparación voraz/exacto de G2 variante 3.\n- Validación de categorías, costos, cobertura total y comparación voraz/exacto de G3 variante 1.
 
 ### Evidencia de ejecución
 
@@ -192,7 +192,7 @@ ProyectoRed_ADAG2/
 │   ├── simulation.py       # Simulación por rondas
 │   ├── g2.py                # Adaptador y resolución de G2 variante 1
 │   ├── g2_variant2.py       # Optimizador exacto conjunto de G2 variante 2
-│   ├── g2_variant3.py       # Interacciones aditiva y competencia en grafo
+│   ├── g2_variant3.py       # Interacciones aditiva y competencia en grafo\n│   ├── g3_variant1.py       # Auditoría ponderada por costo
 │   ├── instances.py        # Generación de instancias sintéticas
 │   └── __init__.py
 ├── tests/
@@ -203,7 +203,7 @@ ProyectoRed_ADAG2/
 ├── docs/
 │   ├── analisis_teorico.md # Formalización y pruebas teóricas
 │   ├── manual_tecnico.md   # Arquitectura, contratos y operación
-│   └── g2_variante_3_modelo.md # Ecuaciones y supuestos de G2 variante 3
+│   ├── g2_variante_3_modelo.md # Ecuaciones y supuestos de G2 variante 3\n│   └── g3_variante_1_modelo.md # Modelo y supuestos de G3 variante 1
 ├── main.py                 # Ejecución de demostración y trazas
 ├── requirements.txt
 └── README.md
@@ -236,8 +236,20 @@ El documento [docs/analisis_teorico.md](docs/analisis_teorico.md) desarrolla la 
 
 ## Manual técnico
 
-El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; G2 variante 2 también cuenta con un optimizador exacto para el JSON de prueba. G2 variante 3 cuenta con una implementación inicial cuyos supuestos están documentados; G3 variantes 1–4 siguen pendientes.
+El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; G2 variante 2 también cuenta con un optimizador exacto para el JSON de prueba. G2 variante 3 cuenta con una implementación inicial cuyos supuestos están documentados; G3 variante 1 cuenta con una implementación basada en el modelo propuesto de cobertura ponderada de costo mínimo. G3 variantes 2–4 siguen pendientes.
 
 ## G2 variante 3: modelo de interacción
 
 La variante 3 tiene dos escenarios sobre un grafo no dirigido. Como el enunciado y el LEEME no especifican las ecuaciones de interacción, el equipo adoptó supuestos explícitos para influencia aditiva y competencia. **No son fórmulas oficiales del docente**. La formalización, las restricciones, los resultados de referencia y las limitaciones están en [docs/g2_variante_3_modelo.md](docs/g2_variante_3_modelo.md).
+
+
+## G3 variante 1: auditoría ponderada por costo
+
+La implementación se encuentra en `src/g3_variant1.py`. Ejecutar:
+
+```bash
+python -m src.g3_variant1
+python -m unittest discover -s tests -p "test_g3_variant1.py" -v
+```
+
+El modelo seleccionado es Weighted Set Cover: elegir auditorías de costo mínimo que cubran todas las categorías de riesgo. El JSON no declara un presupuesto de auditoría ni especifica expresamente el objetivo de cobertura total; por eso, esta formalización es un supuesto del equipo, no una ecuación oficial del docente. La definición, resultados, complejidad y límites están en [docs/g3_variante_1_modelo.md](docs/g3_variante_1_modelo.md).
