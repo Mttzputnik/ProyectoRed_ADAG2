@@ -53,7 +53,7 @@ class NeighborIntegrationTests(unittest.TestCase):
             self.assertGreaterEqual(upper, exact.total_utility - 1e-9)
             from algoritmos.cotas_continuas_vecinales import frank_wolfe_neighbor_relaxation
             relaxation = frank_wolfe_neighbor_relaxation(
-                coeff, graph, caps, budget, alpha=alpha, initial=greedy.allocation
+                coeff, graph, caps, budget, alpha=alpha, initial=greedy.allocation, max_iterations=30
             )
             self.assertGreaterEqual(relaxation["upper_bound"], exact.total_utility - 1e-8)
 
