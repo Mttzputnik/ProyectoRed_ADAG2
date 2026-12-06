@@ -8,7 +8,7 @@ from algoritmos.verificacion_independiente import _verify_v1, _verify_v2, _verif
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "datos" / "administrados"
+DATA = ROOT / "datos" / "suministrados"
 
 
 def load_case(number):
