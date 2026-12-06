@@ -226,7 +226,7 @@ Para cada medición deben registrarse: archivo de entrada y huella (hash), pará
 Nemhauser, G. L., Wolsey, L. A., & Fisher, M. L. (1978). *An analysis of approximations for maximizing submodular set functions—I*. Mathematical Programming, 14, 265–294.
 
 
-## 4. Cobertura presupuestada (G2-V1)
+## 7. Cobertura presupuestada (G2-V1)
 
 Sea V el conjunto de nodos, D_i el conjunto de elementos cubiertos por el nodo i, c_i > 0 su costo de participación y W el presupuesto. La función objetivo es:
 
@@ -235,13 +235,13 @@ Sea V el conjunto de nodos, D_i el conjunto de elementos cubiertos por el nodo i
 
 La función es normalizada, monótona y submodular. El algoritmo base selecciona repetidamente el nodo factible con mayor razón de ganancia marginal/costo.
 
-### 4.1 Algoritmo A
+### 7.1 Algoritmo A
 
 A compara el resultado del voraz por razón con el mejor singleton factible. Para maximización de una función monótona submodular bajo una única restricción de presupuesto, esta construcción alcanza la cota clásica (1 - 1/e)/2, bajo las hipótesis del resultado citado en la documentación de referencia.
 
 Complejidad: el voraz realiza a lo sumo O(N^2) evaluaciones de ganancias marginales. Si una evaluación de cobertura recorre conjuntos de tamaño máximo d, el costo directo es O(N^2 d), además de la construcción de los conjuntos.
 
-### 4.2 Algoritmo B
+### 7.2 Algoritmo B
 
 B enumera semillas factibles de tamaño uno, dos y tres. Para cada semilla triple ejecuta el voraz por razón sobre los nodos restantes y el presupuesto no consumido. La mejor solución entre todas las semillas es devuelta.
 
@@ -249,7 +249,7 @@ La enumeración de triples es O(N^3). Cada completado puede ejecutar hasta N ite
 
 En el caso de presupuesto único y función monótona submodular, el algoritmo B corresponde al esquema de enumeración parcial de tres elementos documentado en la referencia y alcanza la cota 1 - 1/e bajo sus hipótesis. Esta afirmación no debe trasladarse a variantes que agreguen restricciones adicionales sin una demostración específica.
 
-### 4.3 Verificación independiente
+### 7.3 Verificación independiente
 
 La verificación se realiza en src/verification.py, separada del código que construye las soluciones. Para V1 recalcula costos y cobertura; para V2 comprueba rondas, fallas, cupos, capacidades y utilidad acumulada; para V3 reconstruye las funciones objetivo desde el grafo y las asignaciones. Una solución que no satisfaga las restricciones o cuyo valor reportado no coincida con el recálculo se rechaza.
 
