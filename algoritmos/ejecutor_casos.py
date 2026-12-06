@@ -109,7 +109,7 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
         ]}
         return {"caso": case, "verificacion": verification, "resultado": result}
     else:
-        raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3, variante_3_vecinal")
+        raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3, variante_3_vecinal, variante_3_vecinal_multirronda")
     report = {"caso": case, "verificacion": verification, "resultado": asdict(result)}
     if heuristic_report is not None:
         report["heuristica_secuencial"] = heuristic_report
