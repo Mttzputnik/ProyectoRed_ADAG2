@@ -61,7 +61,7 @@ def render() -> None:
     st.subheader("Comparación de benchmarks")
     candidates = [RESULTS / "benchmark_v2_v3.csv",
                   RESULTS / "benchmark_complejidad_v2_v3.csv",
-                  RESULTS / "benchmark_cobertura_costos.csv"]
+                  RESULTS / "benchmark_cobertura_costos.csv",\n                  RESULTS / "benchmark_influencia_vecinal.csv"]
     available = [path for path in candidates if path.exists()]
     if not available:
         st.info("No hay CSV experimentales todavía. Ejecuta uno de los benchmarks desde la raíz del proyecto.")
