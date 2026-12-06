@@ -90,6 +90,14 @@ def _validate(
             if (isinstance(weight, bool) or not isinstance(weight, Real)
                     or not math.isfinite(float(weight)) or weight <= 0):
                 raise ValueError(f"Peso inválido en la lista del nodo {i}")
+        neighbor_ids = [neighbor for neighbor, _ in neighbors[i]]
+        if len(neighbor_ids) != len(set(neighbor_ids)):
+            raise ValueError(f"Vecino duplicado en la lista del nodo {i}")
+    for i, row in enumerate(neighbors):
+        for j, weight in row:
+            reverse = dict(neighbors[j]).get(i)
+            if reverse is None or not math.isclose(float(reverse), float(weight), rel_tol=1e-12, abs_tol=1e-12):
+                raise ValueError(f"La adyacencia debe ser simétrica: falta {j}->{i}")
 
 
 def effective_inputs(
