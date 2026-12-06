@@ -236,7 +236,7 @@ El documento [docs/analisis_teorico.md](docs/analisis_teorico.md) desarrolla la 
 
 ## Manual técnico
 
-El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; G2 variante 2 también cuenta con un optimizador exacto para el JSON de prueba. G2 variante 3 cuenta con una implementación inicial cuyos supuestos están documentados; G3 variantes 1–4 siguen pendientes.
+El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variantes 1 y 2 cuentan con implementaciones para sus respectivos datos de prueba. G2 variante 3 cuenta con una implementación cuyos supuestos de interacción están documentados por el equipo.
 
 ## G2 variante 3: modelo de interacción
 
