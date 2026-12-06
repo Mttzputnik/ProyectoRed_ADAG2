@@ -2,7 +2,7 @@ import copy,json,unittest,random
 from pathlib import Path
 from algoritmos.ejecutor_casos import solve_case
 from algoritmos.asignacion_influencia_vecinal import build_neighbors,greedy_neighbor_allocate,exact_neighbor_allocate,concave_tangent_upper_bound,local_search_neighbor_allocate
-ROOT=Path(__file__).resolve().parents[1]; CASE=ROOT/"datos"/"administrados"/"influencia_vecinal.json"
+ROOT=Path(__file__).resolve().parents[1]; CASE=ROOT/"datos"/"suministrados"/"influencia_vecinal.json"
 class NeighborIntegrationTests(unittest.TestCase):
     def setUp(self): self.data=json.loads(CASE.read_text(encoding="utf-8"))
     def test_case_runs_and_verifies(self):
