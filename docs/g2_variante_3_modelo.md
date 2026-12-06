@@ -149,4 +149,4 @@ La cota del exacto es exponencial en el número de nodos en el peor caso. La cot
 - Pruebas: `tests/test_g2_variant3.py`.
 - Datos: `data/segundaEntrega/g2/variante_3.json`.
 - Ejecución: `python -m src.g2_variant3`.
-- Pruebas: `python -m unittest tests.test_g2_variant3 -v` o la suite completa.
+- Pruebas: `python -m unittest discover -s tests -p "test_g2_variant3.py" -v` o la suite completa.
