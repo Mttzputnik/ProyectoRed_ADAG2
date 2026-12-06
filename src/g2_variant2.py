@@ -101,6 +101,8 @@ def validate_g2_variant2(data: Mapping[str, Any]) -> None:
     for round_index, failed in enumerate(by_round, start=1):
         if not isinstance(failed, list):
             raise ValueError(f"Las fallas de la ronda {round_index} deben ser una lista")
+        if any(not isinstance(node_id, str) for node_id in failed):
+            raise ValueError(f"Los identificadores de fallas en ronda {round_index} deben ser cadenas")
         if len(set(failed)) != len(failed) or any(node_id not in known for node_id in failed):
             raise ValueError(f"Hay identificadores duplicados o desconocidos en ronda {round_index}")
 
