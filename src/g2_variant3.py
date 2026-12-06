@@ -306,7 +306,7 @@ def solve_g2_variant3(
     if exact_max_states is not None and (
         isinstance(exact_max_states, bool)
         or not isinstance(exact_max_states, int)
-        or exact_max_states < 1
+        or exact_max_states < 0
     ):
         raise ValueError("exact_max_states debe ser un entero positivo o None")
 
@@ -329,7 +329,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--exact-max-states", type=int, default=250_000,
-        help="Cota de estados para referencia exacta (0 la omite; -1 no es válido)",
+        help="Cota de estados para referencia exacta (0 la omite)",
     )
     args = parser.parse_args()
     result = solve_g2_variant3(load_g2_variant3(args.input), exact_max_states=args.exact_max_states)
