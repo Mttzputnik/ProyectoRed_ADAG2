@@ -5,6 +5,7 @@ import argparse
 import cProfile
 import csv
 import json
+import math
 import pstats
 import time
 import tracemalloc
@@ -115,7 +116,7 @@ def run_batch(
                     elapsed_seconds=elapsed,
                 )
                 row["evidencias"] = str(evidence)
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError, KeyError) as exc:
+        except Exception as exc:
             row["error"] = f"{type(exc).__name__}: {exc}"
             row["duracion_segundos"] = round(time.perf_counter() - started, 9)
         rows.append(row)
@@ -154,7 +155,7 @@ def main() -> None:
     parser.add_argument("--max-file-mb", type=float, default=20.0)
     parser.add_argument("--no-evidence", action="store_true")
     args = parser.parse_args()
-    if args.max_file_mb <= 0:
+    if not math.isfinite(args.max_file_mb) or args.max_file_mb <= 0:
         parser.error("--max-file-mb debe ser positivo")
     try:
         report = run_batch(
