@@ -1,4 +1,4 @@
-import copy,json,unittest
+import copy,json,unittest,random
 from pathlib import Path
 from algoritmos.ejecutor_casos import solve_case
 from algoritmos.asignacion_influencia_vecinal import build_neighbors,greedy_neighbor_allocate,exact_neighbor_allocate
@@ -23,6 +23,22 @@ class NeighborIntegrationTests(unittest.TestCase):
         a=greedy_neighbor_allocate([1.,2.,1.5],g,[2,2,2],3,alpha=0)
         b=exact_neighbor_allocate([1.,2.,1.5],g,[2,2,2],3,alpha=0)
         self.assertAlmostEqual(a.total_utility,b.total_utility)
+    def test_random_small_instances_greedy_never_exceeds_exact(self):
+        rng = random.Random(714)
+        for _ in range(20):
+            n = rng.randint(2, 6)
+            edges = [(i, j, rng.uniform(0.1, 1.0))
+                     for i in range(n) for j in range(i + 1, n)
+                     if rng.random() < 0.4]
+            graph = build_neighbors(n, edges)
+            coeff = [rng.uniform(0.2, 2.0) for _ in range(n)]
+            caps = [rng.randint(1, 3) for _ in range(n)]
+            budget = rng.randint(0, sum(caps))
+            alpha = rng.uniform(0, 0.8)
+            greedy = greedy_neighbor_allocate(coeff, graph, caps, budget, alpha=alpha)
+            exact = exact_neighbor_allocate(coeff, graph, caps, budget, alpha=alpha)
+            self.assertLessEqual(greedy.total_utility, exact.total_utility + 1e-9)
+
     def test_negative_alpha_rejected(self):
         d=copy.deepcopy(self.data); d["parametros"]["alpha"]=-.1
         with self.assertRaisesRegex(ValueError,"alpha"): solve_case(d)
