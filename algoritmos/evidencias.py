@@ -123,11 +123,16 @@ def save_execution_evidence(
     valid = payload.get("verificacion", {}).get("valido", "")
     utility = result.get("total_utility", result.get("utilidad_total", ""))
     if utility == "" and isinstance(result, Mapping):
-        for key in ("greedy", "additive", "aditivo"):
-            candidate_result = result.get(key)
-            if isinstance(candidate_result, Mapping) and "total_utility" in candidate_result:
-                utility = candidate_result["total_utility"]
-                break
+        def find_utility(value: Any) -> Any:
+            if isinstance(value, Mapping):
+                if "total_utility" in value:
+                    return value["total_utility"]
+                for nested in value.values():
+                    found = find_utility(nested)
+                    if found != "":
+                        return found
+            return ""
+        utility = find_utility(result)
 
     metadata = {
         "id_ejecucion": folder.name,
