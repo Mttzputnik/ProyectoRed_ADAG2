@@ -13,15 +13,52 @@ from .cobertura_con_costos import solve_g2_variant1
 from .optimizacion_rondas_fallas import solve_g2_variant2
 from .heuristica_secuencial_rondas import solve_g2_variant2_greedy
 from .optimizacion_interacciones_grafo import solve_g2_variant3
+from .asignacion_influencia_vecinal import build_neighbors, effective_inputs, greedy_neighbor_allocate, exact_neighbor_allocate
+from .verificacion_influencia_vecinal import verify_neighbor_case
 from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
 from .evidencias import save_execution_evidence
 from .configuracion_modelo import merge_model_config
 
 
+def _solve_v3_neighbor(data: Mapping[str, Any], max_allocations: int, default_alpha: float) -> dict[str, Any]:
+    params, nodes = data["parametros"], data["nodos"]
+    if not nodes:
+        raise ValueError("El modelo de influencia vecinal requiere al menos un nodo")
+    ids = [node["id"] for node in nodes]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Los identificadores de nodos deben ser únicos")
+    index = {node_id: i for i, node_id in enumerate(ids)}
+    edges = []
+    for edge in data["grafo"]:
+        if edge.get("u") not in index or edge.get("v") not in index:
+            raise ValueError("Una arista referencia un nodo inexistente")
+        edges.append((index[edge["u"]], index[edge["v"]], edge["peso"]))
+    neighbors = build_neighbors(len(nodes), edges)
+    coefficients = [node["coeficiente"] for node in nodes]
+    capacities = [node["capacidad"] for node in nodes]
+    budget, alpha = params["presupuesto"], params.get("alpha", default_alpha)
+    greedy = greedy_neighbor_allocate(coefficients, neighbors, capacities, budget, alpha=alpha)
+    exact, exact_error = None, None
+    try:
+        exact = exact_neighbor_allocate(coefficients, neighbors, capacities, budget,
+                                        alpha=alpha, max_allocations=max_allocations)
+    except ValueError as exc:
+        if "max_allocations" not in str(exc):
+            raise
+        exact_error = str(exc)
+    greedy_data = asdict(greedy)
+    greedy_data["effective_inputs"] = effective_inputs(greedy.allocation, neighbors, alpha)
+    result = {"greedy": greedy_data, "exact": asdict(exact) if exact else None,
+              "exact_unavailable_reason": exact_error, "node_order": ids, "alpha": alpha}
+    return {"caso": "variante_3_vecinal", "verificacion": verify_neighbor_case(data, result),
+            "resultado": result}
+
+
 def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
                max_seed_combinations: int = 100_000,
                max_states: int = 1_000_000, max_transitions: int = 10_000_000,
-               exact_max_states: int = 250_000) -> dict[str, Any]:
+               exact_max_states: int = 250_000, neighbor_max_allocations: int = 200_000,
+               neighbor_alpha: float = 0.3) -> dict[str, Any]:
     """Detecta el contrato G2, ejecuta el algoritmo y verifica su resultado."""
     if not isinstance(data, Mapping):
         raise ValueError("La raíz del JSON debe ser un objeto")
@@ -41,7 +78,7 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
         result = solve_g2_variant3(data, exact_max_states=exact_max_states)
         verification = _verify_v3(data, result)
     else:
-        raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3")
+        raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3, variante_3_vecinal")
     report = {"caso": case, "verificacion": verification, "resultado": asdict(result)}
     if heuristic_report is not None:
         report["heuristica_secuencial"] = heuristic_report
@@ -56,6 +93,7 @@ def main() -> None:
     parser.add_argument("--max-states", type=int)
     parser.add_argument("--max-transitions", type=int)
     parser.add_argument("--exact-max-states", type=int)
+    parser.add_argument("--neighbor-max-allocations", type=int)
     parser.add_argument("--model-config", type=Path, help="JSON opcional con sobreescrituras de configuración del modelo")
     parser.add_argument("--output", type=Path, help="Ruta para guardar una copia del informe JSON")
     parser.add_argument("--evidence-dir", type=Path, default=Path("resultados/ejecuciones"))
@@ -77,6 +115,8 @@ def main() -> None:
             "max_states": args.max_states if args.max_states is not None else config["v2"]["max_states"],
             "max_transitions": args.max_transitions if args.max_transitions is not None else config["v2"]["max_transitions"],
             "exact_max_states": args.exact_max_states if args.exact_max_states is not None else config["v3"]["exact_max_states"],
+            "neighbor_max_allocations": args.neighbor_max_allocations if args.neighbor_max_allocations is not None else config["v3"]["influence"]["max_allocations"],
+            "neighbor_alpha": config["v3"]["influence"]["alpha"],
         }
         start = time.perf_counter()
         report = solve_case(data, **parameters)
