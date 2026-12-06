@@ -26,9 +26,9 @@ class G2Variant1Result:
     budget: int
     remaining_budget: int
     greedy_trace: tuple[dict[str, Any], ...]
-    exact_selected: tuple[str, ...]
-    exact_cost: int
-    exact_coverage: int
+    exact_selected: tuple[str, ...] | None
+    exact_cost: int | None
+    exact_coverage: int | None
 
 
 def load_g2_variant1(path: str | Path) -> dict[str, Any]:
@@ -101,8 +101,15 @@ def exact_budgeted_coverage(
     return SelectionResult(best_nodes, float(len(best_covered)), ())
 
 
-def solve_g2_variant1(data: Mapping[str, Any]) -> G2Variant1Result:
-    """Resuelve G2-V1 con voraz reproducible y compara con el óptimo exacto."""
+def solve_g2_variant1(
+    data: Mapping[str, Any], *, exact_max_nodes: int = 18
+) -> G2Variant1Result:
+    """Resuelve G2-V1; omite la enumeración exacta si N supera el umbral.
+
+    El voraz se ejecuta para cualquier tamaño admitido por memoria. La referencia
+    exacta enumera subconjuntos y por eso se limita por defecto a 18 nodos.
+    Usa exact_max_nodes=None para solicitarla explícitamente sin límite.
+    """
     validate_g2_variant1(data)
     nodes = data["nodos"]
     budget = data["parametros"]["presupuesto_participacion_W"]
@@ -128,10 +135,18 @@ def solve_g2_variant1(data: Mapping[str, Any]) -> G2Variant1Result:
             "presupuesto_restante": budget - spent,
         })
 
-    exact = exact_budgeted_coverage(sets_by_node, costs, budget)
-    exact_covered: set[str] = set()
-    for node_id in exact.selected:
-        exact_covered.update(sets_by_node[node_id])
+    if exact_max_nodes is not None and (
+        isinstance(exact_max_nodes, bool)
+        or not isinstance(exact_max_nodes, int)
+        or exact_max_nodes < 0
+    ):
+        raise ValueError("exact_max_nodes debe ser un entero no negativo o None")
+
+    exact = (
+        exact_budgeted_coverage(sets_by_node, costs, budget)
+        if exact_max_nodes is None or len(nodes) <= exact_max_nodes
+        else None
+    )
 
     return G2Variant1Result(
         selected=selection.selected,
@@ -142,9 +157,9 @@ def solve_g2_variant1(data: Mapping[str, Any]) -> G2Variant1Result:
         budget=budget,
         remaining_budget=budget - sum(costs[node_id] for node_id in selection.selected),
         greedy_trace=tuple(trace),
-        exact_selected=exact.selected,
-        exact_cost=sum(costs[node_id] for node_id in exact.selected),
-        exact_coverage=int(exact.utility),
+        exact_selected=exact.selected if exact is not None else None,
+        exact_cost=(sum(costs[node_id] for node_id in exact.selected) if exact is not None else None),
+        exact_coverage=(int(exact.utility) if exact is not None else None),
     )
 
 
@@ -156,8 +171,12 @@ def main() -> None:
         default="data/segundaEntrega/g2/variante_1.json",
         help="Ruta al JSON de G2 variante 1",
     )
+    parser.add_argument(
+        "--exact-max-nodes", type=int, default=18,
+        help="Máximo de nodos para calcular referencia exacta (0 la omite; -1 no es válido)",
+    )
     args = parser.parse_args()
-    result = solve_g2_variant1(load_g2_variant1(args.input))
+    result = solve_g2_variant1(load_g2_variant1(args.input), exact_max_nodes=args.exact_max_nodes)
     print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
 
 
