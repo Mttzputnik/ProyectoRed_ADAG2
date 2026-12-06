@@ -12,3 +12,7 @@ env/
 .env
 .DS_Store
 Thumbs.db
+*.egg-info/
+build/
+dist/
+.streamlit/secrets.toml
