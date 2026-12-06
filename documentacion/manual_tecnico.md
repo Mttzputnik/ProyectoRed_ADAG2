@@ -160,6 +160,14 @@ python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 
 Compara voraz por razón, algoritmos A/B y referencia exacta en instancias sintéticas. Guarda `resultados/benchmark_cobertura_costos.csv`.
 
+### Benchmark G2-V2 y G2-V3
+
+```bash
+python -m experimentos.benchmark_v2_v3 --repetitions 3 --seed 2026
+```
+
+Genera instancias sintéticas reproducibles de tamaños 4, 6 y 8. En V2 compara la heurística secuencial con la optimización exacta conjunta. En V3 mide por separado el voraz marginal y la referencia exacta para los escenarios aditivo y competencia. Si el número de estados excede el umbral, el CSV marca `exact_available=false` y no calcula una razón respecto a un óptimo no disponible. El resultado se guarda en `resultados/benchmark_v2_v3.csv`.
+
 ## 9. Resultados y verificación
 
 El ejecutor produce un informe JSON y un expediente automático con `informe.json`, `resultado.json`, `resultado.csv`, `trazas.json`, `trazas.csv`, `verificacion.json`, `verificacion.csv` y `metadatos.json`.
