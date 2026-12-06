@@ -32,6 +32,7 @@ def _render_execution() -> None:
         max_transitions = st.number_input("Máximo de transiciones V2", 1, 100_000_000, 10_000_000)
         exact_states = st.number_input("Máximo de estados exactos V3", 1, 5_000_000, 250_000)
         neighbor_states = st.number_input("Máximo de asignaciones exactas V3 vecinal", 1, 2_000_000, 200_000)
+        neighbor_alpha = st.number_input("Intensidad de influencia vecinal (alpha)", min_value=0.0, max_value=10.0, value=0.3, step=0.05)
         run = st.button("Ejecutar y verificar", type="primary", use_container_width=True)
     if not run:
         st.info("Configura los límites y pulsa «Ejecutar y verificar».")
@@ -43,7 +44,9 @@ def _render_execution() -> None:
                   "exact_max_states": int(exact_states), "neighbor_max_allocations": int(neighbor_states)}
     try:
         config = merge_model_config()
-        parameters["neighbor_alpha"] = config["v3"]["influence"]["alpha"]
+        parameters["neighbor_alpha"] = float(neighbor_alpha)
+        if data.get("caso") == "variante_3_vecinal":
+            data.setdefault("parametros", {})["alpha"] = float(neighbor_alpha)
         start = time.perf_counter()
         report = solve_case(data, **parameters)
         elapsed = time.perf_counter() - start
