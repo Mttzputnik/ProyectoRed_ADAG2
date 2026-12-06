@@ -65,6 +65,10 @@ def main() -> None:
         data = json.loads(Path(args.input).read_text(encoding="utf-8"))
         overrides = json.loads(args.model_config.read_text(encoding="utf-8")) if args.model_config else None
         config = merge_model_config(overrides)
+        if (isinstance(overrides, Mapping) and isinstance(overrides.get("v3"), Mapping)
+                and "gamma" in overrides["v3"] and data.get("caso") == "variante_3"):
+            for scenario_name in ("aditivo", "competencia"):
+                data[scenario_name]["parametros"]["gamma"] = config["v3"]["gamma"]
         parameters = {
             "exact_max_nodes": args.exact_max_nodes if args.exact_max_nodes is not None else config["v1"]["exact_max_nodes"],
             "max_seed_combinations": args.max_seed_combinations if args.max_seed_combinations is not None else config["v1"]["max_seed_combinations"],
