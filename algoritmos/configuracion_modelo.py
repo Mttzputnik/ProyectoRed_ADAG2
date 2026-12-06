@@ -77,12 +77,15 @@ def merge_model_config(overrides: Mapping[str, Any] | None = None) -> dict[str, 
     for path in (("v1", "exact_max_nodes"), ("v1", "max_seed_combinations"),
                  ("v2", "max_states"), ("v2", "max_transitions"),
                  ("v3", "exact_max_states"), ("v3", "influence", "max_allocations")):
-        value = config[path[0]][path[1]]
+        value = config[path[0]][path[1]] if len(path) == 2 else config[path[0]][path[1]][path[2]]
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise ValueError(f"{'.'.join(path)} debe ser un entero positivo")
     gamma = config["v3"]["gamma"]
-    if isinstance(gamma, bool) or not isinstance(gamma, (int, float)) or gamma < 0:
-        raise ValueError("v3.gamma debe ser un número no negativo")
+    alpha = config["v3"]["influence"]["alpha"]
+    if isinstance(gamma, bool) or not isinstance(gamma, (int, float)) or not 0 <= gamma < float("inf"):
+        raise ValueError("v3.gamma debe ser finito y no negativo")
+    if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or not 0 <= alpha < float("inf"):
+        raise ValueError("v3.influence.alpha debe ser finito y no negativo")
     return config
 
 
