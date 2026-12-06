@@ -140,7 +140,7 @@ ProyectoRed_ADAG2/
 ├── datos/            # Casos JSON de entrada
 ├── documentacion/    # Análisis teórico y manual técnico
 ├── experimentos/     # Benchmarks reproducibles
-├── interfaz/         # Aplicación Streamlit modular (componentes y páginas) modular (componentes y páginas)
+├── interfaz/         # Aplicación Streamlit modular (componentes y páginas)
 ├── pruebas/          # Pruebas automatizadas
 ├── resultados/       # Benchmarks, gráficas y evidencias por ejecución
 ├── demostracion.py   # Ejemplo de ejecución
