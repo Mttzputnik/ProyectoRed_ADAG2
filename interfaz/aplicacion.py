@@ -51,7 +51,7 @@ def _render_execution() -> None:
         report = solve_case(data, **parameters)
         elapsed = time.perf_counter() - start
         evidence_path = save_execution_evidence(
-            report, source_name=source_name, input_data=data,
+            report, source_name=source_name, input_data=original_data,
             execution_parameters=parameters, elapsed_seconds=elapsed, model_config=config,
         )
     except (KeyError, TypeError, ValueError, OSError) as exc:
