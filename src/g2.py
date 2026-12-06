@@ -196,11 +196,15 @@ def main() -> None:
         help="Ruta al JSON de G2 variante 1",
     )
     parser.add_argument(
+        "--max-seed-combinations", type=int, default=100_000,
+        help="Máximo de semillas triples para el algoritmo B",
+    )
+    parser.add_argument(
         "--exact-max-nodes", type=int, default=18,
         help="Máximo de nodos para calcular referencia exacta (0 la omite; -1 no es válido)",
     )
     args = parser.parse_args()
-    result = solve_g2_variant1(load_g2_variant1(args.input), exact_max_nodes=args.exact_max_nodes)
+    result = solve_g2_variant1(load_g2_variant1(args.input), exact_max_nodes=args.exact_max_nodes, max_seed_combinations=args.max_seed_combinations)
     print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
 
 
