@@ -10,7 +10,7 @@ from src.selection_variants import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CASE = ROOT / "data" / "segundaEntrega" / "g2" / "variante_1.json"
+CASE = ROOT / "datos" / "administrados" / "costos_participacion.json"
 
 
 class BudgetedCoverageVariantsTests(unittest.TestCase):
