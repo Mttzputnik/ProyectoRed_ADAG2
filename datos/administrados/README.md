@@ -1,6 +1,6 @@
-# Datos de prueba administrados
+# Catálogo de datos suministrados
 
-Esta carpeta reúne los tres casos JSON de prueba de **G2** utilizados por los ejecutores, la interfaz y las pruebas automatizadas del proyecto.
+Esta carpeta reúne los tres instancias JSON de entrada de **G2** utilizados por los ejecutores, la interfaz y las pruebas automatizadas del proyecto.
 
 Los archivos contienen datos de entrada; los resultados se calculan al ejecutar los algoritmos y no están precargados.
 
@@ -28,9 +28,9 @@ El archivo contiene los escenarios `aditivo` y `competencia` sobre los mismos no
 Desde la raíz del repositorio:
 
 ```bash
-python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json
-python -m algoritmos.ejecutor_casos datos/administrados/rondas_con_fallas.json
-python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json
+python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json
+python -m algoritmos.ejecutor_casos datos/suministrados/rondas_con_fallas.json
+python -m algoritmos.ejecutor_casos datos/suministrados/interacciones_grafo.json
 ```
 
 También se pueden ejecutar las variantes directamente con sus módulos o seleccionarlas desde la interfaz Streamlit.
@@ -41,7 +41,7 @@ También se pueden ejecutar las variantes directamente con sus módulos o selecc
 `influencia_vecinal.json` define un modelo adicional con coeficiente positivo y capacidad por nodo, aristas ponderadas y parámetros de presupuesto e intensidad alpha. No sustituye los escenarios aditivo y competencia. Su formulación se documenta en [modelo_influencia_vecinal.md](../../documentacion/modelo_influencia_vecinal.md).
 
 ```bash
-python -m algoritmos.ejecutor_casos datos/administrados/influencia_vecinal.json
+python -m algoritmos.ejecutor_casos datos/suministrados/influencia_vecinal.json
 ```
 
 
@@ -76,3 +76,12 @@ Los ejemplos `tabla_aditivo_demo.json` y `tabla_competencia_demo.json` usan el c
 python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/tabla_aditivo_demo.json
 python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/tabla_competencia_demo.json
 ```
+
+
+## Ejecución por lotes
+
+```bash
+python -m algoritmos.lote_casos datos/suministrados --output-dir resultados/lote_suministrados
+```
+
+Se recorren los archivos JSON de forma determinista, se aíslan los errores por archivo y se generan un resumen CSV y un informe JSON. Los datos sintéticos se mantienen en `datos/sinteticos/` y no deben confundirse con estas instancias.
