@@ -7,7 +7,7 @@ from src.g2_variant3 import solve_g2_variant3, validate_g2_variant3
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / "data" / "segundaEntrega" / "g2" / "variante_3.json"
+DATA_PATH = ROOT / "datos" / "administrados" / "interacciones_grafo.json"
 
 
 class G2Variant3Tests(unittest.TestCase):
