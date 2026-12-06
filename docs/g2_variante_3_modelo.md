@@ -2,7 +2,7 @@
 
 ## 1. Estado de la especificación
 
-El enunciado indica que asignar presupuesto a un nodo afecta las funciones de utilidad de sus vecinos, pero no proporciona una ecuación para cuantificar ese efecto. El archivo \`datos/administrados/LEEME.md\` identifica dos escenarios (aditivo y competencia), un grafo no dirigido, el vector \`h\` del caso aditivo y la condición de que el voraz por ganancia total no alcanza el óptimo en competencia.
+El enunciado indica que asignar presupuesto a un nodo afecta las funciones de utilidad de sus vecinos, pero no proporciona una ecuación para cuantificar ese efecto. El archivo \`datos/administrados/README.md\` identifica dos escenarios (aditivo y competencia), un grafo no dirigido, el vector \`h\` del caso aditivo y la condición de que el voraz por ganancia total no alcanza el óptimo en competencia.
 
 Por tanto, las ecuaciones de este documento son **supuestos de modelado propuestos por el equipo**. No se presentan como fórmulas oficiales del docente.
 
