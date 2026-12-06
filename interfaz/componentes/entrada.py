@@ -11,6 +11,8 @@ SAMPLES = {
     "Variante 3 — interacciones en grafo": ROOT / "datos/administrados/interacciones_grafo.json",
     "Variante 3 — influencia vecinal ponderada": ROOT / "datos/administrados/influencia_vecinal.json",
     "Variante 3 — multirronda experimental": ROOT / "datos/sinteticos/vecinales/multirronda_demo.json",
+    "Variante 3 — tablas (aditivo)": ROOT / "datos/sinteticos/vecinales/tabla_aditivo_demo.json",
+    "Variante 3 — tablas (competencia)": ROOT / "datos/sinteticos/vecinales/tabla_competencia_demo.json",
     "Sintético — 8 nodos / densidad 5%": ROOT / "datos/sinteticos/vecinales/vecinal_n8_d05.json",
     "Sintético — 8 nodos / densidad 20%": ROOT / "datos/sinteticos/vecinales/vecinal_n8_d20.json",
     "Sintético — 8 nodos / densidad 50%": ROOT / "datos/sinteticos/vecinales/vecinal_n8_d50.json",
