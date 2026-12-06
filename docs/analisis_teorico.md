@@ -305,3 +305,40 @@ La verificación se realiza en src/verification.py, separada del código que con
 - Khuller, S., Moss, A., & Naor, J. (1999). The budgeted maximum coverage problem. Information Processing Letters, 70(1), 39–45.
 - Sviridenko, M. (2004). A note on maximizing a submodular set function subject to a knapsack constraint. Operations Research Letters, 32(1), 41–43.
 - Krause, A., & Guestrin, C. (2005). A note on the budgeted maximization of submodular functions. Technical report.
+
+
+## 9. Asignación con influencia entre vecinos (modelo de referencia)
+
+El módulo src/neighbor_allocation.py implementa una función objetivo acoplada:
+
+    y_i = x_i + alpha * sum_{j en N(i)} w_ij * x_j
+    U(x) = sum_i a_i * g(y_i)
+
+La entrada incluye coeficientes positivos a_i, listas de adyacencia simétricas con pesos positivos w_ij, capacidades enteras r_i, presupuesto máximo B y alpha >= 0. Por defecto g(y)=log(1+y).
+
+### 9.1 Ganancia marginal
+
+Al incrementar en una unidad el nodo j, aumenta su propia entrada efectiva en una unidad y la de cada vecino i en alpha*w_ij. La ganancia marginal es:
+
+    Delta_j(x) =
+        a_j * [g(y_j + 1) - g(y_j)]
+        + sum_{i vecino de j} a_i * [g(y_i + alpha*w_ij) - g(y_i)]
+
+Si g es creciente y cóncava, las ganancias marginales no aumentan al incrementar cualquier componente de x. La función es monótona y DR-submodular sobre el retículo de asignaciones. Por ello, el voraz por unidad obtiene la garantía clásica 1 - 1/e respecto al óptimo bajo presupuesto cardinal de unidades y cotas superiores por nodo.
+
+### 9.2 Voraz lazy greedy
+
+greedy_neighbor_allocate mantiene un max-heap con cotas superiores de las ganancias marginales. Al extraer un candidato, recalcula su ganancia real; si ya no supera la siguiente cota, se reintroduce con la ganancia actualizada. Cuando sí es el máximo real, se asigna una unidad y se actualiza la entrada efectiva del nodo y sus vecinos.
+
+Con N nodos, grado máximo d y B unidades asignadas, cada reevaluación cuesta O(1+d) y una operación de heap cuesta O(log N). Si R_t es el número de reevaluaciones en la iteración t, el costo es:
+
+    O(N*d + sum_t R_t * (d + log N))
+    <= O(N*d + B*N*(d + log N))
+
+La cota depende de cuántas veces sea necesario reevaluar las prioridades. En el caso alpha=0 o sin aristas, cada unidad requiere una sola evaluación y se recupera el reparto separable por heap.
+
+### 9.3 Referencia exacta
+
+exact_neighbor_allocate enumera asignaciones enteras factibles y evalúa la función objetivo desde cero. Es exponencial en las capacidades y está limitada por max_allocations; se utiliza para contrastar instancias pequeñas, no para producción.
+
+Este módulo implementa el modelo de vecinos de la referencia sin sustituir los escenarios aditivo y de competencia que ya utiliza g2_variant3.py. Son funciones objetivo diferentes y deben compararse únicamente cuando el modelo y los datos de entrada correspondan.
