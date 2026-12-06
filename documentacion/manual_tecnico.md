@@ -106,7 +106,7 @@ Los archivos administrados están en `datos/administrados/`:
 |---|---|---|
 | `costos_participacion.json` | G2-V1 | Cobertura de elementos con costos de participación y presupuesto global. |
 | `rondas_con_fallas.json` | G2-V2 | Rondas, fallas fijadas, capacidades acumuladas y presupuesto compartido. |
-| `interacciones_grafo.json` | G2-V3 | Escenarios aditivo y competencia sobre un grafo no dirigido. |
+| `interacciones_grafo.json` | G2-V3 | Escenarios aditivo y competencia sobre un grafo no dirigido. |\n| `influencia_vecinal.json` | G2-V3 adicional | Influencia ponderada sobre grafo con presupuesto y capacidades. |\n| `datos/sinteticos/vecinales/` | Banco experimental | Nueve instancias reproducibles con 8, 16 y 32 nodos y tres densidades. |
 
 Las estructuras específicas y la interpretación de estos casos se describen en [datos/administrados/README.md](../datos/administrados/README.md). No se deben intercambiar los contratos de las variantes: cada una tiene campos y reglas de validación propios.
 
@@ -121,7 +121,7 @@ Las estructuras específicas y la interpretación de estos casos se describen en
 | `optimizacion_rondas_fallas.py` | Optimización exacta conjunta de G2-V2. |
 | `heuristica_secuencial_rondas.py` | Estrategia secuencial comparativa de G2-V2. |
 | `optimizacion_interacciones_grafo.py` | Modelos de interacción y referencia exacta de G2-V3. |
-| `asignacion_influencia_vecinal.py` | API independiente de asignación con influencia vecinal. |
+| `asignacion_influencia_vecinal.py` | API independiente de asignación con influencia vecinal. |\n| `cotas_continuas_vecinales.py` | Relajación continua Frank-Wolfe y cota superior por tangentes. |\n| `simulacion_vecinal_multirronda.py` | Extensión experimental con fallas reproducibles y capacidades acumuladas. |
 | `simulacion_multirronda.py` | Simulación con fallas y efectos entre rondas. |
 | `verificacion_independiente.py` | Revisión independiente de restricciones y objetivos de G2. |
 | `ejecutor_casos.py` | Punto de entrada unificado para archivos JSON. |
@@ -176,7 +176,16 @@ python -m experimentos.benchmark_v2_v3 --repetitions 3 --seed 2026
 
 Genera instancias sintéticas reproducibles de tamaños 4, 6 y 8. En V2 compara la heurística secuencial con la optimización exacta conjunta. En V3 mide por separado el voraz marginal y la referencia exacta para los escenarios aditivo y competencia. Si el número de estados excede el umbral, el CSV marca `exact_available=false` y no calcula una razón respecto a un óptimo no disponible. El resultado se guarda en `resultados/benchmark_v2_v3.csv`.
 
-### Campaña ampliada de influencia vecinal\n\n```bash\npython -m experimentos.benchmark_vecinal_ampliado --repetitions 3 --seed 2026\n```\n\nCompara escalabilidad por tamaño/densidad, lazy greedy y relajación continua Frank-Wolfe. Registra reevaluaciones, gap dual, cotas, calidad frente al óptimo exacto cuando es viable y ajustes de regresión descriptivos. Produce `benchmark_vecinal_ampliado.csv` y `benchmark_vecinal_regresion.json`.\n\nGenerar más instancias sintéticas: `python -m experimentos.generar_datos_vecinales`.\n\n## 9. Resultados y verificación
+### Campaña ampliada de influencia vecinal
+
+```bash
+python -m experimentos.benchmark_vecinal_ampliado --repetitions 3 --seed 2026
+python -m experimentos.generar_datos_vecinales
+```
+
+El benchmark mide escalabilidad por tamaño/densidad, lazy greedy y relajación continua Frank-Wolfe. Registra reevaluaciones, gap dual, cotas, calidad frente al óptimo exacto cuando es viable y ajustes de regresión descriptivos. Produce `benchmark_vecinal_ampliado.csv` y `benchmark_vecinal_regresion.json`. Los datos generados son sintéticos, no observaciones de una red real.
+
+## 9. Resultados y verificación
 
 El ejecutor produce un informe JSON y un expediente automático con `entrada.json`, `informe.json`, `resultado.json`, `resultado.csv`, `trazas.json`, `trazas.csv`, `verificacion.json`, `verificacion.csv` y `metadatos.json`. También consolida las ejecuciones en `resultados/resumen.csv`.
 
@@ -197,4 +206,4 @@ Consulta [diagramas.md](diagramas.md) para los diagramas de arquitectura, flujo 
 - Los benchmarks usan datos sintéticos y sus tiempos dependen del entorno.
 - La interpretación de presupuesto acumulado y fallas de G2-V2 es la implementada en el código y los casos JSON; debe contrastarse con cualquier especificación externa adicional.
 - Las ecuaciones de interacción aditiva y competencia en G2-V3 son supuestos de modelado del equipo, ya que los archivos de referencia no especifican las fórmulas. Consultar [modelo_interacciones_grafo.md](modelo_interacciones_grafo.md).
-- La garantía (1-1/e) se aplica a Maximum Coverage monótono submodular con restricción de cardinalidad, no automáticamente a los modelos con costos o interacciones. La extensión vecinal multirronda es experimental y mantiene un contrato separado de G2-V2.
+- La garantía (1-1/e) se aplica a Maximum Coverage monótono submodular con restricción de cardinalidad y, bajo sus hipótesis específicas, al modelo vecinal logarítmico con presupuesto uniforme. No se traslada automáticamente a modelos con costos arbitrarios ni al escenario de competencia. La extensión vecinal multirronda es experimental y separada de G2-V2.
