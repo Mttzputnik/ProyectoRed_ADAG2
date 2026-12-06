@@ -42,4 +42,4 @@ python -m algoritmos.ejecutor_casos datos/administrados/influencia_vecinal.json
 python -m experimentos.benchmark_influencia_vecinal --repetitions 5 --seed 2026
 ```
 
-El benchmark mide tiempo mediano, memoria pico Python, densidad, alpha, calidad contra exacto cuando cabe y un proxy del espacio de búsqueda. No se presentan mediciones sintéticas como resultados de una red real.
+El benchmark compara lazy greedy, búsqueda local y exacto cuando cabe; mide tiempo mediano, memoria pico Python, densidad, alpha, calidad contra exacto, cota tangente y proxy del espacio de búsqueda. No se presentan mediciones sintéticas como resultados de una red real.
