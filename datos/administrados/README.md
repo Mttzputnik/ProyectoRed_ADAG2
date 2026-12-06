@@ -34,3 +34,12 @@ python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json
 ```
 
 También se pueden ejecutar las variantes directamente con sus módulos o seleccionarlas desde la interfaz Streamlit.
+
+
+### G2-V3 vecinal — influencia ponderada
+
+`influencia_vecinal.json` define un modelo adicional con coeficiente positivo y capacidad por nodo, aristas ponderadas y parámetros de presupuesto e intensidad alpha. No sustituye los escenarios aditivo y competencia. Su formulación se documenta en [modelo_influencia_vecinal.md](../../documentacion/modelo_influencia_vecinal.md).
+
+```bash
+python -m algoritmos.ejecutor_casos datos/administrados/influencia_vecinal.json
+```
