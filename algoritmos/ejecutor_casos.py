@@ -18,6 +18,7 @@ from .verificacion_influencia_vecinal import verify_neighbor_case
 from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
 from .simulacion_vecinal_multirronda import simulate_neighbor_rounds
 from .cotas_continuas_vecinales import frank_wolfe_neighbor_relaxation
+from .vecinos_tabla import solve_table_neighbor_case
 from .evidencias import save_execution_evidence
 from .configuracion_modelo import merge_model_config
 
@@ -90,6 +91,8 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
         verification = _verify_v3(data, result)
     elif case == "variante_3_vecinal":
         return _solve_v3_neighbor(data, neighbor_max_allocations, neighbor_alpha)
+    elif case == "variante_3_vecinal_tabla":
+        return solve_table_neighbor_case(data, max_allocations=neighbor_max_allocations)
     elif case == "variante_3_vecinal_multirronda":
         params = data["parametros"]
         result = simulate_neighbor_rounds(
