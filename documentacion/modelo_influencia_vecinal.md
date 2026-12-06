@@ -69,3 +69,20 @@ python -m experimentos.benchmark_influencia_vecinal --repetitions 5 --seed 2026
 \`\`\`
 
 El benchmark compara lazy greedy, búsqueda local y exacto cuando cabe. Registra tiempo mediano, memoria pico de Python, densidad, alpha, calidad respecto al exacto, cota tangente y proxy del espacio de búsqueda. La memoria de \`tracemalloc\` no equivale a la memoria residente total del proceso. No se presentan mediciones sintéticas como resultados de una red real.
+
+
+## Relajación Frank-Wolfe
+
+El módulo `cotas_continuas_vecinales.py` trabaja con la misma función logarítmica y relaja las variables enteras a variables reales dentro de la caja de capacidades y la restricción de presupuesto. Frank-Wolfe usa como oráculo lineal la ordenación de las derivadas: asigna capacidad continua a las coordenadas con mayor derivada positiva.
+
+La búsqueda de paso maximiza la función cóncava sobre el segmento entre el punto actual y la solución del oráculo. En cada iteración se calcula un plano tangente. Como el objetivo es cóncavo, el máximo del plano tangente sobre la región factible es una cota superior válida; el algoritmo conserva la menor cota calculada. El gap dual corresponde a la diferencia entre el producto del gradiente con el punto del oráculo y con el punto actual.
+
+El criterio de tolerancia es numérico. Si se alcanza el máximo de iteraciones, se devuelve el mejor punto y la cota encontrada, sin afirmar convergencia completa. La relajación es específica de (g(y)=\log(1+y)), cuya derivada está implementada de forma explícita.
+
+Ejecución del benchmark ampliado:
+
+```bash
+python -m experimentos.benchmark_vecinal_ampliado --repetitions 3 --seed 2026
+```
+
+El CSV contiene tiempos medianos, reevaluaciones del lazy greedy, gap dual, iteraciones, cotas y comparación exacta cuando la instancia es pequeña. El archivo JSON de regresión informa (R^2) descriptivo; no demuestra la complejidad asintótica.
