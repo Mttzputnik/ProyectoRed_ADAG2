@@ -14,7 +14,9 @@ from pathlib import Path
 from typing import Any
 
 from algoritmos.heuristica_secuencial_rondas import solve_g2_variant2_greedy
-from algoritmos.optimizacion_interacciones_grafo import (\n    _count_feasible_states, _solve_exact, _solve_greedy,\n)
+from algoritmos.optimizacion_interacciones_grafo import (
+    _count_feasible_states, _solve_exact, _solve_greedy,
+)
 from algoritmos.optimizacion_rondas_fallas import solve_g2_variant2
 
 
