@@ -146,7 +146,7 @@ def _solve_greedy(
 
     while covered != all_risks:
         best_id: str | None = None
-        best_key: tuple[float, float, int] | None = None
+        best_key: tuple[float, float, int, int] | None = None
         best_new: set[str] = set()
 
         for index, stage_id in enumerate(ids):
