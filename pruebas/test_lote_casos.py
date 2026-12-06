@@ -15,7 +15,7 @@ class BatchExecutionTests(unittest.TestCase):
             source = root / "input"
             output = root / "output"
             source.mkdir()
-            valid = json.loads((ROOT / "datos/administrados/costos_participacion.json").read_text(encoding="utf-8"))
+            valid = json.loads((ROOT / "datos/suministrados/costos_participacion.json").read_text(encoding="utf-8"))
             (source / "01_valid.json").write_text(json.dumps(valid), encoding="utf-8")
             (source / "02_invalid.json").write_text("{invalid", encoding="utf-8")
             report = run_batch(source, output_dir=output, save_evidence=False)
