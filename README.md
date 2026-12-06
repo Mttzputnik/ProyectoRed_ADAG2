@@ -1,5 +1,16 @@
 # Proyecto Red — Análisis y Diseño de Algoritmos
 
+<p align="center">
+  <img src="assets/banner-proyecto-red.svg" alt="Proyecto Red ADAG2: algoritmos, grafos y optimización" width="100%" />
+</p>
+
+<p align="center">
+  <strong>Universidad de Caldas · Análisis y Diseño de Algoritmos II</strong><br />
+  Selección de nodos · Asignación de presupuesto · Optimización sobre grafos
+</p>
+
+---
+
 Proyecto académico de la Universidad de Caldas que implementa y compara algoritmos de selección de nodos, asignación de presupuesto discreto y optimización sobre grafos. Incluye variantes de cobertura con costos, fallas por rondas e interacciones, además de verificadores independientes, experimentos reproducibles, ejecución individual y masiva, evidencias e interfaz Streamlit.
 
 ## Contenido
@@ -34,6 +45,22 @@ Cada variante tiene un contrato de entrada propio. Las garantías teóricas no s
 
 ## Arquitectura
 
+La solución está organizada por responsabilidades. El siguiente esquema muestra el recorrido desde la entrada hasta la generación de resultados y evidencias.
+
+<p align="center">
+  <img src="assets/arquitectura-proyecto.svg" alt="Diagrama de arquitectura por capas de Proyecto Red ADAG2" width="100%" />
+</p>
+
+| Capa | Componentes | Responsabilidad |
+|---|---|---|
+| Presentación | CLI y Streamlit | Recibir instancias JSON, configurar la ejecución y presentar resultados. |
+| Orquestación | `ejecutor_casos.py`, `configuracion_modelo.py` | Identificar el contrato, aplicar límites y coordinar el solucionador. |
+| Núcleo algorítmico | G2-V1, G2-V2, G2-V3 y extensiones vecinales | Resolver los modelos de cobertura, rondas, fallas e interacciones. |
+| Verificación | `verificacion_independiente.py` | Recalcular objetivos y comprobar restricciones sin depender del solucionador. |
+| Evidencias | `evidencias.py`, `resultados/` | Conservar entradas, informes, trazas, verificaciones y metadatos. |
+
+**Estructura del repositorio**
+
 - `algoritmos/`: solucionadores, validadores, verificadores, configuración y evidencias.
 - `datos/suministrados/`: instancias de entrada preparadas para ejecutar.
 - `datos/sinteticos/`: instancias generadas mediante scripts reproducibles.
@@ -43,6 +70,8 @@ Cada variante tiene un contrato de entrada propio. Las garantías teóricas no s
 - `documentacion/`: análisis, modelos, diagramas y manual técnico.
 - `sustentacion/`: guías de estudio y ejecución en vivo.
 - `resultados/`: informes, CSV, gráficas y evidencias generadas.
+
+Consulta [los diagramas técnicos](documentacion/diagramas.md) para ver el flujo de ejecución, los modelos comparados y el expediente de auditoría.
 
 ## Instalación
 
@@ -148,6 +177,13 @@ python -m unittest pruebas.test_interacciones_grafo -v
 La integración continua está configurada para Python 3.10–3.13. Consulta GitHub Actions para conocer el resultado real de cada ejecución; una ejecución pendiente o cancelada no equivale a pruebas aprobadas.
 
 ## Experimentos
+
+Las gráficas de referencia generadas por los benchmarks se muestran a continuación (se actualizan al volver a ejecutar los experimentos).
+
+<p align="center">
+  <img src="resultados/tiempo_asignacion_heap.png" alt="Tiempo de ejecución de la asignación con heap" width="48%" />
+  <img src="resultados/tiempo_cobertura_maxima_voraz.png" alt="Tiempo de ejecución de Maximum Coverage voraz" width="48%" />
+</p>
 
 ```bash
 python experimentos/benchmark_complejidad.py
