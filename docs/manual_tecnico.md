@@ -314,5 +314,5 @@ En el escenario aditivo, el modelo es separable y discretamente cóncavo bajo la
 Pruebas específicas:
 
 ```bash
-python -m unittest tests.test_g2_variant3 -v
+python -m unittest discover -s tests -p "test_g2_variant3.py" -v
 ```
