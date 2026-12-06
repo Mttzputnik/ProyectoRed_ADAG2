@@ -170,7 +170,7 @@ def greedy_neighbor_allocate(
     ]
     heapq.heapify(heap)
     trace: list[dict] = []
-    evaluations = len(heap)
+    total = 0.0
     units_limit = min(int(budget), sum(capacities))
 
     for unit in range(1, units_limit + 1):
@@ -180,7 +180,6 @@ def greedy_neighbor_allocate(
         while heap:
             _, node = heapq.heappop(heap)
             gain = _marginal_gain(node, effective, coefficients, neighbors, alpha, g)
-            evaluations += 1
             reevaluations += 1
             if not heap or gain >= -heap[0][0] - 1e-12:
                 chosen = node
@@ -192,6 +191,7 @@ def greedy_neighbor_allocate(
             break
 
         allocation[chosen] += 1
+        total += chosen_gain
         effective[chosen] += 1.0
         neighbor_effects = []
         for target, weight in neighbors[chosen]:
@@ -211,9 +211,7 @@ def greedy_neighbor_allocate(
             "nodo": chosen,
             "ganancia_marginal": chosen_gain,
             "unidades_acumuladas": allocation[chosen],
-            "utilidad_acumulada": neighbor_utility(
-                allocation, coefficients, neighbors, alpha, g
-            ),
+            "utilidad_acumulada": total,
             "reevaluaciones": reevaluations,
             "efecto_vecinos": neighbor_effects,
         })
