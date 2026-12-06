@@ -44,7 +44,7 @@ class G2RunnerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "No se reconoce"):
             solve_case({"caso": "otra_variante"})
 
-    def test_verification_rejects_invalid_v1_budget_report(self):
+    def test_verification_report_respects_v1_budget(self):
         data = self.load(1)
         # El solver se ejecuta sobre datos válidos; el verificador también se
         # prueba directamente en la suite específica de cada variante.
