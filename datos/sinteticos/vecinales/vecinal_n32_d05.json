@@ -1,0 +1,430 @@
+{
+  "caso": "variante_3_vecinal",
+  "descripcion": "Instancia sintética reproducible con 32 nodos y densidad objetivo 0.05.",
+  "metadatos_datos": {
+    "origen": "sintetico",
+    "seed": 5308,
+    "n": 32,
+    "density_parameter": 0.05,
+    "budget_fraction": 0.35
+  },
+  "parametros": {
+    "numero_nodos": 32,
+    "presupuesto": 51,
+    "alpha": 0.3
+  },
+  "nodos": [
+    {
+      "id": "N001",
+      "coeficiente": 1.23299,
+      "capacidad": 7
+    },
+    {
+      "id": "N002",
+      "coeficiente": 1.12761,
+      "capacidad": 3
+    },
+    {
+      "id": "N003",
+      "coeficiente": 2.96743,
+      "capacidad": 5
+    },
+    {
+      "id": "N004",
+      "coeficiente": 1.22073,
+      "capacidad": 6
+    },
+    {
+      "id": "N005",
+      "coeficiente": 2.41927,
+      "capacidad": 5
+    },
+    {
+      "id": "N006",
+      "coeficiente": 0.93117,
+      "capacidad": 7
+    },
+    {
+      "id": "N007",
+      "coeficiente": 2.4832,
+      "capacidad": 2
+    },
+    {
+      "id": "N008",
+      "coeficiente": 2.91191,
+      "capacidad": 5
+    },
+    {
+      "id": "N009",
+      "coeficiente": 2.12573,
+      "capacidad": 8
+    },
+    {
+      "id": "N010",
+      "coeficiente": 1.17255,
+      "capacidad": 6
+    },
+    {
+      "id": "N011",
+      "coeficiente": 2.53642,
+      "capacidad": 2
+    },
+    {
+      "id": "N012",
+      "coeficiente": 2.9886,
+      "capacidad": 8
+    },
+    {
+      "id": "N013",
+      "coeficiente": 0.8988,
+      "capacidad": 4
+    },
+    {
+      "id": "N014",
+      "coeficiente": 1.02813,
+      "capacidad": 3
+    },
+    {
+      "id": "N015",
+      "coeficiente": 0.88247,
+      "capacidad": 7
+    },
+    {
+      "id": "N016",
+      "coeficiente": 1.35969,
+      "capacidad": 4
+    },
+    {
+      "id": "N017",
+      "coeficiente": 2.08291,
+      "capacidad": 2
+    },
+    {
+      "id": "N018",
+      "coeficiente": 1.13073,
+      "capacidad": 6
+    },
+    {
+      "id": "N019",
+      "coeficiente": 1.26073,
+      "capacidad": 4
+    },
+    {
+      "id": "N020",
+      "coeficiente": 2.83043,
+      "capacidad": 3
+    },
+    {
+      "id": "N021",
+      "coeficiente": 1.35662,
+      "capacidad": 3
+    },
+    {
+      "id": "N022",
+      "coeficiente": 2.67608,
+      "capacidad": 2
+    },
+    {
+      "id": "N023",
+      "coeficiente": 2.38391,
+      "capacidad": 5
+    },
+    {
+      "id": "N024",
+      "coeficiente": 1.28705,
+      "capacidad": 6
+    },
+    {
+      "id": "N025",
+      "coeficiente": 1.42502,
+      "capacidad": 2
+    },
+    {
+      "id": "N026",
+      "coeficiente": 2.93548,
+      "capacidad": 2
+    },
+    {
+      "id": "N027",
+      "coeficiente": 2.08352,
+      "capacidad": 4
+    },
+    {
+      "id": "N028",
+      "coeficiente": 2.78757,
+      "capacidad": 8
+    },
+    {
+      "id": "N029",
+      "coeficiente": 1.86833,
+      "capacidad": 2
+    },
+    {
+      "id": "N030",
+      "coeficiente": 2.17479,
+      "capacidad": 8
+    },
+    {
+      "id": "N031",
+      "coeficiente": 1.6116,
+      "capacidad": 4
+    },
+    {
+      "id": "N032",
+      "coeficiente": 2.55885,
+      "capacidad": 2
+    }
+  ],
+  "grafo": [
+    {
+      "u": "N001",
+      "v": "N002",
+      "peso": 0.69204
+    },
+    {
+      "u": "N001",
+      "v": "N006",
+      "peso": 0.96512
+    },
+    {
+      "u": "N001",
+      "v": "N019",
+      "peso": 0.82217
+    },
+    {
+      "u": "N002",
+      "v": "N003",
+      "peso": 0.21289
+    },
+    {
+      "u": "N002",
+      "v": "N030",
+      "peso": 0.36496
+    },
+    {
+      "u": "N003",
+      "v": "N004",
+      "peso": 0.48586
+    },
+    {
+      "u": "N003",
+      "v": "N020",
+      "peso": 0.39754
+    },
+    {
+      "u": "N004",
+      "v": "N005",
+      "peso": 0.24467
+    },
+    {
+      "u": "N004",
+      "v": "N017",
+      "peso": 0.38184
+    },
+    {
+      "u": "N005",
+      "v": "N006",
+      "peso": 0.60637
+    },
+    {
+      "u": "N006",
+      "v": "N007",
+      "peso": 0.99517
+    },
+    {
+      "u": "N007",
+      "v": "N008",
+      "peso": 0.30862
+    },
+    {
+      "u": "N007",
+      "v": "N028",
+      "peso": 0.98147
+    },
+    {
+      "u": "N008",
+      "v": "N009",
+      "peso": 0.34772
+    },
+    {
+      "u": "N009",
+      "v": "N010",
+      "peso": 0.53448
+    },
+    {
+      "u": "N009",
+      "v": "N011",
+      "peso": 0.65683
+    },
+    {
+      "u": "N009",
+      "v": "N024",
+      "peso": 0.617
+    },
+    {
+      "u": "N009",
+      "v": "N027",
+      "peso": 0.64515
+    },
+    {
+      "u": "N010",
+      "v": "N011",
+      "peso": 0.18231
+    },
+    {
+      "u": "N010",
+      "v": "N031",
+      "peso": 0.97785
+    },
+    {
+      "u": "N011",
+      "v": "N012",
+      "peso": 0.37707
+    },
+    {
+      "u": "N012",
+      "v": "N013",
+      "peso": 0.5952
+    },
+    {
+      "u": "N012",
+      "v": "N027",
+      "peso": 0.1999
+    },
+    {
+      "u": "N013",
+      "v": "N014",
+      "peso": 0.15461
+    },
+    {
+      "u": "N013",
+      "v": "N030",
+      "peso": 0.24811
+    },
+    {
+      "u": "N014",
+      "v": "N015",
+      "peso": 0.58732
+    },
+    {
+      "u": "N014",
+      "v": "N022",
+      "peso": 0.23806
+    },
+    {
+      "u": "N014",
+      "v": "N029",
+      "peso": 0.29818
+    },
+    {
+      "u": "N015",
+      "v": "N016",
+      "peso": 0.11304
+    },
+    {
+      "u": "N016",
+      "v": "N017",
+      "peso": 0.85898
+    },
+    {
+      "u": "N017",
+      "v": "N018",
+      "peso": 0.88828
+    },
+    {
+      "u": "N017",
+      "v": "N031",
+      "peso": 0.55908
+    },
+    {
+      "u": "N018",
+      "v": "N019",
+      "peso": 0.60673
+    },
+    {
+      "u": "N018",
+      "v": "N029",
+      "peso": 0.43843
+    },
+    {
+      "u": "N019",
+      "v": "N020",
+      "peso": 0.82255
+    },
+    {
+      "u": "N020",
+      "v": "N021",
+      "peso": 0.64246
+    },
+    {
+      "u": "N021",
+      "v": "N022",
+      "peso": 0.97351
+    },
+    {
+      "u": "N021",
+      "v": "N030",
+      "peso": 0.76407
+    },
+    {
+      "u": "N022",
+      "v": "N023",
+      "peso": 0.27991
+    },
+    {
+      "u": "N023",
+      "v": "N024",
+      "peso": 0.87891
+    },
+    {
+      "u": "N023",
+      "v": "N026",
+      "peso": 0.29702
+    },
+    {
+      "u": "N024",
+      "v": "N025",
+      "peso": 0.49459
+    },
+    {
+      "u": "N025",
+      "v": "N026",
+      "peso": 0.2822
+    },
+    {
+      "u": "N026",
+      "v": "N027",
+      "peso": 0.32744
+    },
+    {
+      "u": "N026",
+      "v": "N029",
+      "peso": 0.59774
+    },
+    {
+      "u": "N027",
+      "v": "N028",
+      "peso": 0.6488
+    },
+    {
+      "u": "N028",
+      "v": "N029",
+      "peso": 0.68721
+    },
+    {
+      "u": "N029",
+      "v": "N030",
+      "peso": 0.91206
+    },
+    {
+      "u": "N030",
+      "v": "N031",
+      "peso": 0.61856
+    },
+    {
+      "u": "N031",
+      "v": "N032",
+      "peso": 0.73949
+    }
+  ]
+}
