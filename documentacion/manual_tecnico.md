@@ -46,7 +46,8 @@ source .venv/bin/activate
 Instalar:
 
 ```bash
-python -m pip install -r requirements.txt\npython -m pip install -r requirements-dev.txt
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 ```
 
 ## 4. Ejecución
@@ -90,7 +91,19 @@ Opciones disponibles:
 
 Los límites evitan búsquedas exactas de tamaño excesivo. Si se supera uno, la ejecución informa el error en vez de etiquetar una búsqueda incompleta como óptima.
 
-### 4.3 Ejecución masiva de JSON\n\nEl módulo `algoritmos/lote_casos.py` permite ejecutar una carpeta completa de instancias, de forma recursiva por defecto:\n\n```bash\npython -m algoritmos.lote_casos datos/administrados --output-dir resultados/lote_administrados\n```\n\nOpciones: `--flat` limita la búsqueda al directorio raíz, `--max-file-mb` limita el tamaño de cada archivo y `--no-evidence` desactiva los expedientes individuales. El proceso continúa si un JSON no se puede leer o no cumple su contrato. Genera `resumen_lote.csv` e `informe_lote.json`.\n\nPara cada caso válido registra duración, tamaño de entrada, llamadas de funciones Python y memoria pico medida con `tracemalloc`. Las llamadas de funciones son un proxy de perfilado del intérprete, no un conteo exacto de operaciones aritméticas o comparaciones del algoritmo. El perfilado añade sobrecarga; para comparar tiempos publicados deben usarse los benchmarks sin perfilado y repetir las mediciones en el mismo entorno.\n\n### 4.4 Interfaz web
+### 4.3 Ejecución masiva de JSON
+
+El módulo `algoritmos/lote_casos.py` permite ejecutar una carpeta completa de instancias, de forma recursiva por defecto:
+
+```bash
+python -m algoritmos.lote_casos datos/administrados --output-dir resultados/lote_administrados
+```
+
+Opciones: `--flat` limita la búsqueda al directorio raíz, `--max-file-mb` limita el tamaño de cada archivo y `--no-evidence` desactiva los expedientes individuales. El proceso continúa si un JSON no se puede leer o no cumple su contrato. Genera `resumen_lote.csv` e `informe_lote.json`.
+
+Para cada caso válido registra duración, tamaño de entrada, llamadas de funciones Python y memoria pico medida con `tracemalloc`. Las llamadas de funciones son un proxy de perfilado del intérprete, no un conteo exacto de operaciones aritméticas o comparaciones del algoritmo. El perfilado añade sobrecarga; para comparar tiempos publicados deben usarse los benchmarks sin perfilado y repetir las mediciones en el mismo entorno.
+
+### 4.4 Interfaz web
 
 ```bash
 streamlit run interfaz/aplicacion.py
@@ -137,7 +150,8 @@ Las estructuras específicas y la interpretación de estos casos se describen en
 Ejecutar desde la raíz:
 
 ```bash
-python -m unittest discover -s pruebas -v\npython -m pytest -q
+python -m unittest discover -s pruebas -v
+python -m pytest -q
 ```
 
 La suite incluye pruebas de asignación discreta, Maximum Coverage, variantes G2, influencia vecinal, relajación continua, simulación multirronda, generación reproducible de datos, validación de entradas y verificación independiente. El conteo de pruebas puede cambiar conforme se amplíe el proyecto; por eso este manual no fija una cifra que pueda quedar desactualizada.
