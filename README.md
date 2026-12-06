@@ -46,7 +46,7 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
 | `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
 | `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
-| `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |\n| `src/g3_variant1.py` | `solve_g3_variant1` | Auditoría ponderada por costo como cobertura total de riesgos de costo mínimo; compara voraz con referencia exacta. El objetivo es un supuesto documentado del equipo. |\n| `src/g3_variant2.py` | `solve_g3_variant2` | Presupuesto conjunto de auditoría y aceleración; compara cobertura voraz/exacta y mochila 0/1. La formalización es un supuesto documentado del equipo. |
+| `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |\n| `src/g3_variant1.py` | `solve_g3_variant1` | Auditoría ponderada por costo como cobertura total de riesgos de costo mínimo; compara voraz con referencia exacta. El objetivo es un supuesto documentado del equipo. |\n| `src/g3_variant2.py` | `solve_g3_variant2` | Presupuesto conjunto de auditoría y aceleración; compara cobertura voraz/exacta y mochila 0/1. La formalización es un supuesto documentado del equipo. |\n| `src/g3_variant3.py` | `solve_g3_variant3` | Aceleración de tres ramas paralelas; minimiza el camino crítico con voraz y enumeración exacta. El modelo es un supuesto documentado del equipo. |
 
 ## Modelo y supuestos
 
@@ -138,7 +138,7 @@ Las pruebas cubren, entre otros aspectos:
 - Respeto del presupuesto en la variante con costos.
 - Reproducibilidad de la simulación cuando se utiliza la misma semilla.
 - Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
-- Validación de grafos, capacidades, concavidad y comparación voraz/exacto de G2 variante 3.\n- Validación de categorías, costos, cobertura total y comparación voraz/exacto de G3 variante 1.
+- Validación de grafos, capacidades, concavidad y comparación voraz/exacto de G2 variante 3.\n- Validación de categorías, costos, cobertura total y comparación voraz/exacto de G3 variante 1.\n- Validación del flujo paralelo, presupuesto, camino crítico y comparación voraz/exacto de G3 variante 3.
 
 ### Evidencia de ejecución
 
@@ -192,7 +192,7 @@ ProyectoRed_ADAG2/
 │   ├── simulation.py       # Simulación por rondas
 │   ├── g2.py                # Adaptador y resolución de G2 variante 1
 │   ├── g2_variant2.py       # Optimizador exacto conjunto de G2 variante 2
-│   ├── g2_variant3.py       # Interacciones aditiva y competencia en grafo\n│   ├── g3_variant1.py       # Auditoría ponderada por costo
+│   ├── g2_variant3.py       # Interacciones aditiva y competencia en grafo\n│   ├── g3_variant1.py       # Auditoría ponderada por costo\n│   ├── g3_variant2.py       # Presupuesto conjunto de auditoría y aceleración\n│   ├── g3_variant3.py       # Aceleración de ramas paralelas y camino crítico
 │   ├── instances.py        # Generación de instancias sintéticas
 │   └── __init__.py
 ├── tests/
@@ -236,7 +236,7 @@ El documento [docs/analisis_teorico.md](docs/analisis_teorico.md) desarrolla la 
 
 ## Manual técnico
 
-El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; G2 variante 2 también cuenta con un optimizador exacto para el JSON de prueba. G2 variante 3 cuenta con una implementación inicial cuyos supuestos están documentados; G3 variante 1 cuenta con una implementación basada en el modelo propuesto de cobertura ponderada de costo mínimo. G3 variantes 2–4 siguen pendientes.
+El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; G2 variante 2 también cuenta con un optimizador exacto para el JSON de prueba. G2 variante 3 cuenta con una implementación inicial cuyos supuestos están documentados; G3 variante 1 cuenta con una implementación basada en el modelo propuesto de cobertura ponderada de costo mínimo. G3 variantes 2 y 3 cuentan con implementaciones basadas en supuestos documentados; G3 variante 4 sigue pendiente.
 
 ## G2 variante 3: modelo de interacción
 
@@ -265,3 +265,15 @@ python -m unittest discover -s tests -p "test_g3_variant2.py" -v
 ```
 
 El modelo cubre todos los riesgos mediante auditorías y utiliza el presupuesto restante en una mochila 0/1 que maximiza la reducción total de duración. Se comparan una selección voraz de auditorías y una cobertura exacta de costo mínimo. Para los datos actuales, el voraz gasta 10 en auditorías y logra una reducción de 27; la estrategia exacta gasta 7 y logra una reducción de 31. La cobertura total, la suma de reducciones y la independencia de decisiones por etapa son supuestos del equipo, documentados en [docs/g3_variante_2_modelo.md](docs/g3_variante_2_modelo.md).
+
+
+## G3 variante 3: aceleración de ramas paralelas
+
+La implementación se encuentra en `src/g3_variant3.py`. Ejecutar:
+
+```bash
+python -m src.g3_variant3
+python -m unittest discover -s tests -p "test_g3_variant3.py" -v
+```
+
+El modelo interpreta la duración del proyecto como la duración del camino crítico entre las tres ramas paralelas. Compara un voraz por reducción marginal del makespan/costo con una enumeración exacta de los subconjuntos factibles. Para el JSON actual, la duración inicial es 69; el voraz la reduce a 52 con costo 15 y la solución exacta a 48 con costo 19. La interpretación del camino crítico y la independencia de las reducciones son supuestos del equipo, no ecuaciones explícitas del docente. Consultar [docs/g3_variante_3_modelo.md](docs/g3_variante_3_modelo.md).
