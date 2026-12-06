@@ -52,7 +52,10 @@ main.py
   ├── src/selection.py     selecciona nodos por cobertura
   ├── src/allocation.py    reparte el presupuesto entre nodos seleccionados
   ├── src/simulation.py    coordina rondas, fallos y efectos de vecindad
-  ├── src/g2.py            adapta y resuelve G2 variante 1
+  ├── src/selection_variants.py implementa algoritmos A y B para G2-V1
+  ├── src/verification.py   verifica independientemente V1, V2 y V3
+  ├── src/g2_runner.py      coordina la ejecución unificada de G2
+  ├── src/g2.py             adapta y resuelve G2 variante 1
   └── src/g2_variant2.py   optimiza G2 variante 2 con programación dinámica
 
 experiments/benchmark.py   mide tiempos en instancias sintéticas
@@ -60,6 +63,20 @@ tests/test_algorithms.py   verifica contratos y propiedades básicas
 docs/analisis_teorico.md   formalización, pruebas y complejidad
 docs/manual_tecnico.md    manual técnico y operativo
 ```
+
+### Ejecución unificada de G2
+
+Desde la raíz del repositorio se puede ejecutar cualquier archivo de caso:
+
+```bash
+python -m src.g2_runner data/segundaEntrega/g2/variante_1.json --output results/g2_v1.json
+python -m src.g2_runner data/segundaEntrega/g2/variante_2.json --output results/g2_v2.json
+python -m src.g2_runner data/segundaEntrega/g2/variante_3.json --output results/g2_v3.json
+```
+
+En V1 se calculan el voraz por razón, los algoritmos A y B y, si el tamaño lo permite, una referencia exacta. El parámetro `--max-seed-combinations` limita las semillas triples de B. V2 expone los límites de estados y transiciones de su búsqueda exacta. V3 limita el cálculo de referencias exactas por estados estimados.
+
+Cada ejecución devuelve el resultado y un bloque `verificacion`. La verificación es independiente: recalcula restricciones y valores desde el JSON original.
 
 ### Flujo de ejecución principal
 
