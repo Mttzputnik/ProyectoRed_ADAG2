@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
+from numbers import Integral
 from typing import Mapping, Sequence
 
 from .allocation import AllocationResult, greedy_allocate
@@ -24,6 +25,7 @@ class RoundResult:
     coverage_utility: float
     allocation: tuple[int, ...]
     allocation_utility: float
+    cumulative_allocation: tuple[int, ...]
 
 
 def run_rounds(
@@ -32,6 +34,7 @@ def run_rounds(
     *, rounds: int, k: int, budget_per_round: int,
     failure_probability: float = 0.0, seed: int = 0,
     graph: Mapping[int, set[int]] | None = None, neighbor_alpha: float = 0.0,
+    node_total_capacities: Sequence[int] | None = None,
 ) -> list[RoundResult]:
     """Ejecuta rondas; la semilla hace reproducibles los fallos sintéticos."""
     n = len(sets_by_node)
@@ -41,14 +44,31 @@ def run_rounds(
         raise ValueError("Debe existir una función marginal por nodo")
     if neighbor_alpha < 0:
         raise ValueError("neighbor_alpha debe ser >= 0")
+    if node_total_capacities is not None:
+        if len(node_total_capacities) != n:
+            raise ValueError("Debe existir una capacidad total por nodo")
+        if any(
+            isinstance(capacity, bool) or not isinstance(capacity, Integral) or capacity < 0
+            for capacity in node_total_capacities
+        ):
+            raise ValueError("Las capacidades totales deben ser enteros no negativos")
+        total_capacities = tuple(int(value) for value in node_total_capacities)
+    else:
+        total_capacities = None
+
     rng = random.Random(seed)
     previous_allocation = [0] * n
+    cumulative_allocation = [0] * n
     results: list[RoundResult] = []
 
     for t in range(1, rounds + 1):
-        active = [i for i in range(n) if rng.random() >= failure_probability]
+        active = [
+            i for i in range(n)
+            if rng.random() >= failure_probability
+            and (total_capacities is None or cumulative_allocation[i] < total_capacities[i])
+        ]
         if not active:
-            results.append(RoundResult(t, (), (), 0.0, tuple([0] * n), 0.0))
+            results.append(RoundResult(t, (), (), 0.0, tuple([0] * n), 0.0, tuple(cumulative_allocation)))
             previous_allocation = [0] * n
             continue
 
@@ -61,7 +81,11 @@ def run_rounds(
             neighbors = (graph or {}).get(i, set())
             influence = sum(previous_allocation[j] for j in neighbors if 0 <= j < n)
             factor = 1.0 + neighbor_alpha * influence
-            adjusted.append([float(g) * factor for g in marginal_gains[i]])
+            remaining_marginals = (
+                marginal_gains[i][cumulative_allocation[i]:]
+                if total_capacities is not None else marginal_gains[i]
+            )
+            adjusted.append([float(g) * factor for g in remaining_marginals])
         allocation_result: AllocationResult | None = None
         if selected and budget_per_round:
             capacity = sum(len(row) for row in adjusted)
@@ -74,7 +98,9 @@ def run_rounds(
             allocation = [0] * n
             allocation_utility = 0.0
 
+        for node, amount in enumerate(allocation):
+            cumulative_allocation[node] += amount
         results.append(RoundResult(t, tuple(active), tuple(selected), selection.utility,
-                                   tuple(allocation), allocation_utility))
+                                   tuple(allocation), allocation_utility, tuple(cumulative_allocation)))
         previous_allocation = allocation
     return results
