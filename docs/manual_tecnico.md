@@ -14,6 +14,7 @@ Los generadores incluidos producen instancias sintéticas. La ejecución de esas
 
 - Python 3.10 o superior.
 - Matplotlib 3.8 o superior para exportar las gráficas del benchmark.
+- Streamlit 1.38 o superior para ejecutar la interfaz web local.
 - Los algoritmos y las pruebas unitarias usan la biblioteca estándar de Python.
 
 ### Instalación en Windows (PowerShell)
@@ -77,6 +78,24 @@ python -m src.g2_runner data/segundaEntrega/g2/variante_3.json --output results/
 En V1 se calculan el voraz por razón, los algoritmos A y B y, si el tamaño lo permite, una referencia exacta. El parámetro `--max-seed-combinations` limita las semillas triples de B. V2 expone los límites de estados y transiciones de su búsqueda exacta. V3 limita el cálculo de referencias exactas por estados estimados.
 
 Cada ejecución devuelve el resultado y un bloque `verificacion`. La verificación es independiente: recalcula restricciones y valores desde el JSON original.
+
+### Interfaz web
+
+Ejecutar desde la raíz:
+
+```bash
+streamlit run app/main.py
+```
+
+La interfaz permite cargar un JSON G2 o elegir uno de los casos de ejemplo. Los límites configurables se aplican a los algoritmos exactos y a la enumeración parcial de V1-B. La aplicación muestra resultados y verificaciones; no reemplaza la ejecución automatizada de pruebas.
+
+### Benchmark de G2-V1
+
+```bash
+python -m experiments.benchmark_g2_v1 --repetitions 5 --seed 2026
+```
+
+El experimento compara el voraz por razón, A y B contra la referencia exacta en instancias sintéticas. Exporta `results/g2_v1_benchmark.csv`, con parámetros, semilla, cobertura, costo, razón observada y mediana de tiempo.
 
 ### Flujo de ejecución principal
 
