@@ -51,10 +51,11 @@ def _greedy_ratio(
         if not feasible:
             break
         # Orden estable: en empate se conserva el primer nodo de la entrada.
-        best = max(feasible, key=lambda node: (
-            len(sets_by_node[node] - covered) / float(costs[node]),
-            -float(costs[node]),
-        ))
+        # El orden de entrada desempata de forma estable, como en la referencia.
+        best = max(
+            feasible,
+            key=lambda node: len(sets_by_node[node] - covered) / float(costs[node]),
+        )
         gain = len(sets_by_node[best] - covered)
         if gain <= 0:
             break
