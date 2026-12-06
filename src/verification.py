@@ -54,6 +54,8 @@ def _verify_v1(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
                  f"V1 {label} reporta una cobertura incorrecta")
     _require(result.algorithm_a_coverage >= result.coverage,
              "V1 algoritmo A es peor que el voraz por razón")
+    _require(result.algorithm_b_coverage >= result.algorithm_a_coverage,
+             "V1 algoritmo B es peor que el algoritmo A")
     _require(sum(result.algorithm_b_marginal_gains) == result.algorithm_b_coverage,
              "V1 algoritmo B: ganancias marginales incorrectas")
     if result.exact_selected is not None:
