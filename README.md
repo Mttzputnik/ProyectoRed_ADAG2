@@ -178,6 +178,25 @@ ProyectoRed_ADAG2/
 | [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
 | [Análisis experimental](documentacion/analisis_experimental.md) | Variables de experimentación, proxies de complejidad y límites de interpretación. |
 
+## Sustentación y ejecución en vivo
+
+Se añadieron guías operativas específicas para practicar la explicación del modelo y ejecutar un JSON recibido durante la sustentación:
+
+- [Guía de estudio y sustentación](sustentacion/guia_estudio.md)
+- [Guía de cambios en vivo](sustentacion/guia_cambios_en_vivo.md)
+
+El ejecutor acepta un archivo JSON externo mediante una ruta posicional:
+
+```bash
+python -m algoritmos.ejecutor_casos ruta/al/caso.json
+```
+
+La interfaz también admite cargar JSON desde el navegador:
+
+```bash
+streamlit run interfaz/aplicacion.py
+```
+
 ## Consideraciones
 
 - Las referencias exactas se utilizan para contrastar instancias pequeñas; su costo crece combinatoriamente.
