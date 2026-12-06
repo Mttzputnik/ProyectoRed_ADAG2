@@ -71,9 +71,8 @@ Instalar dependencias:
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pip install -r requirements-dev.txt  # pytest y herramientas de desarrollo
 
-# Dependencias de desarrollo y pruebas
+# Dependencias de desarrollo y pruebas (incluye pytest)
 python -m pip install -r requirements-dev.txt
 ```
 
@@ -120,14 +119,6 @@ La aplicación permite cargar casos individuales o ejecutar varios JSON desde «
 python -m unittest discover -s pruebas -v
 python -m pytest -q
 ```
-
-**Ejecución masiva y perfilado por caso**
-
-```bash
-python -m algoritmos.lote_casos carpeta/de/casos --output-dir resultados/sustentacion
-```
-
-El lote continúa después de errores individuales y genera `resumen_lote.csv` e `informe_lote.json`. Para cada JSON válido registra tamaño de entrada, tiempo, llamadas de funciones Python y memoria pico observada por `tracemalloc`. Estas llamadas son un proxy de instrumentación del intérprete, no un conteo de operaciones matemáticas del algoritmo.
 
 **Ejecución masiva y perfilado por caso**
 
@@ -198,6 +189,8 @@ ProyectoRed_ADAG2/
 | [Datos administrados](datos/administrados/README.md) | Descripción de los casos JSON de prueba y cómo ejecutarlos. |
 | [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
 | [Análisis experimental](documentacion/analisis_experimental.md) | Variables de experimentación, proxies de complejidad y límites de interpretación. |
+| [Guía de sustentación](sustentacion/guia_estudio.md) | Modelos, garantías, complejidad y preguntas de práctica. |
+| [Guía de ejecución en vivo](sustentacion/guia_cambios_en_vivo.md) | Procedimiento para ejecutar JSON nuevos durante la defensa. |
 
 ## Sustentación y ejecución en vivo
 
