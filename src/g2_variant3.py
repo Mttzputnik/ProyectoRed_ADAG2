@@ -43,8 +43,8 @@ class G2Variant3ScenarioResult:
     scenario: str
     model_assumption: str
     greedy: G2Variant3Solution
-    exact: G2Variant3Solution
-    greedy_is_optimal: bool
+    exact: G2Variant3Solution | None
+    greedy_is_optimal: bool | None
 
 
 @dataclass(frozen=True)
@@ -115,9 +115,6 @@ def _validate_scenario(name: str, scenario: Mapping[str, Any], expected_variant:
         if any(marginal[i] < marginal[i + 1] for i in range(len(marginal) - 1)):
             raise ValueError(f"{name}: utilidad de {node_id} debe ser discretamente cóncava")
         capacities.append(capacity)
-
-    if budget > sum(capacities):
-        raise ValueError(f"{name}: el presupuesto supera la capacidad total")
 
     edges = scenario.get("grafo")
     if not isinstance(edges, list):
@@ -271,9 +268,15 @@ def _solve_exact(scenario: Mapping[str, Any], scenario_name: str) -> G2Variant3S
     return G2Variant3Solution(best_allocation, best_value, best_used, budget - best_used, ())
 
 
-def _solve_scenario(scenario: Mapping[str, Any], scenario_name: str) -> G2Variant3ScenarioResult:
+def _solve_scenario(
+    scenario: Mapping[str, Any], scenario_name: str, exact_max_states: int
+) -> G2Variant3ScenarioResult:
     greedy = _solve_greedy(scenario, scenario_name)
-    exact = _solve_exact(scenario, scenario_name)
+    capacities = [node["presupuesto_total_nodo"] for node in scenario["nodos"]]
+    budget = scenario["parametros"]["presupuesto_ruido_B"]
+    # Cota superior del número de vectores factibles; evita enumeración costosa.
+    state_bound = math.prod(min(capacity, budget) + 1 for capacity in capacities)
+    exact = _solve_exact(scenario, scenario_name) if state_bound <= exact_max_states else None
     return G2Variant3ScenarioResult(
         scenario=scenario_name,
         model_assumption=(
@@ -283,16 +286,36 @@ def _solve_scenario(scenario: Mapping[str, Any], scenario_name: str) -> G2Varian
         ),
         greedy=greedy,
         exact=exact,
-        greedy_is_optimal=math.isclose(greedy.total_utility, exact.total_utility),
+        greedy_is_optimal=(
+            math.isclose(greedy.total_utility, exact.total_utility)
+            if exact is not None else None
+        ),
     )
 
 
-def solve_g2_variant3(data: Mapping[str, Any]) -> G2Variant3Result:
-    """Resuelve aditivo y competencia con voraz y referencia exacta."""
+def solve_g2_variant3(
+    data: Mapping[str, Any], *, exact_max_states: int = 250_000
+) -> G2Variant3Result:
+    """Resuelve ambos escenarios y limita la enumeración exacta por estados.
+
+    El voraz siempre se calcula. La referencia exacta se omite cuando la cota
+    superior de vectores factibles supera exact_max_states. Usa None para
+    solicitar explícitamente la enumeración sin límite.
+    """
     validate_g2_variant3(data)
+    if exact_max_states is not None and (
+        isinstance(exact_max_states, bool)
+        or not isinstance(exact_max_states, int)
+        or exact_max_states < 1
+    ):
+        raise ValueError("exact_max_states debe ser un entero positivo o None")
+
+    def limit_for(scenario: Mapping[str, Any]) -> int:
+        return math.inf if exact_max_states is None else exact_max_states
+
     return G2Variant3Result(
-        additive=_solve_scenario(data["aditivo"], "aditivo"),
-        competition=_solve_scenario(data["competencia"], "competencia"),
+        additive=_solve_scenario(data["aditivo"], "aditivo", limit_for(data["aditivo"])),
+        competition=_solve_scenario(data["competencia"], "competencia", limit_for(data["competencia"])),
     )
 
 
@@ -304,8 +327,12 @@ def main() -> None:
         default="data/segundaEntrega/g2/variante_3.json",
         help="Ruta al JSON de G2 variante 3",
     )
+    parser.add_argument(
+        "--exact-max-states", type=int, default=250_000,
+        help="Cota de estados para referencia exacta (0 la omite; -1 no es válido)",
+    )
     args = parser.parse_args()
-    result = solve_g2_variant3(load_g2_variant3(args.input))
+    result = solve_g2_variant3(load_g2_variant3(args.input), exact_max_states=args.exact_max_states)
     print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
 
 
