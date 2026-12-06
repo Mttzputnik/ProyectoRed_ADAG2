@@ -4,6 +4,9 @@ from algoritmos.asignacion_influencia_vecinal import build_neighbors, exact_neig
 from algoritmos.cotas_continuas_vecinales import frank_wolfe_neighbor_relaxation
 from algoritmos.simulacion_vecinal_multirronda import simulate_neighbor_rounds
 from experimentos.generar_datos_vecinales import make_instance
+from algoritmos.ejecutor_casos import solve_case
+from pathlib import Path
+import json
 
 
 class AdvancedNeighborTests(unittest.TestCase):
@@ -33,6 +36,21 @@ class AdvancedNeighborTests(unittest.TestCase):
         self.assertLessEqual(a["cumulative_allocation"]["a"], 3)
         self.assertLessEqual(a["cumulative_allocation"]["b"], 2)
         self.assertLessEqual(a["cumulative_allocation"]["c"], 3)
+
+    def test_multiround_contract_runs_through_unified_executor(self):
+        root = Path(__file__).resolve().parents[1]
+        data = json.loads((root / "datos/sinteticos/vecinales/multirronda_demo.json").read_text(encoding="utf-8"))
+        report = solve_case(data)
+        self.assertEqual(report["caso"], "variante_3_vecinal_multirronda")
+        self.assertTrue(report["verificacion"]["valido"])
+        self.assertEqual(len(report["resultado"]["rounds"]), data["parametros"]["rondas"])
+
+    def test_tangent_bound_rejects_unknown_utility_derivative(self):
+        graph = build_neighbors(2, [(0, 1, 0.5)])
+        from algoritmos.asignacion_influencia_vecinal import concave_tangent_upper_bound
+        with self.assertRaisesRegex(ValueError, "g_prime"):
+            concave_tangent_upper_bound([1, 0], [1, 1], graph, [2, 2], 2,
+                                        g=lambda value: value ** 0.5)
 
     def test_dataset_generator_is_deterministic_and_valid(self):
         a = make_instance(12, .2, 123)
