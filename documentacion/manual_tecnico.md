@@ -10,7 +10,7 @@ La organización separa responsabilidades:
 
 | Carpeta | Responsabilidad |
 |---|---|
-| `algoritmos/` | Algoritmos, modelos, generación de instancias, simulación y verificación. |
+| `algoritmos/` | Algoritmos, configuración central, modelos, generación de instancias, simulación y verificación. |
 | `datos/administrados/` | Casos JSON de entrada para G2-V1, G2-V2 y G2-V3. |
 | `experimentos/` | Benchmarks y medición de rendimiento. |
 | `interfaz/` | Aplicación web local en Streamlit. |
@@ -69,13 +69,13 @@ python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json
 
 El campo raíz `caso` identifica una de las variantes `variante_1`, `variante_2` o `variante_3`. El ejecutor carga el JSON, invoca el módulo correspondiente y adjunta un bloque `verificacion` con comprobaciones independientes.
 
-Cada ejecución genera automáticamente una carpeta única en `resultados/ejecuciones/` con informe, resultados, trazas, verificaciones y metadatos en JSON y CSV. Para guardar además una copia en una ruta explícita:
+Cada ejecución genera automáticamente una carpeta única en `resultados/ejecuciones/` con el JSON original (`entrada.json`), informe, resultados, trazas, verificaciones y metadatos. Los metadatos incluyen parámetros efectivos, algoritmo, tiempo medido, versión de Python, plataforma y configuración aplicada. Se actualiza además `resultados/resumen.csv`. Para guardar además una copia en una ruta explícita:
 
 ```bash
 python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json --output resultados/mi_resultado.json
 ```
 
-Opciones adicionales: `--no-evidence` desactiva la generación automática y `--evidence-dir ruta/alternativa` cambia el directorio raíz de las evidencias.
+Opciones adicionales: `--no-evidence` desactiva la generación automática, `--evidence-dir ruta/alternativa` cambia el directorio raíz y `--model-config ruta/config.json` carga sobreescrituras validadas de la configuración central.
 
 Opciones disponibles:
 
@@ -160,7 +160,15 @@ python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 
 Compara voraz por razón, algoritmos A/B y referencia exacta en instancias sintéticas. Guarda `resultados/benchmark_cobertura_costos.csv`.
 
-### Benchmark G2-V2 y G2-V3
+### Campaña ampliada de complejidad G2-V2 y G2-V3
+
+```bash
+python -m experimentos.benchmark_complejidad_v2_v3 --repetitions 3 --seed 2026
+```
+
+Varía nodos, rondas y proporción de fallas en V2; y nodos, densidad de aristas y fracción de presupuesto en V3. Registra tiempos medianos, proxies del espacio de búsqueda y calidad frente a la referencia exacta cuando está disponible. Exporta `resultados/benchmark_complejidad_v2_v3.csv`. La interpretación de los proxies y los límites estadísticos se explica en [analisis_experimental.md](analisis_experimental.md).
+
+### Benchmark base G2-V2 y G2-V3
 
 ```bash
 python -m experimentos.benchmark_v2_v3 --repetitions 3 --seed 2026
@@ -170,7 +178,7 @@ Genera instancias sintéticas reproducibles de tamaños 4, 6 y 8. En V2 compara 
 
 ## 9. Resultados y verificación
 
-El ejecutor produce un informe JSON y un expediente automático con `informe.json`, `resultado.json`, `resultado.csv`, `trazas.json`, `trazas.csv`, `verificacion.json`, `verificacion.csv` y `metadatos.json`.
+El ejecutor produce un informe JSON y un expediente automático con `entrada.json`, `informe.json`, `resultado.json`, `resultado.csv`, `trazas.json`, `trazas.csv`, `verificacion.json`, `verificacion.csv` y `metadatos.json`. También consolida las ejecuciones en `resultados/resumen.csv`.
 
 - `caso`: variante detectada.
 - `resultado`: salida del algoritmo con selección, asignación, utilidad y trazas que correspondan.
@@ -178,6 +186,8 @@ El ejecutor produce un informe JSON y un expediente automático con `informe.jso
 - `heuristica_secuencial`: comparación adicional para G2-V2.
 
 La verificación comprueba factibilidad y consistencia según las reglas codificadas. No prueba que toda solución heurística sea óptima ni añade garantías de aproximación.
+
+La interfaz tiene navegación entre «Ejecutar caso» e «Historial y experimentos». Permite filtrar ejecuciones por variante, inspeccionar el JSON original y el informe, y consultar los CSV de benchmarks.
 
 Consulta [diagramas.md](diagramas.md) para los diagramas de arquitectura, flujo de ejecución y modelos.
 
