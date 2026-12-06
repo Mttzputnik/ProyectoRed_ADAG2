@@ -225,8 +225,7 @@ def _verify_v2_greedy(data: Mapping[str, Any], result: Any, exact_result: Any | 
                  f"V2 voraz ronda {r + 1}: traza de asignación incorrecta")
         _require(sum(allocation) == result.trace[r]["presupuesto_usado"],
                  f"V2 voraz ronda {r + 1}: gasto de ronda incorrecto")
-        _require(tuple(result.trace[r]["asignacion_acumulada"]) ==
-                 tuple(cumulative[i] + allocation[i] for i in range(len(nodes))),
+        _require(tuple(result.trace[r]["asignacion_acumulada"]) == tuple(cumulative),
                  f"V2 voraz ronda {r + 1}: acumulado de la traza incorrecto")
 
     for i, node in enumerate(nodes):
