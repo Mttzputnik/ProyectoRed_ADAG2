@@ -7,12 +7,12 @@ from src.g2_runner import solve_case
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "segundaEntrega" / "g2"
+DATA = ROOT / "datos" / "administrados"
 
 
 class G2RunnerTests(unittest.TestCase):
     def load(self, variant):
-        with (DATA / f"variante_{variant}.json").open(encoding="utf-8") as file:
+        with (DATA / {1: "costos_participacion.json", 2: "rondas_con_fallas.json", 3: "interacciones_grafo.json"}[variant]).open(encoding="utf-8") as file:
             return json.load(file)
 
     def test_dispatches_and_verifies_variant_1(self):

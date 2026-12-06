@@ -8,11 +8,11 @@ from src.verification import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "segundaEntrega" / "g2"
+DATA = ROOT / "datos" / "administrados"
 
 
 def load_case(number):
-    with (DATA / f"variante_{number}.json").open(encoding="utf-8") as file:
+    with (DATA / {1: "costos_participacion.json", 2: "rondas_con_fallas.json", 3: "interacciones_grafo.json"}[number]).open(encoding="utf-8") as file:
         return json.load(file)
 
 

@@ -2,7 +2,7 @@
 
 ## 1. Estado de la especificación
 
-El enunciado indica que asignar presupuesto a un nodo afecta las funciones de utilidad de sus vecinos, pero no proporciona una ecuación para cuantificar ese efecto. El archivo \`data/segundaEntrega/LEEME.md\` identifica dos escenarios (aditivo y competencia), un grafo no dirigido, el vector \`h\` del caso aditivo y la condición de que el voraz por ganancia total no alcanza el óptimo en competencia.
+El enunciado indica que asignar presupuesto a un nodo afecta las funciones de utilidad de sus vecinos, pero no proporciona una ecuación para cuantificar ese efecto. El archivo \`datos/administrados/README.md\` identifica dos escenarios (aditivo y competencia), un grafo no dirigido, el vector \`h\` del caso aditivo y la condición de que el voraz por ganancia total no alcanza el óptimo en competencia.
 
 Por tanto, las ecuaciones de este documento son **supuestos de modelado propuestos por el equipo**. No se presentan como fórmulas oficiales del docente.
 
@@ -108,7 +108,7 @@ En el JSON de competencia, con \(B=2\) y \(\gamma=1\):
 - El voraz asigna una unidad a N10 y otra a N10; obtiene 16.
 - El exacto asigna dos unidades a N09; obtiene 18.
 
-Así, el voraz no alcanza el óptimo, como indica la pista de \`LEEME.md\`. Esta coincidencia es una comprobación de consistencia de la propuesta, no una prueba de que la fórmula sea la que el docente tenía en mente.
+Así, el voraz no alcanza el óptimo, como indica la pista de \`README.md\`. Esta coincidencia es una comprobación de consistencia de la propuesta, no una prueba de que la fórmula sea la que el docente tenía en mente.
 
 ## 5. Algoritmos implementados
 
@@ -154,6 +154,6 @@ La cota del exacto es exponencial en el número de nodos en el peor caso. La cot
 
 - Implementación: \`src/g2_variant3.py\`.
 - Pruebas: \`tests/test_g2_variant3.py\`.
-- Datos: \`data/segundaEntrega/g2/variante_3.json\`.
+- Datos: \`datos/administrados/interacciones_grafo.json\`.
 - Ejecución: \`python -m src.g2_variant3\`.
 - Pruebas: \`python -m unittest discover -s tests -p "test_g2_variant3.py" -v\` o la suite completa.

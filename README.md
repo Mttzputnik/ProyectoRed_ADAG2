@@ -77,9 +77,9 @@ El algoritmo B limita por defecto la enumeración a 100 000 semillas triples. Se
 Ejecutar todas las variantes G2 desde una sola entrada:
 
 ```bash
-python -m src.g2_runner data/segundaEntrega/g2/variante_1.json --output results/g2_v1.json
-python -m src.g2_runner data/segundaEntrega/g2/variante_2.json --output results/g2_v2.json
-python -m src.g2_runner data/segundaEntrega/g2/variante_3.json --output results/g2_v3.json
+python -m src.g2_runner datos/administrados/costos_participacion.json --output results/g2_v1.json
+python -m src.g2_runner datos/administrados/rondas_con_fallas.json --output results/g2_v2.json
+python -m src.g2_runner datos/administrados/interacciones_grafo.json --output results/g2_v3.json
 ```
 
 ## Modelo y supuestos
