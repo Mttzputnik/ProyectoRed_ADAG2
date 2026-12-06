@@ -104,7 +104,7 @@ def run_batch(
 
     summary_path = destination / "resumen_lote.csv"
     fields = ["archivo", "estado", "caso", "valido", "utilidad",
-              "duracion_segundos", "evidencias", "error"]
+              "duracion_segundos", "tamano_entrada_bytes", "llamadas_funcion_python",\n              "llamadas_primitivas_python", "memoria_pico_bytes", "evidencias", "error"]
     with summary_path.open("w", newline="", encoding="utf-8-sig") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
