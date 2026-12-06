@@ -1,0 +1,130 @@
+{
+  "caso": "variante_3_vecinal",
+  "descripcion": "Instancia sintética reproducible con 8 nodos y densidad objetivo 0.2.",
+  "metadatos_datos": {
+    "origen": "sintetico",
+    "seed": 3034,
+    "n": 8,
+    "density_parameter": 0.2,
+    "budget_fraction": 0.35
+  },
+  "parametros": {
+    "numero_nodos": 8,
+    "presupuesto": 15,
+    "alpha": 0.3
+  },
+  "nodos": [
+    {
+      "id": "N001",
+      "coeficiente": 1.52976,
+      "capacidad": 5
+    },
+    {
+      "id": "N002",
+      "coeficiente": 1.06108,
+      "capacidad": 8
+    },
+    {
+      "id": "N003",
+      "coeficiente": 1.60676,
+      "capacidad": 3
+    },
+    {
+      "id": "N004",
+      "coeficiente": 0.7752,
+      "capacidad": 3
+    },
+    {
+      "id": "N005",
+      "coeficiente": 2.87373,
+      "capacidad": 8
+    },
+    {
+      "id": "N006",
+      "coeficiente": 1.50086,
+      "capacidad": 5
+    },
+    {
+      "id": "N007",
+      "coeficiente": 1.52706,
+      "capacidad": 6
+    },
+    {
+      "id": "N008",
+      "coeficiente": 2.37474,
+      "capacidad": 6
+    }
+  ],
+  "grafo": [
+    {
+      "u": "N001",
+      "v": "N002",
+      "peso": 0.21216
+    },
+    {
+      "u": "N001",
+      "v": "N006",
+      "peso": 0.87775
+    },
+    {
+      "u": "N001",
+      "v": "N008",
+      "peso": 0.18858
+    },
+    {
+      "u": "N002",
+      "v": "N003",
+      "peso": 0.67102
+    },
+    {
+      "u": "N002",
+      "v": "N006",
+      "peso": 0.29589
+    },
+    {
+      "u": "N003",
+      "v": "N004",
+      "peso": 0.43755
+    },
+    {
+      "u": "N003",
+      "v": "N007",
+      "peso": 0.50077
+    },
+    {
+      "u": "N003",
+      "v": "N008",
+      "peso": 0.47087
+    },
+    {
+      "u": "N004",
+      "v": "N005",
+      "peso": 0.51419
+    },
+    {
+      "u": "N004",
+      "v": "N007",
+      "peso": 0.60488
+    },
+    {
+      "u": "N004",
+      "v": "N008",
+      "peso": 0.54918
+    },
+    {
+      "u": "N005",
+      "v": "N006",
+      "peso": 0.11928
+    },
+    {
+      "u": "N006",
+      "v": "N007",
+      "peso": 0.8368
+    },
+    {
+      "u": "N007",
+      "v": "N008",
+      "peso": 0.67415
+    }
+  ]
+}
