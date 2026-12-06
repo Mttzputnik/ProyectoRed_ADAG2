@@ -100,12 +100,23 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
             seed=params.get("semilla", 2026),
         )
         checks = []
+        node_ids = {node["id"] for node in data["nodos"]}
         for node in data["nodos"]:
             allocated = result["cumulative_allocation"][node["id"]]
             checks.append(allocated <= node["capacidad"])
+        for round_result in result["rounds"]:
+            allocation = round_result["allocation"]
+            checks.append(sum(allocation.values()) <= params["presupuesto_por_ronda"])
+            checks.append(set(allocation).issubset(node_ids))
+            checks.extend(
+                isinstance(amount, int) and not isinstance(amount, bool) and amount >= 0
+                for amount in allocation.values()
+            )
+            checks.append(all(node_id in node_ids for node_id in round_result["active_nodes"]))
         verification = {"valido": all(checks), "restricciones": [
             "capacidades acumuladas respetadas", "fallas reproducibles por semilla",
-            "presupuesto por ronda", "asignaciones enteras no negativas"
+            "presupuesto por ronda", "asignaciones enteras no negativas",
+            "nodos activos y asignaciones pertenecen al conjunto de entrada"
         ]}
         return {"caso": case, "verificacion": verification, "resultado": result}
     else:
