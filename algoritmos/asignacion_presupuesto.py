@@ -18,6 +18,11 @@ class AllocationResult:
     utility: float
     marginal_gains: tuple[float, ...]
 
+    @property
+    def asignacion_presupuesto(self) -> tuple[int, ...]:
+        """Alias de compatibilidad con el contrato histórico del proyecto."""
+        return self.allocation
+
 
 def greedy_allocate(marginal_gains: Sequence[Sequence[float]], budget: int) -> AllocationResult:
     """Asigna exactamente B unidades usando un max-heap.
