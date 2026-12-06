@@ -53,6 +53,8 @@ def run_rounds(
         ):
             raise ValueError("Las capacidades totales deben ser enteros no negativos")
         total_capacities = tuple(int(value) for value in node_total_capacities)
+        if any(total_capacities[i] > len(marginal_gains[i]) for i in range(n)):
+            raise ValueError("La capacidad total no puede superar las marginales disponibles")
     else:
         total_capacities = None
 
@@ -82,7 +84,7 @@ def run_rounds(
             influence = sum(previous_allocation[j] for j in neighbors if 0 <= j < n)
             factor = 1.0 + neighbor_alpha * influence
             remaining_marginals = (
-                marginal_gains[i][cumulative_allocation[i]:]
+                marginal_gains[i][cumulative_allocation[i]:total_capacities[i]]
                 if total_capacities is not None else marginal_gains[i]
             )
             adjusted.append([float(g) * factor for g in remaining_marginals])
