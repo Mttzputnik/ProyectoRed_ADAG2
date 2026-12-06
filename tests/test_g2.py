@@ -13,7 +13,7 @@ class G2Variant1Tests(unittest.TestCase):
     def setUpClass(cls):
         cls.data = load_g2_variant1(DATA_PATH)
 
-    def test_official_sample_loads_and_has_ten_nodes(self):
+    def test_sample_loads_and_has_ten_nodes(self):
         self.assertEqual(len(self.data["nodos"]), 10)
         self.assertEqual(self.data["parametros"]["presupuesto_participacion_W"], 12)
 
@@ -34,6 +34,7 @@ class G2Variant1Tests(unittest.TestCase):
 
     def test_exact_reference_is_not_worse_than_greedy(self):
         result = solve_g2_variant1(self.data)
+        self.assertEqual(result.exact_coverage, 12)
         self.assertGreaterEqual(result.exact_coverage, result.coverage)
         self.assertLessEqual(result.exact_cost, result.budget)
 
