@@ -12,7 +12,8 @@ Proyecto académico de Análisis y Diseño de Algoritmos, Universidad de Caldas.
 - [Ejecución](#ejecución)
 - [Interfaz](#interfaz)
 - [Pruebas y experimentos](#pruebas-y-experimentos)
-- [Evidencias](#evidencias)\n- [Configuración del modelo](#configuración-del-modelo)
+- [Evidencias](#evidencias)
+- [Configuración del modelo](#configuración-del-modelo)
 - [Estructura](#estructura)
 - [Documentación](#documentación)
 - [Consideraciones](#consideraciones)
@@ -126,13 +127,23 @@ python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 python -m experimentos.benchmark_v2_v3 --repetitions 3 --seed 2026
 ```
 
-Los resultados de benchmarks se almacenan en `resultados/`. La campaña ampliada de V2/V3 varía nodos, rondas, fallas, densidad y presupuesto. Ejecuta:\n\n```bash\npython -m experimentos.benchmark_complejidad_v2_v3 --repetitions 3 --seed 2026\n```\n\nCada ejecución del ejecutor o de Streamlit genera un expediente en `resultados/ejecuciones/` y actualiza `resultados/resumen.csv`. Los tiempos dependen del equipo y de las condiciones de ejecución. Las mediciones sintéticas sirven para comparar implementaciones, pero no sustituyen una validación sobre datos reales o una instancia oficial.
+Los resultados de benchmarks se almacenan en `resultados/`. La campaña ampliada de V2/V3 varía nodos, rondas, fallas, densidad y presupuesto. Ejecuta:
+
+```bash
+python -m experimentos.benchmark_complejidad_v2_v3 --repetitions 3 --seed 2026
+```
+
+Cada ejecución del ejecutor o de Streamlit genera un expediente en `resultados/ejecuciones/` y actualiza `resultados/resumen.csv`. Los tiempos dependen del equipo y de las condiciones de ejecución. Las mediciones sintéticas sirven para comparar implementaciones, pero no sustituyen una validación sobre datos reales o una instancia oficial.
 
 ## Evidencias
 
 Cada ejecución genera una carpeta independiente con `entrada.json` (contenido original), `informe.json`, `resultado.json`/`resultado.csv`, `trazas.json`/`trazas.csv`, `verificacion.json`/`verificacion.csv` y `metadatos.json`. Los metadatos incluyen parámetros efectivos, algoritmo, duración, versión de Python, plataforma y configuración del modelo. El resumen global se consolida en `resultados/resumen.csv`. En CLI se puede desactivar con `--no-evidence` o cambiar el directorio con `--evidence-dir`.
 
-## Configuración del modelo\n\nLos límites y supuestos se centralizan en `algoritmos/configuracion_modelo.py`. Se pueden sobreescribir desde un JSON con `--model-config ruta/config.json`; las claves desconocidas y los límites inválidos se rechazan. Las ecuaciones de V3 se conservan explícitamente como hipótesis del equipo.\n\n## Estructura
+## Configuración del modelo
+
+Los límites y supuestos se centralizan en `algoritmos/configuracion_modelo.py`. Se pueden sobreescribir desde un JSON con `--model-config ruta/config.json`; las claves desconocidas y los límites inválidos se rechazan. Las ecuaciones de V3 se conservan explícitamente como hipótesis del equipo.
+
+## Estructura
 
 ```text
 ProyectoRed_ADAG2/
@@ -155,7 +166,8 @@ ProyectoRed_ADAG2/
 | [Manual técnico](documentacion/manual_tecnico.md) | Arquitectura, contratos, formatos de entrada/salida, comandos y límites operativos. |
 | [Modelo G2-V3](documentacion/modelo_interacciones_grafo.md) | Ecuaciones, hipótesis y consecuencias de los escenarios de interacción. |
 | [Datos administrados](datos/administrados/README.md) | Descripción de los tres JSON de prueba y cómo ejecutarlos. |
-| [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |\n| [Análisis experimental](documentacion/analisis_experimental.md) | Variables de experimentación, proxies de complejidad y límites de interpretación. |
+| [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
+| [Análisis experimental](documentacion/analisis_experimental.md) | Variables de experimentación, proxies de complejidad y límites de interpretación. |
 
 ## Consideraciones
 
