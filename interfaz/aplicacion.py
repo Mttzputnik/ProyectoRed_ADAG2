@@ -88,6 +88,8 @@ def main() -> None:
         section = st.radio("Navegación", ("Ejecutar caso", "Lote de JSON", "Historial y experimentos"))
     if section == "Historial y experimentos":
         render_experiments()
+    elif section == "Lote de JSON":
+        render_batch()
     else:
         _render_execution()
 
