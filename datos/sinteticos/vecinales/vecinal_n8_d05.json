@@ -1,0 +1,100 @@
+{
+  "caso": "variante_3_vecinal",
+  "descripcion": "Instancia sintética reproducible con 8 nodos y densidad objetivo 0.05.",
+  "metadatos_datos": {
+    "origen": "sintetico",
+    "seed": 2884,
+    "n": 8,
+    "density_parameter": 0.05,
+    "budget_fraction": 0.35
+  },
+  "parametros": {
+    "numero_nodos": 8,
+    "presupuesto": 16,
+    "alpha": 0.3
+  },
+  "nodos": [
+    {
+      "id": "N001",
+      "coeficiente": 1.38442,
+      "capacidad": 8
+    },
+    {
+      "id": "N002",
+      "coeficiente": 1.79548,
+      "capacidad": 4
+    },
+    {
+      "id": "N003",
+      "coeficiente": 1.68191,
+      "capacidad": 2
+    },
+    {
+      "id": "N004",
+      "coeficiente": 1.63632,
+      "capacidad": 7
+    },
+    {
+      "id": "N005",
+      "coeficiente": 2.10556,
+      "capacidad": 3
+    },
+    {
+      "id": "N006",
+      "coeficiente": 1.35374,
+      "capacidad": 7
+    },
+    {
+      "id": "N007",
+      "coeficiente": 2.7041,
+      "capacidad": 8
+    },
+    {
+      "id": "N008",
+      "coeficiente": 1.75223,
+      "capacidad": 7
+    }
+  ],
+  "grafo": [
+    {
+      "u": "N001",
+      "v": "N002",
+      "peso": 0.84197
+    },
+    {
+      "u": "N002",
+      "v": "N003",
+      "peso": 0.18743
+    },
+    {
+      "u": "N003",
+      "v": "N004",
+      "peso": 0.20874
+    },
+    {
+      "u": "N004",
+      "v": "N005",
+      "peso": 0.78333
+    },
+    {
+      "u": "N005",
+      "v": "N006",
+      "peso": 0.79606
+    },
+    {
+      "u": "N005",
+      "v": "N007",
+      "peso": 0.49362
+    },
+    {
+      "u": "N006",
+      "v": "N007",
+      "peso": 0.96399
+    },
+    {
+      "u": "N007",
+      "v": "N008",
+      "peso": 0.84004
+    }
+  ]
+}
