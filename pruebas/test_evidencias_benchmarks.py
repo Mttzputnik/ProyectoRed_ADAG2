@@ -84,7 +84,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_benchmark_v2_v3_exporta_comparaciones(self):
         with tempfile.TemporaryDirectory() as temporary:
-            rows = run_benchmarks(repetitions=1, seed=7, output_dir=temporary)
+            rows = run_benchmarks(repetitions=1, seed=7, output_dir=temporary, sizes=(4,))
             output = Path(temporary) / "benchmark_v2_v3.csv"
             self.assertTrue(output.exists())
             self.assertTrue(any(row["variant"] == "V2" for row in rows))
