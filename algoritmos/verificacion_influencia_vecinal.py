@@ -16,6 +16,9 @@ def verify_neighbor_case(data: Mapping[str, Any], result: Mapping[str, Any]) -> 
     caps = [node["capacidad"] for node in nodes]
     coeff = [node["coeficiente"] for node in nodes]
     budget, alpha = params["presupuesto"], result["alpha"]
+    if "alpha" in params:
+        _require(math.isclose(float(params["alpha"]), float(alpha), rel_tol=0, abs_tol=1e-12),
+                 "V3 vecinal: alpha de salida no coincide con la entrada")
     _require(isinstance(budget,int) and not isinstance(budget,bool) and budget >= 0, "V3 vecinal: presupuesto inválido")
     _require(isinstance(alpha,(int,float)) and not isinstance(alpha,bool) and math.isfinite(alpha) and alpha >= 0, "V3 vecinal: alpha inválido")
     for i in range(len(nodes)):
