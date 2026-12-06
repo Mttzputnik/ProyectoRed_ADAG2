@@ -137,6 +137,7 @@ def run_campaign(
             exact_value = exact_rows[0]["utility"]
             for row in rows[-2:]:
                 if row["algorithm"] == "heuristica_secuencial" and row["utility"] != "":
+                    row["exact_available"] = True
                     row["ratio_to_exact"] = row["utility"] / exact_value if exact_value else ""
 
     for n, density, fraction, scenario_name in itertools.product(
