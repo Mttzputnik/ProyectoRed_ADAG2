@@ -44,6 +44,7 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/selection.py` | `exact_max_coverage` | Solución exacta por enumeración para comparar instancias pequeñas. |
 | `src/selection.py` | `greedy_budgeted_coverage` | Heurística basada en ganancia marginal/costo para la variante con presupuesto. |
 | `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
+| `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
 
 ## Modelo y supuestos
 
@@ -101,6 +102,14 @@ Ejecutar el ejemplo principal:
 python main.py
 ```
 
+Resolver G2 variante 1:
+
+```bash
+python -m src.g2
+```
+
+El comando también acepta una ruta JSON como argumento. Imprime la selección voraz, la traza de cobertura y presupuesto, y una referencia exacta por enumeración para este conjunto pequeño.
+
 El programa muestra una demostración de selección voraz, comparación con el óptimo exacto en una instancia pequeña, reparto del presupuesto y simulación de cinco rondas.
 
 ## Pruebas
@@ -120,6 +129,8 @@ Las pruebas cubren, entre otros aspectos:
 - Comparación del resultado voraz con el óptimo exacto.
 - Respeto del presupuesto en la variante con costos.
 - Reproducibilidad de la simulación cuando se utiliza la misma semilla.
+- Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
+- Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
 
 ### Evidencia de ejecución
 
@@ -171,10 +182,12 @@ ProyectoRed_ADAG2/
 │   ├── allocation.py       # Asignación de presupuesto
 │   ├── selection.py        # Algoritmos de selección
 │   ├── simulation.py       # Simulación por rondas
+│   ├── g2.py                # Adaptador y resolución de G2 variante 1
 │   ├── instances.py        # Generación de instancias sintéticas
 │   └── __init__.py
 ├── tests/
-│   └── test_algorithms.py  # Pruebas unitarias
+│   ├── test_algorithms.py  # Pruebas de algoritmos base
+│   └── test_g2.py          # Pruebas de G2 variante 1
 ├── experiments/
 │   └── benchmark.py        # Experimentos de rendimiento
 ├── docs/
@@ -182,7 +195,6 @@ ProyectoRed_ADAG2/
 │   └── manual_tecnico.md   # Arquitectura, contratos y operación
 ├── main.py                 # Ejecución de demostración y trazas
 ├── requirements.txt
-├── ANALISIS_TEORICO.md     # Copia del análisis teórico
 └── README.md
 ```
 
@@ -213,4 +225,4 @@ El documento [docs/analisis_teorico.md](docs/analisis_teorico.md) desarrolla la 
 
 ## Manual técnico
 
-El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. La compatibilidad con el formato docente G2 no se declara hasta disponer del archivo original y su especificación.
+El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variante 1 cuenta con un adaptador para el JSON de prueba; las demás variantes aún están pendientes de implementación.

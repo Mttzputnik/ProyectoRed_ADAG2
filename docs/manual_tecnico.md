@@ -51,12 +51,13 @@ main.py
   ├── src/instances.py     genera cobertura, marginales y grafo sintéticos
   ├── src/selection.py     selecciona nodos por cobertura
   ├── src/allocation.py    reparte el presupuesto entre nodos seleccionados
-  └── src/simulation.py    coordina rondas, fallos y efectos de vecindad
+  ├── src/simulation.py    coordina rondas, fallos y efectos de vecindad
+  └── src/g2.py            adapta y resuelve G2 variante 1
 
 experiments/benchmark.py   mide tiempos en instancias sintéticas
 tests/test_algorithms.py   verifica contratos y propiedades básicas
 docs/analisis_teorico.md   formalización, pruebas y complejidad
-ANALISIS_TEORICO.md        copia de consulta del análisis teórico
+docs/manual_tecnico.md    manual técnico y operativo
 ```
 
 ### Flujo de ejecución principal
@@ -151,7 +152,27 @@ greedy_budgeted_coverage(sets_by_node, costs, budget) -> SelectionResult
 
 `costs` debe contener un costo positivo para cada nodo y `budget` debe ser no negativo. El algoritmo implementado elige por ganancia marginal/costo entre candidatos factibles. Es una heurística: no debe reportarse con la garantía clásica de Maximum Coverage por cardinalidad sin implementar y justificar un algoritmo específico de la variante con costos.
 
-### 4.4 Simulación
+### 4.4 G2 variante 1: costos de participación
+
+El adaptador se encuentra en `src/g2.py`. Ejecutar desde la raíz:
+
+```bash
+python -m src.g2
+```
+
+También admite una ruta explícita:
+
+```bash
+python -m src.g2 data/segundaEntrega/g2/variante_1.json
+```
+
+El cargador valida el identificador del caso, la variante, el presupuesto entero no negativo, el número declarado de nodos, la unicidad de identificadores, los costos enteros positivos y las listas de cobertura.
+
+El modelo es Maximum Coverage con costos: cada nodo tiene un costo de participación y se puede seleccionar un subconjunto cuyo costo total no supere W, maximizando la cantidad de elementos distintos cubiertos. La solución principal usa `greedy_budgeted_coverage`, ordenada de forma determinista ante empates. Como el conjunto de datos es pequeño, el adaptador también enumera subconjuntos factibles y reporta el óptimo exacto como referencia; esa enumeración no se debe escalar a instancias grandes.
+
+La salida JSON incluye selección voraz, costo consumido, cobertura, ganancias marginales, presupuesto restante, traza por paso y resultado exacto de referencia. La traza permite verificar que el costo acumulado nunca supera W.
+
+### 4.5 Simulación
 
 ```python
 run_rounds(
@@ -226,9 +247,9 @@ El benchmark actual no produce todas estas trazas por instancia docente; sus CSV
 
 ## 7. Formato externo del curso: estado y compatibilidad
 
-En el árbol de `main` inspeccionado no se encontró el archivo de quince nodos ni una especificación del formato docente denominada `entrada_G2`. Tampoco hay un adaptador de lectura para ese formato. Por esta razón, esta versión **no declara compatibilidad verificada** con el archivo del curso y no incluye una salida o un tiempo inventados.
+El repositorio contiene ahora los siete JSON de prueba de `data/segundaEntrega/`. G2 variante 1 ya dispone de un adaptador y un ejecutor documentados en la sección 4.4. Las variantes G2 2–3 y G3 1–4 todavía requieren sus algoritmos específicos; la presencia de sus JSON no significa que ya estén resueltas. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
 
-Para cerrar esta parte se necesita incorporar el archivo original y su especificación: orden de campos, delimitadores, codificación, representación de nodos/conjuntos, presupuesto, capacidades y cualquier regla de validación. Con esa fuente se podrá implementar un adaptador explícito, ejecutar el caso real y guardar la traza y el tiempo medido. Hasta entonces, los ejemplos de este manual son contratos de la API Python, no una sustitución del formato docente.
+Para validar una entrada externa adicional se necesita incorporar el archivo original y su especificación: orden de campos, delimitadores, codificación, representación de nodos/conjuntos, presupuesto, capacidades y reglas de validación. No se deben presentar las salidas de los JSON de prueba como resultados de ese archivo externo.
 
 ## 8. Errores de entrada y respuesta esperada
 

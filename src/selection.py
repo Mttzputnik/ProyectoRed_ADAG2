@@ -89,7 +89,8 @@ def greedy_budgeted_coverage(sets_by_node: Mapping[Hashable, set], costs: Mappin
     chosen: list[Hashable] = []
     gains: list[float] = []
     covered: set = set()
-    remaining = set(sets_by_node)
+    # Lista en orden de entrada: los empates son deterministas y reproducibles.
+    remaining = list(sets_by_node)
     spent = 0.0
     while remaining:
         feasible = [n for n in remaining if spent + costs[n] <= budget]
