@@ -36,7 +36,7 @@ También se estudian variantes con costos de participación, fallas por ronda e 
 | G2-V1: costos | Cobertura con presupuesto de participación; incluye voraz por razón, algoritmos A/B y referencia exacta. |
 | G2-V2: fallas | Optimización conjunta por rondas y estrategia heurística secuencial. |
 | G2-V3: interacciones | Modelos aditivo y de competencia sobre un grafo. |
-| G2-V3 vecinal | Influencia vecinal ponderada, lazy greedy, referencia exacta opcional y verificación independiente. |
+| G2-V3 vecinal | Influencia vecinal ponderada, lazy greedy, búsqueda local, cota superior continua por tangente, referencia exacta opcional y verificación independiente. |
 | Verificación | Recalcula restricciones y objetivos desde la entrada para revisar la factibilidad de los resultados. |
 | Simulación | Ejecuta rondas con fallas reproducibles y efectos de vecindad. |
 
