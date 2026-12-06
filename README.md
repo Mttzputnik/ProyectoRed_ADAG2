@@ -221,7 +221,7 @@ El programa principal imprime la selección, sus ganancias marginales por paso, 
 Comparar las heurísticas de G2-V1 contra el óptimo exacto en instancias sintéticas reproducibles:
 
 ```bash
-python -m experimentos.benchmark_complejidad_cobertura_costos --repetitions 5 --seed 2026
+python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 ```
 
 El CSV `resultados/benchmark_cobertura_costos.csv` incluye cobertura, costo, razón de aproximación observada y mediana de tiempo. La razón observada es evidencia experimental, no sustituye una garantía teórica.
@@ -274,7 +274,7 @@ ProyectoRed_ADAG2/
 │   └── __init__.py
 ├── pruebas/
 │   ├── test_algoritmos_basicos.py  # Pruebas de algoritmos base
-│   └── test_cobertura_con_costos.py          # Pruebas de G2 variante 1
+│   └── test_cobertura_costos.py          # Pruebas de G2 variante 1
 ├── experimentos/
 │   └── benchmark_complejidad.py        # Experimentos de rendimiento
 ├── documentacion/
