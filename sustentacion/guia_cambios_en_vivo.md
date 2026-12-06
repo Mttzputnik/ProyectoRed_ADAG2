@@ -119,3 +119,14 @@ python -m unittest discover -s pruebas -v
 ```
 
 Si se modifica una función objetivo o una restricción, actualizar también su verificador independiente y sus pruebas. No debilitar las pruebas para hacerlas pasar.
+
+
+## Ejecutar varios JSON recibidos
+
+Si se reciben varias instancias, guardarlas en una carpeta y ejecutar:
+
+```bash
+python -m algoritmos.lote_casos casos_vivo --output-dir resultados/lote_sustentacion
+```
+
+Revisar `resumen_lote.csv` para identificar archivos correctos, errores de contrato y verificaciones fallidas. Un lote exitoso no implica que todas las soluciones sean óptimas; comprobar si cada referencia exacta terminó.
