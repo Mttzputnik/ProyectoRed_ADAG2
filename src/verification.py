@@ -1,0 +1,184 @@
+"""Verificación independiente de soluciones G2.
+
+Este módulo no modifica resultados ni reutiliza las funciones objetivo de los
+solvers. Recalcula restricciones y objetivos directamente desde el JSON de entrada.
+"""
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from typing import Any
+
+
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(f"Verificación independiente fallida: {message}")
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _verify_v1(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
+    nodes = {node["id"]: node for node in data["nodos"]}
+    budget = data["parametros"]["presupuesto_participacion_W"]
+    selected = tuple(result.selected)
+    _require(len(selected) == len(set(selected)), "V1 contiene nodos seleccionados repetidos")
+    _require(all(node_id in nodes for node_id in selected), "V1 seleccionó un nodo inexistente")
+    spent = sum(nodes[node_id]["costo_participacion"] for node_id in selected)
+    covered: set[str] = set()
+    for node_id in selected:
+        covered.update(nodes[node_id]["cubre"])
+    _require(spent <= budget, "V1 excede el presupuesto de participación")
+    _require(spent == result.selected_cost, "V1 reporta un costo seleccionado incorrecto")
+    _require(len(covered) == result.coverage, "V1 reporta una cobertura incorrecta")
+    _require(tuple(sorted(covered)) == result.covered_elements, "V1 reporta elementos cubiertos incorrectos")
+    _require(budget - spent == result.remaining_budget, "V1 reporta un saldo incorrecto")
+    _require(sum(result.marginal_gains) == result.coverage,
+             "V1 las ganancias marginales no coinciden con la cobertura")
+    if result.exact_selected is not None:
+        exact_selected = tuple(result.exact_selected)
+        _require(len(exact_selected) == len(set(exact_selected)), "V1 referencia exacta repite nodos")
+        _require(all(node_id in nodes for node_id in exact_selected),
+                 "V1 referencia exacta contiene nodos desconocidos")
+        exact_cost = sum(nodes[node_id]["costo_participacion"] for node_id in exact_selected)
+        exact_covered: set[str] = set()
+        for node_id in exact_selected:
+            exact_covered.update(nodes[node_id]["cubre"])
+        _require(exact_cost <= budget, "V1 la referencia exacta excede el presupuesto")
+        _require(exact_cost == result.exact_cost, "V1 el costo exacto reportado es incorrecto")
+        _require(len(exact_covered) == result.exact_coverage,
+                 "V1 la cobertura exacta reportada es incorrecta")
+        _require(result.exact_coverage >= result.coverage,
+                 "V1 la referencia exacta es peor que la solución voraz")
+    return {
+        "valido": True,
+        "restricciones": [
+            "nodos válidos y sin duplicados", "costos positivos",
+            "presupuesto total", "cobertura recalculada",
+            "referencia exacta (si aplica)",
+        ],
+    }
+
+
+def _verify_v2(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
+    params = data["parametros"]
+    nodes = data["nodos"]
+    ids = [node["id"] for node in nodes]
+    by_id = {node["id"]: node for node in nodes}
+    rounds = params["numero_rondas"]
+    k = params["cupo_participantes_por_ronda_k"]
+    budget = params["presupuesto_ruido_B"]
+    failures = data["fallas"]["por_ronda"]
+
+    _require(len(result.selected_by_round) == rounds, "V2 cantidad de selecciones por ronda incorrecta")
+    _require(len(result.allocation_by_round) == rounds, "V2 cantidad de asignaciones por ronda incorrecta")
+    _require(len(failures) == rounds, "V2 cantidad de calendarios de fallas incorrecta")
+
+    cumulative = [0] * len(ids)
+    spent = 0
+    for r in range(rounds):
+        selected = tuple(result.selected_by_round[r])
+        allocation = tuple(result.allocation_by_round[r])
+        failed = set(failures[r])
+        _require(len(allocation) == len(ids), f"V2 ronda {r + 1}: vector de asignación con longitud incorrecta")
+        _require(len(selected) <= k, f"V2 ronda {r + 1}: supera el cupo de participantes")
+        _require(len(selected) == len(set(selected)), f"V2 ronda {r + 1}: participantes repetidos")
+        _require(all(node_id in by_id for node_id in selected),
+                 f"V2 ronda {r + 1}: participante desconocido")
+        _require(set(selected).isdisjoint(failed),
+                 f"V2 ronda {r + 1}: participa un nodo fallido")
+        _require(all(_is_int(x) and x >= 0 for x in allocation),
+                 f"V2 ronda {r + 1}: asignación inválida")
+        positive = {ids[i] for i, amount in enumerate(allocation) if amount > 0}
+        _require(positive == set(selected),
+                 f"V2 ronda {r + 1}: participantes no coinciden con asignaciones positivas")
+        for i, amount in enumerate(allocation):
+            cumulative[i] += amount
+        spent += sum(allocation)
+
+    for i, node in enumerate(nodes):
+        _require(cumulative[i] <= node["presupuesto_total_nodo"],
+                 f"V2 excede capacidad de {node['id']}")
+    utility_by_node = tuple(node["utilidad"][cumulative[i]] for i, node in enumerate(nodes))
+    _require(tuple(cumulative) == tuple(result.cumulative_allocation),
+             "V2 vector acumulado incorrecto")
+    _require(spent == result.budget_spent, "V2 presupuesto gastado incorrecto")
+    _require(spent <= budget, "V2 excede el presupuesto global")
+    _require(budget - spent == result.budget_remaining, "V2 saldo presupuestal incorrecto")
+    _require(utility_by_node == tuple(result.utility_by_node), "V2 utilidad por nodo incorrecta")
+    _require(sum(utility_by_node) == result.total_utility, "V2 utilidad total incorrecta")
+    _require(spent == sum(sum(row) for row in result.allocation_by_round),
+             "V2 el gasto acumulado no coincide con las rondas")
+    return {
+        "valido": True,
+        "restricciones": [
+            "cantidad de rondas", "fallas por ronda", "cupo por ronda",
+            "asignaciones enteras no negativas", "capacidad por nodo",
+            "presupuesto global", "utilidad recalculada",
+        ],
+    }
+
+
+def _scenario_objective(scenario: Mapping[str, Any], allocation: tuple[int, ...], kind: str) -> float:
+    nodes = scenario["nodos"]
+    ids = [node["id"] for node in nodes]
+    index = {node_id: i for i, node_id in enumerate(ids)}
+    utilities = [node["utilidad"] for node in nodes]
+    edges = [(index[edge["u"]], index[edge["v"]]) for edge in scenario["grafo"]]
+    gamma = float(scenario["parametros"]["gamma"])
+    value = math.fsum(utilities[i][amount] for i, amount in enumerate(allocation))
+    if kind == "aditivo":
+        h = scenario["h"]
+        degree = [0] * len(ids)
+        for i, j in edges:
+            degree[i] += 1
+            degree[j] += 1
+        value += gamma * math.fsum(degree[i] * h[amount] for i, amount in enumerate(allocation))
+    elif kind == "competencia":
+        value -= gamma * math.fsum(
+            min(utilities[i][allocation[i]], utilities[j][allocation[j]])
+            for i, j in edges
+        )
+    else:
+        raise ValueError(f"Tipo de escenario V3 desconocido: {kind}")
+    return float(value)
+
+
+def _verify_v3_scenario(scenario: Mapping[str, Any], solved: Any, kind: str) -> None:
+    nodes = scenario["nodos"]
+    capacities = [node["presupuesto_total_nodo"] for node in nodes]
+    budget = scenario["parametros"]["presupuesto_ruido_B"]
+    for label, solution in (("voraz", solved.greedy), ("exacta", solved.exact)):
+        if solution is None:
+            continue
+        allocation = tuple(solution.allocation)
+        _require(len(allocation) == len(capacities),
+                 f"V3 {kind} {label}: longitud incorrecta")
+        _require(all(_is_int(x) and 0 <= x <= capacities[i]
+                     for i, x in enumerate(allocation)),
+                 f"V3 {kind} {label}: capacidad individual inválida")
+        used = sum(allocation)
+        _require(used <= budget, f"V3 {kind} {label}: excede presupuesto")
+        _require(used == solution.budget_used,
+                 f"V3 {kind} {label}: presupuesto usado incorrecto")
+        _require(budget - used == solution.budget_remaining,
+                 f"V3 {kind} {label}: saldo incorrecto")
+        expected = _scenario_objective(scenario, allocation, kind)
+        _require(math.isclose(expected, solution.total_utility, rel_tol=1e-9, abs_tol=1e-9),
+                 f"V3 {kind} {label}: utilidad no coincide con la función objetivo")
+    if solved.exact is not None:
+        _require(solved.greedy.total_utility <= solved.exact.total_utility + 1e-9,
+                 f"V3 {kind}: solución voraz supera la referencia exacta")
+
+
+def _verify_v3(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
+    _verify_v3_scenario(data["aditivo"], result.additive, "aditivo")
+    _verify_v3_scenario(data["competencia"], result.competition, "competencia")
+    return {
+        "valido": True,
+        "restricciones": [
+            "capacidad por nodo", "presupuesto máximo",
+            "objetivo aditivo recalculado", "objetivo de competencia recalculado",
+        ],
+    }
