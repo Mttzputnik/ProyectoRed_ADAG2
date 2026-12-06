@@ -77,7 +77,7 @@ python -m src.g2_runner data/segundaEntrega/g2/variante_2.json --output results/
 python -m src.g2_runner data/segundaEntrega/g2/variante_3.json --output results/g2_v3.json
 ```
 
-En V1 se calculan el voraz por razón, los algoritmos A y B y, si el tamaño lo permite, una referencia exacta. El parámetro `--max-seed-combinations` limita las semillas triples de B. V2 expone los límites de estados y transiciones de su búsqueda exacta. V3 limita el cálculo de referencias exactas por estados estimados.
+En V1 se calculan el voraz por razón, los algoritmos A y B y, si el tamaño lo permite, una referencia exacta. En V2 se calcula además una estrategia secuencial por cobertura y heap, que se verifica de manera independiente y se compara con la búsqueda exacta conjunta. El parámetro `--max-seed-combinations` limita las semillas triples de B. V2 expone los límites de estados y transiciones de su búsqueda exacta. V3 limita el cálculo de referencias exactas por estados estimados.
 
 Cada ejecución devuelve el resultado y un bloque `verificacion`. La verificación es independiente: recalcula restricciones y valores desde el JSON original.
 
