@@ -1,6 +1,6 @@
 # Análisis teórico — Proyecto Red
 
-Este documento formaliza los contratos que implementan `src/allocation.py` y `src/selection.py`. Se distingue el modelo matemático, la representación finita usada por el programa y las garantías que realmente se aplican a cada variante.
+Este documento formaliza los contratos que implementan `algoritmos/asignacion_presupuesto.py` y `algoritmos/seleccion_cobertura.py`. Se distingue el modelo matemático, la representación finita usada por el programa y las garantías que realmente se aplican a cada variante.
 
 ## 1. Reparto discreto de presupuesto
 
@@ -217,7 +217,7 @@ La asignación de la ronda (t\) modifica las ganancias marginales base de los ve
 
 ## 6. Validación experimental
 
-`experiments/benchmark.py` genera instancias sintéticas. Sus CSV y gráficas sirven para comparar tiempos en los tamaños y parámetros que declara el experimento. No son evidencia de ejecución sobre una entrada docente externa.
+`experimentos/benchmark_complejidad.py` genera instancias sintéticas. Sus CSV y gráficas sirven para comparar tiempos en los tamaños y parámetros que declara el experimento. No son evidencia de ejecución sobre una entrada docente externa.
 
 Para cada medición deben registrarse: archivo de entrada y huella (hash), parámetros, versión de Python, equipo, semilla cuando aplique, número de repeticiones, unidad de tiempo y salida/traza. No se deben combinar los resultados sintéticos con los de una instancia docente como si fueran una misma ejecución.
 
@@ -298,7 +298,7 @@ En el caso de presupuesto único y función monótona submodular, el algoritmo B
 
 ### 8.3 Verificación independiente
 
-La verificación se realiza en src/verification.py, separada del código que construye las soluciones. Para V1 recalcula costos y cobertura; para V2 comprueba rondas, fallas, cupos, capacidades y utilidad acumulada; para V3 reconstruye las funciones objetivo desde el grafo y las asignaciones. Una solución que no satisfaga las restricciones o cuyo valor reportado no coincida con el recálculo se rechaza.
+La verificación se realiza en algoritmos/verificacion_independiente.py, separada del código que construye las soluciones. Para V1 recalcula costos y cobertura; para V2 comprueba rondas, fallas, cupos, capacidades y utilidad acumulada; para V3 reconstruye las funciones objetivo desde el grafo y las asignaciones. Una solución que no satisfaga las restricciones o cuyo valor reportado no coincida con el recálculo se rechaza.
 
 ### Referencias adicionales
 
@@ -309,7 +309,7 @@ La verificación se realiza en src/verification.py, separada del código que con
 
 ## 9. Asignación con influencia entre vecinos (modelo de referencia)
 
-El módulo src/neighbor_allocation.py implementa una función objetivo acoplada:
+El módulo algoritmos/asignacion_influencia_vecinal.py implementa una función objetivo acoplada:
 
     y_i = x_i + alpha * sum_{j en N(i)} w_ij * x_j
     U(x) = sum_i a_i * g(y_i)
@@ -341,4 +341,4 @@ La cota depende de cuántas veces sea necesario reevaluar las prioridades. En el
 
 exact_neighbor_allocate enumera asignaciones enteras factibles y evalúa la función objetivo desde cero. Es exponencial en las capacidades y está limitada por max_allocations; se utiliza para contrastar instancias pequeñas, no para producción.
 
-Este módulo implementa el modelo de vecinos de la referencia sin sustituir los escenarios aditivo y de competencia que ya utiliza g2_variant3.py. Son funciones objetivo diferentes y deben compararse únicamente cuando el modelo y los datos de entrada correspondan.
+Este módulo implementa el modelo de vecinos de la referencia sin sustituir los escenarios aditivo y de competencia que ya utiliza optimizacion_interacciones_grafo.py. Son funciones objetivo diferentes y deben compararse únicamente cuando el modelo y los datos de entrada correspondan.

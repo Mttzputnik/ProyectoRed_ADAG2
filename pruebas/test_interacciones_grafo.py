@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from src.g2_variant3 import solve_g2_variant3, validate_g2_variant3
+from algoritmos.optimizacion_interacciones_grafo import solve_g2_variant3, validate_g2_variant3
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,8 +22,8 @@ class G2Variant3Tests(unittest.TestCase):
     def test_aditivo_voraz_alcanza_el_optimo_del_modelo_propuesto(self):
         result = solve_g2_variant3(self.data).additive
         self.assertTrue(result.greedy_is_optimal)
-        self.assertEqual(result.greedy.allocation, (0, 1, 1, 1, 2, 0, 1, 1, 1, 0))
-        self.assertEqual(result.exact.allocation, result.greedy.allocation)
+        self.assertEqual(result.greedy.asignacion_presupuesto, (0, 1, 1, 1, 2, 0, 1, 1, 1, 0))
+        self.assertEqual(result.exact.asignacion_presupuesto, result.greedy.asignacion_presupuesto)
         self.assertEqual(result.exact.total_utility, 118)
         self.assertEqual(result.greedy.budget_used, 8)
 
@@ -32,7 +32,7 @@ class G2Variant3Tests(unittest.TestCase):
         self.assertFalse(result.greedy_is_optimal)
         self.assertEqual(result.greedy.total_utility, 16)
         self.assertEqual(result.exact.total_utility, 18)
-        self.assertEqual(result.exact.allocation[8], 2)
+        self.assertEqual(result.exact.asignacion_presupuesto[8], 2)
 
     def test_admite_grafos_con_cantidad_variable_de_nodos(self):
         data = json.loads(json.dumps(self.data))
@@ -47,8 +47,8 @@ class G2Variant3Tests(unittest.TestCase):
             scenario["parametros"]["numero_nodos"] = 2
             scenario["parametros"]["presupuesto_ruido_B"] = 1
         result = solve_g2_variant3(data)
-        self.assertEqual(len(result.additive.greedy.allocation), 2)
-        self.assertEqual(len(result.competition.greedy.allocation), 2)
+        self.assertEqual(len(result.additive.greedy.asignacion_presupuesto), 2)
+        self.assertEqual(len(result.competition.greedy.asignacion_presupuesto), 2)
 
     def test_presupuesto_mayor_que_capacidad_es_factible(self):
         data = json.loads(json.dumps(self.data))

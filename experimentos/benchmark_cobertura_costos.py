@@ -1,7 +1,7 @@
 """Compara el voraz por razón, los algoritmos A/B y el óptimo exacto de G2-V1.
 
 Uso:
-    python -m experiments.benchmark_g2_v1 --repetitions 5
+    python -m experimentos.benchmark_cobertura_costos --repetitions 5
 """
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import statistics
 import time
 from pathlib import Path
 
-from src.g2 import exact_budgeted_coverage
-from src.instances import generate_coverage_instance
-from src.selection import greedy_budgeted_coverage
-from src.selection_variants import (
+from algoritmos.cobertura_con_costos import exact_budgeted_coverage
+from algoritmos.generador_instancias import generate_coverage_instance
+from algoritmos.seleccion_cobertura import greedy_budgeted_coverage
+from algoritmos.variantes_cobertura_costos import (
     budgeted_coverage_algorithm_a,
     budgeted_coverage_algorithm_b,
 )
@@ -24,7 +24,7 @@ def run(repetitions: int = 5, seed: int = 2026) -> list[dict]:
     if repetitions < 1:
         raise ValueError("repetitions debe ser positivo")
 
-    output = Path("results")
+    output = Path("resultados")
     output.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
 
@@ -71,7 +71,7 @@ def run(repetitions: int = 5, seed: int = 2026) -> list[dict]:
                 "repetitions": repetitions,
             })
 
-    destination = output / "g2_v1_benchmark.csv"
+    destination = output / "benchmark_cobertura_costos.csv"
     with destination.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
         writer.writeheader()

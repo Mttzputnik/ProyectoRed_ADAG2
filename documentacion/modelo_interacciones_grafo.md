@@ -152,8 +152,8 @@ La cota del exacto es exponencial en el número de nodos en el peor caso. La cot
 
 ## 8. Archivos y ejecución
 
-- Implementación: \`src/g2_variant3.py\`.
-- Pruebas: \`tests/test_g2_variant3.py\`.
+- Implementación: \`algoritmos/optimizacion_interacciones_grafo.py\`.
+- Pruebas: \`pruebas/test_interacciones_grafo.py\`.
 - Datos: \`datos/administrados/interacciones_grafo.json\`.
-- Ejecución: \`python -m src.g2_variant3\`.
-- Pruebas: \`python -m unittest discover -s tests -p "test_g2_variant3.py" -v\` o la suite completa.
+- Ejecución: \`python -m algoritmos.optimizacion_interacciones_grafo\`.
+- Pruebas: \`python -m unittest discover -s pruebas -p "test_interacciones_grafo.py" -v\` o la suite completa.

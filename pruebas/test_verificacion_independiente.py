@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from src.g2_runner import solve_case
-from src.verification import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
+from algoritmos.ejecutor_casos import solve_case
+from algoritmos.verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,10 +66,10 @@ class IndependentVerificationTests(unittest.TestCase):
             "utility_by_node": tuple(report["utility_by_node"]),
             "total_utility": report["total_utility"],
         })
-        allocation = [list(row) for row in result.allocation_by_round]
+        allocation = [list(row) for row in result.asignacion_presupuesto_by_round]
         # Use a zero-allocation node in a round and replace its value with True.
         allocation[0][0] = True
-        result.allocation_by_round = tuple(tuple(row) for row in allocation)
+        result.asignacion_presupuesto_by_round = tuple(tuple(row) for row in allocation)
         with self.assertRaisesRegex(ValueError, "asignación inválida"):
             _verify_v2(data, result)
 

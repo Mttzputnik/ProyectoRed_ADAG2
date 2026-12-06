@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.g2_runner import solve_case  # noqa: E402
+from algoritmos.ejecutor_casos import solve_case  # noqa: E402
 
 SAMPLES = {
     "Variante 1 — costos de participación": ROOT / "datos/administrados/costos_participacion.json",

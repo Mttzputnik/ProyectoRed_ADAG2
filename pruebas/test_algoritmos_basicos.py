@@ -1,9 +1,9 @@
 import unittest
 
-from src.allocation import greedy_allocate, brute_force_allocate
-from src.instances import generate_coverage_instance, generate_concave_marginals
-from src.selection import greedy_max_coverage, exact_max_coverage, greedy_budgeted_coverage
-from src.simulation import run_rounds
+from algoritmos.asignacion_presupuesto import greedy_allocate, brute_force_allocate
+from algoritmos.generador_instancias import generate_coverage_instance, generate_concave_marginals
+from algoritmos.seleccion_cobertura import greedy_max_coverage, exact_max_coverage, greedy_budgeted_coverage
+from algoritmos.simulacion_multirronda import run_rounds
 
 
 class AllocationTests(unittest.TestCase):
@@ -27,12 +27,12 @@ class AllocationTests(unittest.TestCase):
 
     def test_zero_budget_returns_zero_allocation(self):
         result = greedy_allocate([[4, 2], [], [3]], 0)
-        self.assertEqual(result.allocation, (0, 0, 0))
+        self.assertEqual(result.asignacion_presupuesto, (0, 0, 0))
         self.assertEqual(result.utility, 0.0)
 
     def test_full_capacity_uses_every_marginal(self):
         result = greedy_allocate([[4, 2], [], [3]], 3)
-        self.assertEqual(result.allocation, (2, 0, 1))
+        self.assertEqual(result.asignacion_presupuesto, (2, 0, 1))
         self.assertEqual(result.utility, 9.0)
 
 

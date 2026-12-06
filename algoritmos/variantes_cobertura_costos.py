@@ -12,7 +12,7 @@ from math import isfinite
 from numbers import Real
 from typing import Hashable, Mapping
 
-from .selection import SelectionResult, coverage_utility
+from .seleccion_cobertura import SelectionResult, coverage_utility
 
 
 def _validate(

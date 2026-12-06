@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from src.g2_runner import solve_case
+from algoritmos.ejecutor_casos import solve_case
 
 
 ROOT = Path(__file__).resolve().parents[1]

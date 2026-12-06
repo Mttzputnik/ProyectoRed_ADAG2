@@ -48,26 +48,26 @@ python -m pip install "matplotlib>=3.8"
 ## 3. Arquitectura y responsabilidades
 
 ```text
-main.py
-  ├── src/instances.py     genera cobertura, marginales y grafo sintéticos
-  ├── src/selection.py     selecciona nodos por cobertura
-  ├── src/allocation.py    reparte el presupuesto entre nodos seleccionados
-  ├── src/simulation.py    coordina rondas, fallos y efectos de vecindad
-  ├── src/selection_variants.py implementa algoritmos A y B para G2-V1
-  ├── src/verification.py   verifica independientemente V1, V2 y V3
-  ├── src/g2_runner.py      coordina la ejecución unificada de G2
-  ├── src/g2.py                adapta y resuelve G2 variante 1
-  ├── src/g2_variant2.py       optimiza G2-V2 mediante programación dinámica
-  ├── src/g2_variant2_greedy.py compara la estrategia secuencial de V2
-  ├── src/g2_variant3.py       resuelve los modelos de interacción en grafo
-  └── src/neighbor_allocation.py implementa influencia entre vecinos de la referencia
+demostracion.py
+  ├── algoritmos/generador_instancias.py     genera cobertura, marginales y grafo sintéticos
+  ├── algoritmos/seleccion_cobertura.py     selecciona nodos por cobertura
+  ├── algoritmos/asignacion_presupuesto.py    reparte el presupuesto entre nodos seleccionados
+  ├── algoritmos/simulacion_multirronda.py    coordina rondas, fallos y efectos de vecindad
+  ├── algoritmos/variantes_cobertura_costos.py implementa algoritmos A y B para G2-V1
+  ├── algoritmos/verificacion_independiente.py   verifica independientemente V1, V2 y V3
+  ├── algoritmos/ejecutor_casos.py      coordina la ejecución unificada de G2
+  ├── algoritmos/cobertura_con_costos.py                adapta y resuelve G2 variante 1
+  ├── algoritmos/optimizacion_rondas_fallas.py       optimiza G2-V2 mediante programación dinámica
+  ├── algoritmos/heuristica_secuencial_rondas.py compara la estrategia secuencial de V2
+  ├── algoritmos/optimizacion_interacciones_grafo.py       resuelve los modelos de interacción en grafo
+  └── algoritmos/asignacion_influencia_vecinal.py implementa influencia entre vecinos de la referencia
 
-experiments/benchmark.py   mide tiempos en instancias sintéticas
-tests/test_algorithms.py       verifica contratos y propiedades básicas
-tests/test_selection_variants.py compara las heurísticas A/B de V1
-tests/test_verification.py      prueba verificaciones independientes
-docs/analisis_teorico.md   formalización, pruebas y complejidad
-docs/manual_tecnico.md    manual técnico y operativo
+experimentos/benchmark_complejidad.py   mide tiempos en instancias sintéticas
+pruebas/test_algoritmos_basicos.py       verifica contratos y propiedades básicas
+pruebas/test_variantes_cobertura_costos.py compara las heurísticas A/B de V1
+pruebas/test_verificacion_independiente.py      prueba verificaciones independientes
+documentacion/analisis_teorico.md   formalización, pruebas y complejidad
+documentacion/manual_tecnico.md    manual técnico y operativo
 ```
 
 ### Ejecución unificada de G2
@@ -75,9 +75,9 @@ docs/manual_tecnico.md    manual técnico y operativo
 Desde la raíz del repositorio se puede ejecutar cualquier archivo de caso:
 
 ```bash
-python -m src.g2_runner datos/administrados/costos_participacion.json --output results/g2_v1.json
-python -m src.g2_runner datos/administrados/rondas_con_fallas.json --output results/g2_v2.json
-python -m src.g2_runner datos/administrados/interacciones_grafo.json --output results/g2_v3.json
+python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json --output resultados/resultado_costos_participacion.json
+python -m algoritmos.ejecutor_casos datos/administrados/rondas_con_fallas.json --output resultados/resultado_rondas_con_fallas.json
+python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json --output resultados/resultado_interacciones_grafo.json
 ```
 
 En V1 se calculan el voraz por razón, los algoritmos A y B y, si el tamaño lo permite, una referencia exacta. En V2 se calcula además una estrategia secuencial por cobertura y heap, que se verifica de manera independiente y se compara con la búsqueda exacta conjunta. El parámetro `--max-seed-combinations` limita las semillas triples de B. V2 expone los límites de estados y transiciones de su búsqueda exacta. V3 limita el cálculo de referencias exactas por estados estimados.
@@ -89,17 +89,17 @@ Cada ejecución devuelve el resultado y un bloque `verificacion`. La verificaci�
 Ejecutar desde la raíz:
 
 ```bash
-streamlit run app/main.py
+streamlit run interfaz/aplicacion.py
 ```
 
 La interfaz permite cargar un JSON G2 o elegir uno de los casos de ejemplo. Los límites configurables se aplican a los algoritmos exactos y a la enumeración parcial de V1-B. La aplicación muestra resultados y verificaciones; no reemplaza la ejecución automatizada de pruebas.
 
 ### Asignación con influencia entre vecinos
 
-El módulo `src/neighbor_allocation.py` implementa la función de utilidad acoplada por vecinos. Ejemplo desde Python:
+El módulo `algoritmos/asignacion_influencia_vecinal.py` implementa la función de utilidad acoplada por vecinos. Ejemplo desde Python:
 
 ```python
-from src.neighbor_allocation import (
+from algoritmos.asignacion_influencia_vecinal import (
     build_neighbors,
     greedy_neighbor_allocate,
     exact_neighbor_allocate,
@@ -112,8 +112,8 @@ capacities = [3, 3, 3]
 greedy = greedy_neighbor_allocate(a, neighbors, capacities, 5, alpha=0.2)
 exact = exact_neighbor_allocate(a, neighbors, capacities, 5, alpha=0.2)
 
-print(greedy.allocation, greedy.total_utility)
-print(exact.allocation, exact.total_utility)
+print(greedy.asignacion_presupuesto, greedy.total_utility)
+print(exact.asignacion_presupuesto, exact.total_utility)
 ```
 
 La enumeración exacta es exponencial y solo debe usarse con instancias pequeñas. La función objetivo requiere una función `g` creciente y cóncava; por defecto utiliza `log1p`. Las listas de adyacencia deben ser simétricas.
@@ -121,14 +121,14 @@ La enumeración exacta es exponencial y solo debe usarse con instancias pequeña
 ### Benchmark de G2-V1
 
 ```bash
-python -m experiments.benchmark_g2_v1 --repetitions 5 --seed 2026
+python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 ```
 
-El experimento compara el voraz por razón, A y B contra la referencia exacta en instancias sintéticas. Exporta `results/g2_v1_benchmark.csv`, con parámetros, semilla, cobertura, costo, razón observada y mediana de tiempo.
+El experimento compara el voraz por razón, A y B contra la referencia exacta en instancias sintéticas. Exporta `resultados/benchmark_cobertura_costos.csv`, con parámetros, semilla, cobertura, costo, razón observada y mediana de tiempo.
 
 ### Flujo de ejecución principal
 
-1. `main.py` crea los conjuntos de cobertura y las listas de ganancias marginales.
+1. `demostracion.py` crea los conjuntos de cobertura y las listas de ganancias marginales.
 2. `greedy_max_coverage` devuelve los identificadores seleccionados, la cobertura y la ganancia marginal aportada en cada paso.
 3. Se extraen las filas marginales de los nodos seleccionados y `greedy_allocate` distribuye exactamente el presupuesto solicitado.
 4. `exact_max_coverage` calcula una referencia óptima por enumeración para la instancia pequeña de demostración.
@@ -220,16 +220,16 @@ greedy_budgeted_coverage(sets_by_node, costs, budget) -> SelectionResult
 
 ### 4.4 G2 variante 1: costos de participación
 
-El adaptador se encuentra en `src/g2.py`. Ejecutar desde la raíz:
+El adaptador se encuentra en `algoritmos/cobertura_con_costos.py`. Ejecutar desde la raíz:
 
 ```bash
-python -m src.g2
+python -m algoritmos.cobertura_con_costos
 ```
 
 También admite una ruta explícita:
 
 ```bash
-python -m src.g2 datos/administrados/costos_participacion.json
+python -m algoritmos.cobertura_con_costos datos/administrados/costos_participacion.json
 ```
 
 El cargador valida el identificador del caso, la variante, el presupuesto entero no negativo, el número declarado de nodos, la unicidad de identificadores, los costos enteros positivos y las listas de cobertura.
@@ -240,16 +240,16 @@ La salida JSON incluye selección voraz, costo consumido, cobertura, ganancias m
 
 ### 4.5 G2 variante 2: rondas con fallas y selección conjunta
 
-El adaptador se encuentra en `src/g2_variant2.py`. Ejecutar desde la raíz:
+El adaptador se encuentra en `algoritmos/optimizacion_rondas_fallas.py`. Ejecutar desde la raíz:
 
 ```bash
-python -m src.g2_variant2
+python -m algoritmos.optimizacion_rondas_fallas
 ```
 
 También admite una ruta JSON explícita:
 
 ```bash
-python -m src.g2_variant2 datos/administrados/rondas_con_fallas.json
+python -m algoritmos.optimizacion_rondas_fallas datos/administrados/rondas_con_fallas.json
 ```
 
 El modelo implementado interpreta `presupuesto_ruido_B` como presupuesto total disponible durante las `numero_rondas` declaradas en el JSON y `presupuesto_total_nodo` como capacidad acumulada de cada nodo durante toda la ejecución. La tabla `utilidad[x]` representa la utilidad total del nodo cuando ha recibido `x` unidades acumuladas; por ello, la utilidad de cada nodo se contabiliza una sola vez al final.
@@ -299,7 +299,7 @@ Cada `RoundResult` contiene número de ronda, nodos activos, nodos seleccionados
 Desde la raíz:
 
 ```bash
-python main.py
+python demostracion.py
 ```
 
 La salida informa selección voraz, ganancias marginales de cobertura por paso, referencia exacta, cociente de utilidades, vector de asignación, marginales extraídas por el heap, unidades asignadas, capacidad disponible, utilidad y resultados por ronda. Los resultados son reproducibles con las semillas fijadas en el programa.
@@ -307,7 +307,7 @@ La salida informa selección voraz, ganancias marginales de cobertura por paso, 
 ### Pruebas
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s pruebas -v
 ```
 
 Las pruebas cubren comparación voraz/exacto en casos pequeños, validación de concavidad, capacidad de presupuesto, casos de borde de cardinalidad, presupuesto de la heurística con costos y reproducibilidad de la simulación. Las pruebas específicas de G2 también comprueban cantidades variables de nodos, omisión configurable de referencias exactas y, en G2 V3, presupuestos superiores a la capacidad disponible.
@@ -315,10 +315,10 @@ Las pruebas cubren comparación voraz/exacto en casos pequeños, validación de 
 ### Benchmark
 
 ```bash
-python experiments/benchmark.py
+python experimentos/benchmark_complejidad.py
 ```
 
-El benchmark crea entradas sintéticas, mide tiempos y escribe `results/benchmark.csv` y gráficas PNG si Matplotlib está instalado. Los datos del CSV no deben etiquetarse como resultados del caso docente.
+El benchmark crea entradas sintéticas, mide tiempos y escribe `resultados/tiempos_benchmark.csv` y gráficas PNG si Matplotlib está instalado. Los datos del CSV no deben etiquetarse como resultados del caso docente.
 
 ## 6. Trazas que deben conservarse en una entrega
 
@@ -365,20 +365,20 @@ Para validar una entrada externa adicional se necesita incorporar el archivo ori
 
 ## 10. G2 variante 3: interacción en grafo
 
-La implementación se encuentra en `src/g2_variant3.py`. Ejecutar:
+La implementación se encuentra en `algoritmos/optimizacion_interacciones_grafo.py`. Ejecutar:
 
 ```bash
-python -m src.g2_variant3
+python -m algoritmos.optimizacion_interacciones_grafo
 ```
 
 El módulo valida los dos escenarios del JSON, construye el grafo no dirigido y comprueba capacidades y tablas de utilidad. Siempre calcula el voraz; la referencia exacta se calcula solo si la cota superior de estados factibles no supera 250 000 por defecto. El umbral se configura con `exact_max_states` o `--exact-max-states`; `0` omite la referencia y `None` solicita la enumeración sin límite. Si se omite, `exact` y `greedy_is_optimal` aparecen como `null`.
 
-**Advertencia académica:** el enunciado y el LEEME describen la influencia entre vecinos, pero no proporcionan las ecuaciones. Por ello, las fórmulas de influencia aditiva y competencia implementadas son supuestos explícitos del equipo, no requisitos oficiales del docente. La definición completa, sus consecuencias, resultados y complejidad están en [g2_variante_3_modelo.md](g2_variante_3_modelo.md).
+**Advertencia académica:** el enunciado y el LEEME describen la influencia entre vecinos, pero no proporcionan las ecuaciones. Por ello, las fórmulas de influencia aditiva y competencia implementadas son supuestos explícitos del equipo, no requisitos oficiales del docente. La definición completa, sus consecuencias, resultados y complejidad están en [modelo_interacciones_grafo.md](modelo_interacciones_grafo.md).
 
 En el escenario aditivo, el modelo es separable y discretamente cóncavo bajo las validaciones realizadas; el voraz de asignación es óptimo para ese modelo. En competencia se descuenta por arista el solapamiento de utilidades de nodos adyacentes; no se atribuye garantía de aproximación al voraz. El presupuesto es un máximo y puede ser mayor que la capacidad total; en ese caso se asigna hasta agotar las capacidades y se reporta el saldo. La enumeración exacta se reserva para instancias pequeñas.
 
 Pruebas específicas:
 
 ```bash
-python -m unittest discover -s tests -p "test_g2_variant3.py" -v
+python -m unittest discover -s pruebas -p "test_interacciones_grafo.py" -v
 ```

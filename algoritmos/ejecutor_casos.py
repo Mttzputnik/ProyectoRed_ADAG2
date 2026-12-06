@@ -1,9 +1,9 @@
 """Punto de entrada unificado para ejecutar y verificar casos G2.
 
 Uso:
-    python -m src.g2_runner ruta/al/caso.json
-    python -m src.g2_runner ruta/al/caso.json --exact-max-nodes 18
-    python -m src.g2_runner ruta/al/caso.json --max-states 1000000
+    python -m algoritmos.ejecutor_casos ruta/al/caso.json
+    python -m algoritmos.ejecutor_casos ruta/al/caso.json --exact-max-nodes 18
+    python -m algoritmos.ejecutor_casos ruta/al/caso.json --max-states 1000000
 """
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Mapping
 
-from .g2 import solve_g2_variant1
-from .g2_variant2 import solve_g2_variant2
-from .g2_variant2_greedy import solve_g2_variant2_greedy
-from .g2_variant3 import solve_g2_variant3
-from .verification import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
+from .cobertura_con_costos import solve_g2_variant1
+from .optimizacion_rondas_fallas import solve_g2_variant2
+from .heuristica_secuencial_rondas import solve_g2_variant2_greedy
+from .optimizacion_interacciones_grafo import solve_g2_variant3
+from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
 
 
 def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,

@@ -6,7 +6,7 @@ En cada ronda:
 3. reparte el presupuesto global aún disponible entre esos nodos mediante heap;
 4. conserva el presupuesto no usado para rondas posteriores.
 
-La solución exacta conjunta de g2_variant2.py se mantiene como referencia óptima
+La solución exacta conjunta de optimizacion_rondas_fallas.py se mantiene como referencia óptima
 para instancias pequeñas. Esta heurística facilita comparar la estrategia voraz
 por rondas con el óptimo global.
 """
@@ -15,8 +15,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any, Mapping
 
-from .allocation import greedy_allocate
-from .selection import greedy_max_coverage
+from .asignacion_presupuesto import greedy_allocate
+from .seleccion_cobertura import greedy_max_coverage
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ class G2Variant2GreedyResult:
 
 def solve_g2_variant2_greedy(data: Mapping[str, Any]) -> G2Variant2GreedyResult:
     """Resuelve V2 con selección de cobertura y reparto voraz por rondas."""
-    from .g2_variant2 import validate_g2_variant2
+    from .optimizacion_rondas_fallas import validate_g2_variant2
 
     validate_g2_variant2(data)
     params = data["parametros"]
@@ -83,7 +83,7 @@ def solve_g2_variant2_greedy(data: Mapping[str, Any]) -> G2Variant2GreedyResult:
         amount_to_allocate = min(budget_left, available_capacity)
         if amount_to_allocate > 0 and selected:
             local = greedy_allocate(marginal_rows, amount_to_allocate)
-            local_allocation = local.allocation
+            local_allocation = local.asignacion_presupuesto
         else:
             local_allocation = tuple(0 for _ in selected)
 

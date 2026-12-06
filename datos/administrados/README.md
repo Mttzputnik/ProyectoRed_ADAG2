@@ -28,9 +28,9 @@ El archivo contiene los escenarios `aditivo` y `competencia` sobre los mismos no
 Desde la raíz del repositorio:
 
 ```bash
-python -m src.g2_runner datos/administrados/costos_participacion.json
-python -m src.g2_runner datos/administrados/rondas_con_fallas.json
-python -m src.g2_runner datos/administrados/interacciones_grafo.json
+python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json
+python -m algoritmos.ejecutor_casos datos/administrados/rondas_con_fallas.json
+python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json
 ```
 
 También se pueden ejecutar las variantes directamente con sus módulos o seleccionarlas desde la interfaz Streamlit.

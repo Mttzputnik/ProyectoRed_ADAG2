@@ -38,31 +38,31 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 
 | Módulo | Algoritmo | Propósito |
 |---|---|---|
-| `src/allocation.py` | `greedy_allocate` | Reparto discreto mediante un max-heap. Es óptimo bajo la hipótesis de ganancias marginales no crecientes. |
-| `src/allocation.py` | `brute_force_allocate` | Verificador exacto por enumeración para instancias pequeñas. |
-| `src/selection.py` | `greedy_max_coverage` | Selección voraz para Maximum Coverage con restricción de cardinalidad. |
-| `src/selection.py` | `exact_max_coverage` | Solución exacta por enumeración para comparar instancias pequeñas. |
-| `src/selection.py` | `greedy_budgeted_coverage` | Voraz por razón ganancia/costo para cobertura presupuestada. |
-| `src/selection_variants.py` | Algoritmos A y B | A compara el voraz por razón con el mejor nodo individual; B enumera semillas de hasta tres nodos y completa por razón. |
-| `src/verification.py` | Verificación independiente | Recalcula restricciones y objetivos de V1, V2 y V3 desde la entrada, sin modificar soluciones. |
-| `src/g2_runner.py` | `solve_case` | Entrada unificada: detecta la variante G2, ejecuta el solver y valida el resultado. |
-| `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad; admite topes acumulados por nodo. |
-| `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
-| `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de asignaciones para G2 variante 2. |
-| `src/g2_variant2_greedy.py` | `solve_g2_variant2_greedy` | Estrategia secuencial: selección por cobertura, reparto con heap y presupuesto acumulado entre rondas. |
-| `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |
-| `src/neighbor_allocation.py` | `greedy_neighbor_allocate` | Implementación adicional del modelo de influencia entre vecinos de la referencia, con voraz lazy greedy y verificador exacto. |
+| `algoritmos/asignacion_presupuesto.py` | `greedy_allocate` | Reparto discreto mediante un max-heap. Es óptimo bajo la hipótesis de ganancias marginales no crecientes. |
+| `algoritmos/asignacion_presupuesto.py` | `brute_force_allocate` | Verificador exacto por enumeración para instancias pequeñas. |
+| `algoritmos/seleccion_cobertura.py` | `greedy_max_coverage` | Selección voraz para Maximum Coverage con restricción de cardinalidad. |
+| `algoritmos/seleccion_cobertura.py` | `exact_max_coverage` | Solución exacta por enumeración para comparar instancias pequeñas. |
+| `algoritmos/seleccion_cobertura.py` | `greedy_budgeted_coverage` | Voraz por razón ganancia/costo para cobertura presupuestada. |
+| `algoritmos/variantes_cobertura_costos.py` | Algoritmos A y B | A compara el voraz por razón con el mejor nodo individual; B enumera semillas de hasta tres nodos y completa por razón. |
+| `algoritmos/verificacion_independiente.py` | Verificación independiente | Recalcula restricciones y objetivos de V1, V2 y V3 desde la entrada, sin modificar soluciones. |
+| `algoritmos/ejecutor_casos.py` | `solve_case` | Entrada unificada: detecta la variante G2, ejecuta el solver y valida el resultado. |
+| `algoritmos/simulacion_multirronda.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad; admite topes acumulados por nodo. |
+| `algoritmos/cobertura_con_costos.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
+| `algoritmos/optimizacion_rondas_fallas.py` | `solve_g2_variant2` | Optimización exacta conjunta de asignaciones para G2 variante 2. |
+| `algoritmos/heuristica_secuencial_rondas.py` | `solve_g2_variant2_greedy` | Estrategia secuencial: selección por cobertura, reparto con heap y presupuesto acumulado entre rondas. |
+| `algoritmos/optimizacion_interacciones_grafo.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |
+| `algoritmos/asignacion_influencia_vecinal.py` | `greedy_neighbor_allocate` | Implementación adicional del modelo de influencia entre vecinos de la referencia, con voraz lazy greedy y verificador exacto. |
 
 ## Asignación con influencia entre vecinos
 
-El módulo `src/neighbor_allocation.py` incorpora el modelo de la referencia:
+El módulo `algoritmos/asignacion_influencia_vecinal.py` incorpora el modelo de la referencia:
 
 ```
 y_i = x_i + alpha * sum(w_ij * x_j)
 U(x) = sum(a_i * log(1 + y_i))
 ```
 
-Se puede construir la adyacencia no dirigida con `build_neighbors`, ejecutar `greedy_neighbor_allocate` y comparar con `exact_neighbor_allocate` en instancias pequeñas. Es una API algorítmica independiente: no reemplaza automáticamente los dos escenarios de `g2_variant3.py`, cuyos supuestos y formato de entrada son distintos.
+Se puede construir la adyacencia no dirigida con `build_neighbors`, ejecutar `greedy_neighbor_allocate` y comparar con `exact_neighbor_allocate` en instancias pequeñas. Es una API algorítmica independiente: no reemplaza automáticamente los dos escenarios de `optimizacion_interacciones_grafo.py`, cuyos supuestos y formato de entrada son distintos.
 
 ## Variantes de cobertura presupuestada (G2-V1)
 
@@ -72,14 +72,14 @@ Además del voraz por razón y de la referencia exacta, el ejecutor calcula:
 - **Algoritmo B:** enumera semillas factibles de tamaño uno, dos y tres; cada semilla de tamaño tres se completa con el voraz por razón.
 - **Referencia exacta:** enumera subconjuntos factibles cuando el número de nodos no supera el umbral configurado.
 
-El algoritmo B limita por defecto la enumeración a 100 000 semillas triples. Se puede ajustar con `--max-seed-combinations`. Las garantías teóricas dependen de las hipótesis de monotonía y submodularidad y del régimen de restricciones; consultar [el análisis teórico](docs/analisis_teorico.md#8-cobertura-presupuestada-g2-v1).
+El algoritmo B limita por defecto la enumeración a 100 000 semillas triples. Se puede ajustar con `--max-seed-combinations`. Las garantías teóricas dependen de las hipótesis de monotonía y submodularidad y del régimen de restricciones; consultar [el análisis teórico](documentacion/analisis_teorico.md#8-cobertura-presupuestada-g2-v1).
 
 Ejecutar todas las variantes G2 desde una sola entrada:
 
 ```bash
-python -m src.g2_runner datos/administrados/costos_participacion.json --output results/g2_v1.json
-python -m src.g2_runner datos/administrados/rondas_con_fallas.json --output results/g2_v2.json
-python -m src.g2_runner datos/administrados/interacciones_grafo.json --output results/g2_v3.json
+python -m algoritmos.ejecutor_casos datos/administrados/costos_participacion.json --output resultados/resultado_costos_participacion.json
+python -m algoritmos.ejecutor_casos datos/administrados/rondas_con_fallas.json --output resultados/resultado_rondas_con_fallas.json
+python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json --output resultados/resultado_interacciones_grafo.json
 ```
 
 ## Modelo y supuestos
@@ -136,43 +136,43 @@ python -m pip install -r requirements.txt
 Ejecutar el ejemplo principal:
 
 ```bash
-python main.py
+python demostracion.py
 ```
 
 Resolver G2 variante 1 con el JSON de ejemplo:
 
 ```bash
-python -m src.g2
+python -m algoritmos.cobertura_con_costos
 ```
 
 Indicar un JSON externo y limitar la referencia exacta a 18 nodos:
 
 ```bash
-python -m src.g2 ruta/al/archivo.json --exact-max-nodes 18
+python -m algoritmos.cobertura_con_costos ruta/al/archivo.json --exact-max-nodes 18
 ```
 
 Resolver G2 variante 2:
 
 ```bash
-python -m src.g2_variant2
+python -m algoritmos.optimizacion_rondas_fallas
 ```
 
 La búsqueda exacta se protege con límites de 1 000 000 de estados y 10 000 000 de transiciones. Se pueden ajustar, por ejemplo:
 
 ```bash
-python -m src.g2_variant2 ruta/al/archivo.json --max-states 2000000 --max-transitions 20000000
+python -m algoritmos.optimizacion_rondas_fallas ruta/al/archivo.json --max-states 2000000 --max-transitions 20000000
 ```
 
 Resolver G2 variante 3:
 
 ```bash
-python -m src.g2_variant3
+python -m algoritmos.optimizacion_interacciones_grafo
 ```
 
 Indicar un JSON externo y limitar la referencia exacta a 250 000 estados estimados:
 
 ```bash
-python -m src.g2_variant3 ruta/al/archivo.json --exact-max-states 250000
+python -m algoritmos.optimizacion_interacciones_grafo ruta/al/archivo.json --exact-max-states 250000
 ```
 
 En ambas variantes el algoritmo voraz se ejecuta aunque se omita la referencia exacta. Si se supera el umbral, los campos de la solución exacta aparecen como `null` en la salida JSON. En G2 V3 el presupuesto es un máximo: si supera la capacidad total, se asigna hasta donde sea factible y se informa el saldo sin utilizar.
@@ -184,7 +184,7 @@ El programa muestra una demostración de selección voraz, comparación con el �
 Instalar las dependencias y ejecutar la aplicación local:
 
 ```bash
-streamlit run app/main.py
+streamlit run interfaz/aplicacion.py
 ```
 
 La interfaz permite seleccionar los JSON de ejemplo o cargar uno propio, ajustar los límites de las referencias exactas y consultar las selecciones, asignaciones, grafos y verificaciones de cada variante.
@@ -194,7 +194,7 @@ La interfaz permite seleccionar los JSON de ejemplo o cargar uno propio, ajustar
 Ejecutar desde la raíz del repositorio:
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s pruebas -v
 ```
 
 Las pruebas cubren, entre otros aspectos:
@@ -221,22 +221,22 @@ El programa principal imprime la selección, sus ganancias marginales por paso, 
 Comparar las heurísticas de G2-V1 contra el óptimo exacto en instancias sintéticas reproducibles:
 
 ```bash
-python -m experiments.benchmark_g2_v1 --repetitions 5 --seed 2026
+python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 ```
 
-El CSV `results/g2_v1_benchmark.csv` incluye cobertura, costo, razón de aproximación observada y mediana de tiempo. La razón observada es evidencia experimental, no sustituye una garantía teórica.
+El CSV `resultados/benchmark_cobertura_costos.csv` incluye cobertura, costo, razón de aproximación observada y mediana de tiempo. La razón observada es evidencia experimental, no sustituye una garantía teórica.
 
 Ejecutar el benchmark:
 
 ```bash
-python experiments/benchmark.py
+python experimentos/benchmark_complejidad.py
 ```
 
 El experimento evalúa tamaños de entrada `N = 20, 40, 80, 160, 320`. Para cada tamaño mide la mediana de tres ejecuciones de los algoritmos de asignación y Maximum Coverage voraz.
 
-Los resultados se guardan en la carpeta `results/`:
+Los resultados se guardan en la carpeta `resultados/`:
 
-- `benchmark.csv`: tiempos medidos y parámetros de cada caso.
+- `tiempos_benchmark.csv`: tiempos medidos y parámetros de cada caso.
 - `allocation_heap.png`: gráfica de tiempo del algoritmo de asignación (si Matplotlib está instalado).
 - `maximum_coverage_greedy.png`: gráfica de tiempo de Maximum Coverage (si Matplotlib está instalado).
 
@@ -263,25 +263,25 @@ Esta tabla permite comparar el comportamiento observado en el entorno de prueba.
 
 ```text
 ProyectoRed_ADAG2/
-├── src/
-│   ├── allocation.py       # Asignación de presupuesto
-│   ├── selection.py        # Algoritmos de selección
-│   ├── simulation.py       # Simulación por rondas
-│   ├── g2.py                # Adaptador y resolución de G2 variante 1
-│   ├── g2_variant2.py       # Optimizador exacto conjunto de G2 variante 2
-│   ├── g2_variant3.py       # Interacciones aditiva y competencia en grafo
-│   ├── instances.py        # Generación de instancias sintéticas
+├── algoritmos/
+│   ├── asignacion_presupuesto.py       # Asignación de presupuesto
+│   ├── seleccion_cobertura.py        # Algoritmos de selección
+│   ├── simulacion_multirronda.py       # Simulación por rondas
+│   ├── cobertura_con_costos.py                # Adaptador y resolución de G2 variante 1
+│   ├── optimizacion_rondas_fallas.py       # Optimizador exacto conjunto de G2 variante 2
+│   ├── optimizacion_interacciones_grafo.py       # Interacciones aditiva y competencia en grafo
+│   ├── generador_instancias.py        # Generación de instancias sintéticas
 │   └── __init__.py
-├── tests/
-│   ├── test_algorithms.py  # Pruebas de algoritmos base
-│   └── test_g2.py          # Pruebas de G2 variante 1
-├── experiments/
-│   └── benchmark.py        # Experimentos de rendimiento
-├── docs/
+├── pruebas/
+│   ├── test_algoritmos_basicos.py  # Pruebas de algoritmos base
+│   └── test_cobertura_costos.py          # Pruebas de G2 variante 1
+├── experimentos/
+│   └── benchmark_complejidad.py        # Experimentos de rendimiento
+├── documentacion/
 │   ├── analisis_teorico.md # Formalización y pruebas teóricas
 │   ├── manual_tecnico.md   # Arquitectura, contratos y operación
-│   └── g2_variante_3_modelo.md # Ecuaciones y supuestos de G2 variante 3
-├── main.py                 # Ejecución de demostración y trazas
+│   └── modelo_interacciones_grafo.md # Ecuaciones y supuestos de G2 variante 3
+├── demostracion.py                 # Ejecución de demostración y trazas
 ├── requirements.txt
 └── README.md
 ```
@@ -308,16 +308,16 @@ Donde `k` es el número de nodos que se seleccionan y `U` es el tamaño del univ
 
 ## Análisis teórico
 
-El documento [docs/analisis_teorico.md](docs/analisis_teorico.md) desarrolla la formalización del reparto discreto, la justificación de optimalidad del algoritmo con heap, la submodularidad de Maximum Coverage, la discusión de NP-dureza y el alcance de las garantías de aproximación.
+El documento [documentacion/analisis_teorico.md](documentacion/analisis_teorico.md) desarrolla la formalización del reparto discreto, la justificación de optimalidad del algoritmo con heap, la submodularidad de Maximum Coverage, la discusión de NP-dureza y el alcance de las garantías de aproximación.
 
 
 ## Manual técnico
 
-El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variantes 1 y 2 cuentan con implementaciones para sus respectivos datos de prueba. G2 variante 3 cuenta con una implementación cuyos supuestos de interacción están documentados por el equipo.
+El [manual técnico y operativo](documentacion/manual_tecnico.md) reúne la arquitectura, contratos de entrada y salida de las funciones, instalación, ejecución, pruebas, benchmark, trazas recomendadas y límites de compatibilidad con entradas externas. G2 variantes 1 y 2 cuentan con implementaciones para sus respectivos datos de prueba. G2 variante 3 cuenta con una implementación cuyos supuestos de interacción están documentados por el equipo.
 
 ## G2 variante 3: modelo de interacción
 
-La variante 3 tiene dos escenarios sobre un grafo no dirigido. Como el enunciado y el LEEME no especifican las ecuaciones de interacción, el equipo adoptó supuestos explícitos para influencia aditiva y competencia. **No son fórmulas oficiales del docente**. La formalización, las restricciones, los resultados de referencia y las limitaciones están en [docs/g2_variante_3_modelo.md](docs/g2_variante_3_modelo.md).
+La variante 3 tiene dos escenarios sobre un grafo no dirigido. Como el enunciado y el LEEME no especifican las ecuaciones de interacción, el equipo adoptó supuestos explícitos para influencia aditiva y competencia. **No son fórmulas oficiales del docente**. La formalización, las restricciones, los resultados de referencia y las limitaciones están en [documentacion/modelo_interacciones_grafo.md](documentacion/modelo_interacciones_grafo.md).
 
 
 ## Ejecutor unificado de G2
@@ -331,21 +331,21 @@ Las tres variantes pueden ejecutarse desde un único punto de entrada. El ejecut
 Ejecutar cualquier JSON válido de las variantes:
 
 ```bash
-python -m src.g2_runner ruta/al/archivo.json
+python -m algoritmos.ejecutor_casos ruta/al/archivo.json
 ```
 
 Guardar el informe en un archivo:
 
 ```bash
-python -m src.g2_runner ruta/al/archivo.json --output results/mi_ejecucion.json
+python -m algoritmos.ejecutor_casos ruta/al/archivo.json --output resultados/mi_ejecucion.json
 ```
 
 Los límites de las referencias exactas pueden ajustarse sin cambiar el código:
 
 ```bash
-python -m src.g2_runner caso.json --exact-max-nodes 18 --max-states 1000000 --max-transitions 10000000 --exact-max-states 250000
+python -m algoritmos.ejecutor_casos caso.json --exact-max-nodes 18 --max-states 1000000 --max-transitions 10000000 --exact-max-states 250000
 ```
 
 El informe contiene la variante detectada, el resultado del algoritmo y un bloque `verificacion`. El verificador recalcula las restricciones principales usando los datos de entrada: costos y cobertura en V1; participantes, fallas, capacidades, presupuesto y utilidad en V2; capacidades, presupuesto y función objetivo en V3.
 
-La verificación comprueba la coherencia y factibilidad del resultado; no convierte una heurística voraz en un algoritmo óptimo ni añade garantías de aproximación que no estén demostradas. Si se supera un límite de búsqueda exacta, la ejecución informa el error de límite en lugar de presentar una solución exacta inexistente. Las ecuaciones de interacción de V3 siguen siendo los supuestos de modelado documentados en `src/g2_variant3.py`.
+La verificación comprueba la coherencia y factibilidad del resultado; no convierte una heurística voraz en un algoritmo óptimo ni añade garantías de aproximación que no estén demostradas. Si se supera un límite de búsqueda exacta, la ejecución informa el error de límite en lugar de presentar una solución exacta inexistente. Las ecuaciones de interacción de V3 siguen siendo los supuestos de modelado documentados en `algoritmos/optimizacion_interacciones_grafo.py`.

@@ -2,8 +2,8 @@ import json
 import unittest
 from pathlib import Path
 
-from src.g2 import solve_g2_variant1
-from src.selection_variants import (
+from algoritmos.cobertura_con_costos import solve_g2_variant1
+from algoritmos.variantes_cobertura_costos import (
     budgeted_coverage_algorithm_a,
     budgeted_coverage_algorithm_b,
 )
