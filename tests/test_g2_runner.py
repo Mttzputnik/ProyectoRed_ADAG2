@@ -25,6 +25,11 @@ class G2RunnerTests(unittest.TestCase):
         report = solve_case(self.load(2))
         self.assertEqual(report["caso"], "variante_2")
         self.assertTrue(report["verificacion"]["valido"])
+        self.assertTrue(report["heuristica_secuencial"]["verificacion"]["valido"])
+        self.assertLessEqual(
+            report["heuristica_secuencial"]["resultado"]["total_utility"],
+            report["resultado"]["total_utility"],
+        )
 
     def test_dispatches_and_verifies_variant_3(self):
         report = solve_case(self.load(3))
