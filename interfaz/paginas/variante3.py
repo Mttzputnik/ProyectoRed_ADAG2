@@ -86,3 +86,28 @@ def render_neighbor_rounds(result: dict) -> None:
         st.json(result["rounds"])
     st.write("**Asignación acumulada**")
     st.json(result["cumulative_allocation"])
+
+
+def render_table_neighbor(data: dict, result: dict) -> None:
+    """Presenta los modelos tabulados aditivo/competencia como una variante separada."""
+    st.subheader("G2 · V3 — influencia vecinal con tablas")
+    st.caption("Contrato tabulado independiente. Las fórmulas aditiva y competencia son hipótesis de modelado pendientes de confirmación oficial.")
+    greedy, exact = result["greedy"], result.get("exact")
+    left, middle, right = st.columns(3)
+    left.metric("Subcaso", result["subcaso"].capitalize())
+    middle.metric("Utilidad voraz", f"{greedy['utility']:.4f}")
+    right.metric("Presupuesto usado", result["budget_used"])
+    if exact:
+        st.metric("Referencia exacta", f"{exact['utility']:.4f}")
+        if exact["utility"] > 0:
+            st.caption(f"Calidad greedy/exacto: {greedy['utility'] / exact['utility']:.2%}")
+    else:
+        st.warning(result.get("exact_unavailable_reason", "Óptimo exacto no calculado"))
+    st.dataframe([
+        {"nodo": data["nodos"][i]["id"], "asignación": greedy["allocation"][i],
+         "capacidad": data["nodos"][i]["capacidad"]}
+        for i in range(len(data["nodos"]))
+    ], use_container_width=True, hide_index=True)
+    render_graph(data)
+    with st.expander("Traza de asignaciones"):
+        st.dataframe(greedy["trace"], use_container_width=True, hide_index=True)
