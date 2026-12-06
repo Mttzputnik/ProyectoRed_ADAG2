@@ -268,15 +268,39 @@ def _solve_exact(scenario: Mapping[str, Any], scenario_name: str) -> G2Variant3S
     return G2Variant3Solution(best_allocation, best_value, best_used, budget - best_used, ())
 
 
+def _count_feasible_states(capacities: list[int], budget: int, stop_after: int) -> int:
+    """Cuenta vectores factibles con suma <= B, saturando en stop_after + 1."""
+    counts = [0] * (budget + 1)
+    counts[0] = 1
+    for capacity in capacities:
+        updated = [0] * (budget + 1)
+        for spent, ways in enumerate(counts):
+            if ways == 0:
+                continue
+            for amount in range(min(capacity, budget - spent) + 1):
+                updated[spent + amount] += ways
+        counts = updated
+        if sum(counts) > stop_after:
+            return stop_after + 1
+    return sum(counts)
+
+
 def _solve_scenario(
     scenario: Mapping[str, Any], scenario_name: str, exact_max_states: int | float
 ) -> G2Variant3ScenarioResult:
     greedy = _solve_greedy(scenario, scenario_name)
     capacities = [node["presupuesto_total_nodo"] for node in scenario["nodos"]]
     budget = scenario["parametros"]["presupuesto_ruido_B"]
-    # Cota superior del número de vectores factibles; evita enumeración costosa.
-    state_bound = math.prod(min(capacity, budget) + 1 for capacity in capacities)
-    exact = _solve_exact(scenario, scenario_name) if state_bound <= exact_max_states else None
+    # Cuenta estados que realmente cumplen sum(x_i) <= B; la cota por producto
+    # puede ser demasiado conservadora cuando el presupuesto es pequeño.
+    state_count = _count_feasible_states(
+        capacities, budget, int(exact_max_states)
+    ) if math.isfinite(exact_max_states) else 0
+    exact = (
+        _solve_exact(scenario, scenario_name)
+        if not math.isfinite(exact_max_states) or state_count <= exact_max_states
+        else None
+    )
     return G2Variant3ScenarioResult(
         scenario=scenario_name,
         model_assumption=(
