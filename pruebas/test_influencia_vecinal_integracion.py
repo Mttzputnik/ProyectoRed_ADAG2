@@ -1,7 +1,7 @@
 import copy,json,unittest,random
 from pathlib import Path
 from algoritmos.ejecutor_casos import solve_case
-from algoritmos.asignacion_influencia_vecinal import build_neighbors,greedy_neighbor_allocate,exact_neighbor_allocate
+from algoritmos.asignacion_influencia_vecinal import build_neighbors,greedy_neighbor_allocate,exact_neighbor_allocate,concave_tangent_upper_bound,local_search_neighbor_allocate
 ROOT=Path(__file__).resolve().parents[1]; CASE=ROOT/"datos"/"administrados"/"influencia_vecinal.json"
 class NeighborIntegrationTests(unittest.TestCase):
     def setUp(self): self.data=json.loads(CASE.read_text(encoding="utf-8"))
@@ -9,6 +9,10 @@ class NeighborIntegrationTests(unittest.TestCase):
         r=solve_case(self.data); self.assertEqual(r["caso"],"variante_3_vecinal")
         self.assertTrue(r["verificacion"]["valido"]); self.assertIsNotNone(r["resultado"]["exact"])
         self.assertLessEqual(r["resultado"]["greedy"]["total_utility"],r["resultado"]["exact"]["total_utility"]+1e-9)
+        self.assertGreaterEqual(r["resultado"]["local_search"]["total_utility"],
+                                r["resultado"]["greedy"]["total_utility"]-1e-9)
+        self.assertGreaterEqual(r["resultado"]["continuous_upper_bound"],
+                                r["resultado"]["exact"]["total_utility"]-1e-9)
     def test_reproducible(self):
         a,b=solve_case(self.data),solve_case(self.data)
         self.assertEqual(a["resultado"]["greedy"]["allocation"],b["resultado"]["greedy"]["allocation"])
@@ -23,6 +27,10 @@ class NeighborIntegrationTests(unittest.TestCase):
         a=greedy_neighbor_allocate([1.,2.,1.5],g,[2,2,2],3,alpha=0)
         b=exact_neighbor_allocate([1.,2.,1.5],g,[2,2,2],3,alpha=0)
         self.assertAlmostEqual(a.total_utility,b.total_utility)
+        local = local_search_neighbor_allocate([1.,2.,1.5],g,[2,2,2],3,alpha=0)
+        self.assertGreaterEqual(local.total_utility,a.total_utility-1e-9)
+        self.assertGreaterEqual(concave_tangent_upper_bound(a.allocation,[1.,2.,1.5],g,[2,2,2],3,alpha=0),
+                                b.total_utility-1e-9)
     def test_random_small_instances_greedy_never_exceeds_exact(self):
         rng = random.Random(714)
         for _ in range(20):
