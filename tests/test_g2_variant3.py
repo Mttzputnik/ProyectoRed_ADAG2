@@ -34,6 +34,22 @@ class G2Variant3Tests(unittest.TestCase):
         self.assertEqual(result.exact.total_utility, 18)
         self.assertEqual(result.exact.allocation[8], 2)
 
+    def test_presupuesto_mayor_que_capacidad_es_factible(self):
+        data = json.loads(json.dumps(self.data))
+        for scenario in (data["aditivo"], data["competencia"]):
+            scenario["parametros"]["presupuesto_ruido_B"] = sum(
+                node["presupuesto_total_nodo"] for node in scenario["nodos"]
+            ) + 5
+        result = solve_g2_variant3(data)
+        self.assertGreater(result.additive.greedy.budget_remaining, 0)
+        self.assertGreater(result.competition.greedy.budget_remaining, 0)
+
+    def test_omite_exacto_al_superar_umbral_de_estados(self):
+        result = solve_g2_variant3(self.data, exact_max_states=0)
+        self.assertIsNone(result.additive.exact)
+        self.assertIsNone(result.competition.exact)
+        self.assertIsNone(result.additive.greedy_is_optimal)
+
     def test_rechaza_arista_duplicada_en_sentido_inverso(self):
         malformed = json.loads(json.dumps(self.data))
         malformed["aditivo"]["grafo"].append({"u": "N02", "v": "N01"})
