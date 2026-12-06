@@ -59,7 +59,7 @@ Además del voraz por razón y de la referencia exacta, el ejecutor calcula:
 - **Algoritmo B:** enumera semillas factibles de tamaño uno, dos y tres; cada semilla de tamaño tres se completa con el voraz por razón.
 - **Referencia exacta:** enumera subconjuntos factibles cuando el número de nodos no supera el umbral configurado.
 
-El algoritmo B limita por defecto la enumeración a 100 000 semillas triples. Se puede ajustar con `--max-seed-combinations`. Las garantías teóricas dependen de las hipótesis de monotonía y submodularidad y del régimen de restricciones; consultar [el análisis teórico](docs/analisis_teorico.md#4-cobertura-presupuestada-g2-v1).
+El algoritmo B limita por defecto la enumeración a 100 000 semillas triples. Se puede ajustar con `--max-seed-combinations`. Las garantías teóricas dependen de las hipótesis de monotonía y submodularidad y del régimen de restricciones; consultar [el análisis teórico](docs/analisis_teorico.md#7-cobertura-presupuestada-g2-v1).
 
 Ejecutar todas las variantes G2 desde una sola entrada:
 
@@ -84,8 +84,9 @@ Estos supuestos describen el modelo computacional utilizado en esta implementaci
 
 - Python **3.10 o superior**.
 - Matplotlib **3.8 o superior** (opcional; se utiliza para generar las gráficas del benchmark).
+- Streamlit **1.38 o superior** (para ejecutar la interfaz web local).
 
-No se requieren dependencias externas para ejecutar los algoritmos y las pruebas unitarias.
+Los algoritmos y las pruebas unitarias usan la biblioteca estándar; Matplotlib y Streamlit se utilizan únicamente en experimentos e interfaz.
 
 ## Instalación y ejecución
 
