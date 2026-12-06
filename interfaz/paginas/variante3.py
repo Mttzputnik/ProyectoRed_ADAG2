@@ -24,11 +24,13 @@ def render(data: dict, result: dict) -> None:
 def render_neighbor(data: dict, result: dict) -> None:
     """Explorador de asignación con influencia vecinal ponderada."""
     st.subheader("G2 · V3 — influencia vecinal ponderada")
-    greedy, exact = result["greedy"], result.get("exact")
+    greedy, local, exact = result["greedy"], result["local_search"], result.get("exact")
     left, middle, right = st.columns(3)
-    left.metric("Utilidad voraz", f"{greedy['total_utility']:.5f}")
-    middle.metric("Presupuesto usado", greedy["budget_used"])
-    right.metric("Presupuesto restante", greedy["budget_remaining"])
+    left.metric("Utilidad lazy greedy", f"{greedy['total_utility']:.5f}")
+    middle.metric("Búsqueda local", f"{local['total_utility']:.5f}",
+                  delta=f"{local['total_utility'] - greedy['total_utility']:.5f} vs greedy")
+    right.metric("Presupuesto usado", greedy["budget_used"])
+    st.metric("Cota superior continua (tangente)", f"{result['continuous_upper_bound']:.5f}")
     if exact:
         st.metric("Óptimo exacto", f"{exact['total_utility']:.5f}")
         if exact["total_utility"] > 0:
@@ -46,6 +48,8 @@ def render_neighbor(data: dict, result: dict) -> None:
     render_graph(data)
     with st.expander("Traza de decisiones del lazy greedy"):
         st.dataframe(greedy["trace"], use_container_width=True, hide_index=True)
+    with st.expander("Movimientos de mejora local"):
+        st.dataframe(local["trace"], use_container_width=True, hide_index=True)
     if exact:
         with st.expander("Comparación de asignaciones"):
             st.dataframe([{"nodo": node["id"], "voraz": greedy["allocation"][i],
