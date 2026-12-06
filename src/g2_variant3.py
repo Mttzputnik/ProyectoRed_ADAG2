@@ -310,7 +310,7 @@ def solve_g2_variant3(
     ):
         raise ValueError("exact_max_states debe ser un entero no negativo o None")
 
-    def limit_for(scenario: Mapping[str, Any]) -> int:
+    def limit_for(scenario: Mapping[str, Any]) -> int | float:
         return math.inf if exact_max_states is None else exact_max_states
 
     return G2Variant3Result(
