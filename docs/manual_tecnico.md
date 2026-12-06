@@ -343,3 +343,20 @@ Pruebas específicas:
 ```bash
 python -m unittest discover -s tests -p "test_g3_variant1.py" -v
 ```
+
+
+## 12. G3 variante 2: presupuesto conjunto
+
+El adaptador se encuentra en `src/g3_variant2.py`. Ejecutar:
+
+```bash
+python -m src.g3_variant2
+python -m src.g3_variant2 ruta/al/archivo.json
+python -m unittest discover -s tests -p "test_g3_variant2.py" -v
+```
+
+La variante utiliza un presupuesto compartido para auditar y acelerar. La primera fase selecciona auditorías que cubren todas las categorías de riesgo; se comparan un voraz por nueva cobertura/costo y una enumeración exacta de costo mínimo. La segunda fase descuenta el costo de auditoría y resuelve una mochila 0/1 para maximizar la reducción total de tiempo con el saldo disponible.
+
+El módulo valida los identificadores y cantidades de etapas/riesgos, costos, reducciones, referencias de cobertura, cobertura alcanzable y que el flujo sea la cadena indicada por el LEEME. La salida JSON presenta ambos planes, costos de auditoría, aceleraciones, reducción total y presupuesto restante.
+
+**Supuesto académico:** se exige cubrir todos los riesgos; la reducción total es la suma de las reducciones de las etapas aceleradas; una etapa puede auditarse y acelerarse; y no se modelan restricciones adicionales de precedencia o incompatibilidad. El documento [g3_variante_2_modelo.md](g3_variante_2_modelo.md) desarrolla la formulación y los resultados. No presentar estas ecuaciones como oficiales sin confirmación del docente.
