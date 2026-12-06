@@ -17,6 +17,7 @@ from .asignacion_influencia_vecinal import build_neighbors, effective_inputs, gr
 from .verificacion_influencia_vecinal import verify_neighbor_case
 from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
 from .simulacion_vecinal_multirronda import simulate_neighbor_rounds
+from .cotas_continuas_vecinales import frank_wolfe_neighbor_relaxation
 from .evidencias import save_execution_evidence
 from .configuracion_modelo import merge_model_config
 
@@ -42,6 +43,10 @@ def _solve_v3_neighbor(data: Mapping[str, Any], max_allocations: int, default_al
     local = local_search_neighbor_allocate(coefficients, neighbors, capacities, budget, alpha=alpha)
     upper_bound = concave_tangent_upper_bound(greedy.allocation, coefficients, neighbors,
                                                capacities, budget, alpha=alpha)
+    frank_wolfe = frank_wolfe_neighbor_relaxation(
+        coefficients, neighbors, capacities, budget, alpha=alpha,
+        initial=greedy.allocation,
+    )
     exact, exact_error = None, None
     try:
         exact = exact_neighbor_allocate(coefficients, neighbors, capacities, budget,
@@ -54,7 +59,7 @@ def _solve_v3_neighbor(data: Mapping[str, Any], max_allocations: int, default_al
     greedy_data["effective_inputs"] = effective_inputs(greedy.allocation, neighbors, alpha)
     result = {"greedy": greedy_data, "local_search": asdict(local),
               "exact": asdict(exact) if exact else None,
-              "continuous_upper_bound": upper_bound,
+              "continuous_upper_bound": upper_bound, "frank_wolfe_relaxation": frank_wolfe,
               "exact_unavailable_reason": exact_error, "node_order": ids, "alpha": alpha}
     return {"caso": "variante_3_vecinal", "verificacion": verify_neighbor_case(data, result),
             "resultado": result}
