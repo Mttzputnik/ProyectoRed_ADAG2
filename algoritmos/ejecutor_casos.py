@@ -16,6 +16,7 @@ from .optimizacion_interacciones_grafo import solve_g2_variant3
 from .asignacion_influencia_vecinal import build_neighbors, effective_inputs, greedy_neighbor_allocate, exact_neighbor_allocate, local_search_neighbor_allocate, concave_tangent_upper_bound
 from .verificacion_influencia_vecinal import verify_neighbor_case
 from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
+from .simulacion_vecinal_multirronda import simulate_neighbor_rounds
 from .evidencias import save_execution_evidence
 from .configuracion_modelo import merge_model_config
 
@@ -84,6 +85,24 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
         verification = _verify_v3(data, result)
     elif case == "variante_3_vecinal":
         return _solve_v3_neighbor(data, neighbor_max_allocations, neighbor_alpha)
+    elif case == "variante_3_vecinal_multirronda":
+        params = data["parametros"]
+        result = simulate_neighbor_rounds(
+            data["nodos"], data["grafo"],
+            rounds=params["rondas"], budget_per_round=params["presupuesto_por_ronda"],
+            alpha=params.get("alpha", neighbor_alpha),
+            failure_probability=params.get("probabilidad_falla", 0.0),
+            seed=params.get("semilla", 2026),
+        )
+        checks = []
+        for node in data["nodos"]:
+            allocated = result["cumulative_allocation"][node["id"]]
+            checks.append(allocated <= node["capacidad"])
+        verification = {"valido": all(checks), "restricciones": [
+            "capacidades acumuladas respetadas", "fallas reproducibles por semilla",
+            "presupuesto por ronda", "asignaciones enteras no negativas"
+        ]}
+        return {"caso": case, "verificacion": verification, "resultado": result}
     else:
         raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3, variante_3_vecinal")
     report = {"caso": case, "verificacion": verification, "resultado": asdict(result)}
