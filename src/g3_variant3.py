@@ -79,6 +79,7 @@ def validate_g3_variant3(data: Mapping[str, Any]) -> None:
         edges.append((edge["origen"], edge["destino"]))
     if len(edges) != len(set(edges)):
         raise ValueError("El flujo contiene aristas duplicadas")
+    _build_paths(data)
 
 def _build_paths(data: Mapping[str, Any]) -> tuple[tuple[str, ...], ...]:
     ids = [s["id"] for s in data["etapas"]]
@@ -93,11 +94,6 @@ def _build_paths(data: Mapping[str, Any]) -> tuple[tuple[str, ...], ...]:
     source, sink = sources[0], sinks[0]
     if len(outgoing[source]) != 3 or incoming[sink] != 3:
         raise ValueError("El flujo debe contener exactamente tres ramas paralelas")
-    for sid in ids:
-        if sid in {source, sink}:
-            continue
-        if incoming[sid] != 1 or len(outgoing[sid]) != 1:
-            raise ValueError("El flujo paralelo sin cruce exige una sola entrada y salida por etapa intermedia; se detectaron cruces")
     paths, visiting = [], set()
     def visit(node, path):
         if node in visiting:
@@ -110,6 +106,11 @@ def _build_paths(data: Mapping[str, Any]) -> tuple[tuple[str, ...], ...]:
                 visit(nxt, path + (node,))
         visiting.remove(node)
     visit(sources[0], tuple())
+    for sid in ids:
+        if sid in {source, sink}:
+            continue
+        if incoming[sid] != 1 or len(outgoing[sid]) != 1:
+            raise ValueError("El flujo paralelo sin cruce exige una sola entrada y salida por etapa intermedia; se detectaron cruces")
     if not paths or set().union(*(set(p) for p in paths)) != set(ids):
         raise ValueError("Todas las etapas deben pertenecer a un camino fuente-destino")
     for i, left in enumerate(paths):
