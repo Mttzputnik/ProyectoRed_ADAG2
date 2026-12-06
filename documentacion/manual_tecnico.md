@@ -67,7 +67,7 @@ python -m algoritmos.ejecutor_casos datos/administrados/rondas_con_fallas.json
 python -m algoritmos.ejecutor_casos datos/administrados/interacciones_grafo.json
 ```
 
-El campo raíz `caso` identifica una de las variantes `variante_1`, `variante_2` o `variante_3`. El ejecutor carga el JSON, invoca el módulo correspondiente y adjunta un bloque `verificacion` con comprobaciones independientes.
+El campo raíz `caso` identifica `variante_1`, `variante_2`, `variante_3`, `variante_3_vecinal` o la extensión experimental `variante_3_vecinal_multirronda`. El ejecutor carga el JSON, invoca el módulo correspondiente y adjunta un bloque `verificacion` con comprobaciones independientes.
 
 Cada ejecución genera automáticamente una carpeta única en `resultados/ejecuciones/` con el JSON original (`entrada.json`), informe, resultados, trazas, verificaciones y metadatos. Los metadatos incluyen parámetros efectivos, algoritmo, tiempo medido, versión de Python, plataforma y configuración aplicada. Se actualiza además `resultados/resumen.csv`. Para guardar además una copia en una ruta explícita:
 
@@ -134,7 +134,7 @@ Ejecutar desde la raíz:
 python -m unittest discover -s pruebas -v
 ```
 
-La suite incluye pruebas de asignación discreta, Maximum Coverage, variantes G2, simulación, validación de entradas y verificación independiente. El conteo de pruebas puede cambiar conforme se amplíe el proyecto; por eso este manual no fija una cifra que pueda quedar desactualizada.
+La suite incluye pruebas de asignación discreta, Maximum Coverage, variantes G2, influencia vecinal, relajación continua, simulación multirronda, generación reproducible de datos, validación de entradas y verificación independiente. El conteo de pruebas puede cambiar conforme se amplíe el proyecto; por eso este manual no fija una cifra que pueda quedar desactualizada.
 
 Para ejecutar una prueba específica:
 
@@ -176,7 +176,7 @@ python -m experimentos.benchmark_v2_v3 --repetitions 3 --seed 2026
 
 Genera instancias sintéticas reproducibles de tamaños 4, 6 y 8. En V2 compara la heurística secuencial con la optimización exacta conjunta. En V3 mide por separado el voraz marginal y la referencia exacta para los escenarios aditivo y competencia. Si el número de estados excede el umbral, el CSV marca `exact_available=false` y no calcula una razón respecto a un óptimo no disponible. El resultado se guarda en `resultados/benchmark_v2_v3.csv`.
 
-## 9. Resultados y verificación
+### Campaña ampliada de influencia vecinal\n\n```bash\npython -m experimentos.benchmark_vecinal_ampliado --repetitions 3 --seed 2026\n```\n\nCompara escalabilidad por tamaño/densidad, lazy greedy y relajación continua Frank-Wolfe. Registra reevaluaciones, gap dual, cotas, calidad frente al óptimo exacto cuando es viable y ajustes de regresión descriptivos. Produce `benchmark_vecinal_ampliado.csv` y `benchmark_vecinal_regresion.json`.\n\nGenerar más instancias sintéticas: `python -m experimentos.generar_datos_vecinales`.\n\n## 9. Resultados y verificación
 
 El ejecutor produce un informe JSON y un expediente automático con `entrada.json`, `informe.json`, `resultado.json`, `resultado.csv`, `trazas.json`, `trazas.csv`, `verificacion.json`, `verificacion.csv` y `metadatos.json`. También consolida las ejecuciones en `resultados/resumen.csv`.
 
@@ -197,4 +197,4 @@ Consulta [diagramas.md](diagramas.md) para los diagramas de arquitectura, flujo 
 - Los benchmarks usan datos sintéticos y sus tiempos dependen del entorno.
 - La interpretación de presupuesto acumulado y fallas de G2-V2 es la implementada en el código y los casos JSON; debe contrastarse con cualquier especificación externa adicional.
 - Las ecuaciones de interacción aditiva y competencia en G2-V3 son supuestos de modelado del equipo, ya que los archivos de referencia no especifican las fórmulas. Consultar [modelo_interacciones_grafo.md](modelo_interacciones_grafo.md).
-- La garantía (1-1/e) se aplica a Maximum Coverage monótono submodular con restricción de cardinalidad, no automáticamente a los modelos con costos o interacciones.
+- La garantía (1-1/e) se aplica a Maximum Coverage monótono submodular con restricción de cardinalidad, no automáticamente a los modelos con costos o interacciones. La extensión vecinal multirronda es experimental y mantiene un contrato separado de G2-V2.
