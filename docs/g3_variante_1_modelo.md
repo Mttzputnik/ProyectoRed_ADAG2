@@ -66,7 +66,7 @@ Con las importancias actuales (todas iguales a 1):
 
 | Método | Etapas seleccionadas | Costo total | Riesgos cubiertos |
 |---|---|---:|---:|
-| Voraz | E03, E10, E01, E09 | 16 | 8/8 |
+| Voraz | E03, E01, E10, E09 | 16 | 8/8 |
 | Exacto | E01, E05, E06 | 13 | 8/8 |
 
 El voraz cubre todos los riesgos, pero no alcanza el costo óptimo de la enumeración exacta para esta instancia.
