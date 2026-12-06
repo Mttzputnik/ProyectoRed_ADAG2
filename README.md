@@ -46,7 +46,7 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/selection_variants.py` | Algoritmos A y B | A compara el voraz por razón con el mejor nodo individual; B enumera semillas de hasta tres nodos y completa por razón. |
 | `src/verification.py` | Verificación independiente | Recalcula restricciones y objetivos de V1, V2 y V3 desde la entrada, sin modificar soluciones. |
 | `src/g2_runner.py` | `solve_case` | Entrada unificada: detecta la variante G2, ejecuta el solver y valida el resultado. |
-| `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
+| `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad; admite topes acumulados por nodo. |
 | `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
 | `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de asignaciones para G2 variante 2. |
 | `src/g2_variant2_greedy.py` | `solve_g2_variant2_greedy` | Estrategia secuencial: selección por cobertura, reparto con heap y presupuesto acumulado entre rondas. |
