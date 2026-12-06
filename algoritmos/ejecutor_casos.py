@@ -17,7 +17,8 @@ from .cobertura_con_costos import solve_g2_variant1
 from .optimizacion_rondas_fallas import solve_g2_variant2
 from .heuristica_secuencial_rondas import solve_g2_variant2_greedy
 from .optimizacion_interacciones_grafo import solve_g2_variant3
-from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3\nfrom .evidencias import save_execution_evidence\nfrom .evidencias import save_execution_evidence
+from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
+from .evidencias import save_execution_evidence\nfrom .evidencias import save_execution_evidence
 
 
 def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
@@ -65,7 +66,11 @@ def main() -> None:
                         help="Máximo de transiciones para la búsqueda exacta de V2")
     parser.add_argument("--exact-max-states", type=int, default=250_000,
                         help="Máximo de estados para referencias exactas de V3")
-    parser.add_argument("--output", type=Path, help="Ruta opcional para guardar una copia del informe JSON")\n    parser.add_argument("--evidence-dir", type=Path, default=Path("resultados/ejecuciones"),\n                        help="Directorio raíz de evidencias automáticas")\n    parser.add_argument("--no-evidence", action="store_true",\n                        help="Desactiva la generación automática de evidencias")
+    parser.add_argument("--output", type=Path, help="Ruta opcional para guardar una copia del informe JSON")
+    parser.add_argument("--evidence-dir", type=Path, default=Path("resultados/ejecuciones"),
+                        help="Directorio raíz de evidencias automáticas")
+    parser.add_argument("--no-evidence", action="store_true",
+                        help="Desactiva la generación automática de evidencias")
     args = parser.parse_args()
 
     try:
@@ -82,11 +87,20 @@ def main() -> None:
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         parser.error(str(exc))
 
+    evidence_path = None
+    if not args.no_evidence:
+        evidence_path = save_execution_evidence(
+            report, source_name=args.input, output_root=args.evidence_dir
+        )
+        report["evidencias"] = str(evidence_path)
+
     serialized = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(serialized + "\n", encoding="utf-8")
     print(serialized)
+    if evidence_path:
+        print(f"\nEvidencias guardadas en: {evidence_path}")
 
 
 if __name__ == "__main__":
