@@ -8,9 +8,9 @@ Los archivos contienen datos de entrada; los resultados se calculan al ejecutar 
 
 | Archivo | Variante | Descripción |
 |---|---|---|
-| `g2_costos_participacion.json` | G2-V1 | Cobertura máxima con costos de participación distintos y presupuesto global `presupuesto_participacion_W`. |
-| `g2_rondas_con_fallas.json` | G2-V2 | Asignación en varias rondas, con fallas fijadas, capacidad acumulada por nodo y presupuesto global compartido. |
-| `g2_interacciones_grafo.json` | G2-V3 | Dos escenarios sobre un mismo grafo no dirigido: modelo aditivo y modelo de competencia. |
+| `costos_participacion.json` | G2-V1 | Cobertura máxima con costos de participación distintos y presupuesto global `presupuesto_participacion_W`. |
+| `rondas_con_fallas.json` | G2-V2 | Asignación en varias rondas, con fallas fijadas, capacidad acumulada por nodo y presupuesto global compartido. |
+| `interacciones_grafo.json` | G2-V3 | Dos escenarios sobre un mismo grafo no dirigido: modelo aditivo y modelo de competencia. |
 
 ## Descripción de los casos
 
@@ -28,9 +28,9 @@ El archivo contiene los escenarios `aditivo` y `competencia` sobre los mismos no
 Desde la raíz del repositorio:
 
 ```bash
-python -m src.g2_runner datos/administrados/g2_costos_participacion.json
-python -m src.g2_runner datos/administrados/g2_rondas_con_fallas.json
-python -m src.g2_runner datos/administrados/g2_interacciones_grafo.json
+python -m src.g2_runner datos/administrados/costos_participacion.json
+python -m src.g2_runner datos/administrados/rondas_con_fallas.json
+python -m src.g2_runner datos/administrados/interacciones_grafo.json
 ```
 
 También se pueden ejecutar las variantes directamente con sus módulos o seleccionarlas desde la interfaz Streamlit.
