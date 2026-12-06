@@ -55,6 +55,12 @@ class G2Variant2Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "capacidad"):
             validate_g2_variant2(invalid)
 
+    def test_rejects_nonconcave_utility_table(self):
+        invalid = {**self.data, "nodos": [dict(node) for node in self.data["nodos"]]}
+        invalid["nodos"][4]["utilidad"] = [0, 10, 15, 30]
+        with self.assertRaisesRegex(ValueError, "discretamente cóncava"):
+            validate_g2_variant2(invalid)
+
     def test_rejects_unknown_failed_node(self):
         invalid = {**self.data, "fallas": {"modo": "fijadas", "por_ronda": [list(row) for row in self.data["fallas"]["por_ronda"]]}}
         invalid["fallas"]["por_ronda"][0].append("N99")
