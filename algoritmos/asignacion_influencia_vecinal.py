@@ -288,3 +288,105 @@ def exact_neighbor_allocate(
         budget_remaining=int(budget) - used,
         trace=(),
     )
+
+
+def local_search_neighbor_allocate(
+    coefficients: Sequence[float],
+    neighbors: Sequence[Sequence[tuple[int, float]]],
+    capacities: Sequence[int],
+    budget: int,
+    *,
+    alpha: float = 0.1,
+    g: UtilityFunction = math.log1p,
+    max_iterations: int = 10_000,
+) -> NeighborAllocationResult:
+    """Mejora una solución greedy mediante intercambios locales de una unidad."""
+    _validate(coefficients, neighbors, capacities, budget, alpha)
+    if isinstance(max_iterations, bool) or not isinstance(max_iterations, Integral) or max_iterations < 1:
+        raise ValueError("max_iterations debe ser un entero positivo")
+    if not callable(g):
+        raise ValueError("g debe ser una función")
+    initial = greedy_neighbor_allocate(coefficients, neighbors, capacities, budget,
+                                       alpha=alpha, g=g)
+    allocation = list(initial.allocation)
+    current = neighbor_utility(allocation, coefficients, neighbors, alpha, g)
+    trace: list[dict] = []
+    for iteration in range(1, int(max_iterations) + 1):
+        best_move = None
+        best_value = current
+        for donor, amount in enumerate(allocation):
+            if amount <= 0:
+                continue
+            for receiver, capacity in enumerate(capacities):
+                if receiver == donor or allocation[receiver] >= capacity:
+                    continue
+                allocation[donor] -= 1
+                allocation[receiver] += 1
+                candidate = neighbor_utility(allocation, coefficients, neighbors, alpha, g)
+                allocation[receiver] -= 1
+                allocation[donor] += 1
+                if candidate > best_value + 1e-12:
+                    best_value = candidate
+                    best_move = (donor, receiver)
+        if best_move is None:
+            break
+        donor, receiver = best_move
+        allocation[donor] -= 1
+        allocation[receiver] += 1
+        previous = current
+        current = best_value
+        trace.append({"iteracion": iteration, "desde": donor, "hacia": receiver,
+                      "utilidad_anterior": previous, "utilidad_nueva": current})
+    used = sum(allocation)
+    return NeighborAllocationResult(tuple(allocation),
+        neighbor_utility(allocation, coefficients, neighbors, alpha, g),
+        used, int(budget) - used, tuple(trace))
+
+
+def concave_tangent_upper_bound(
+    allocation: Sequence[int],
+    coefficients: Sequence[float],
+    neighbors: Sequence[Sequence[tuple[int, float]]],
+    capacities: Sequence[int],
+    budget: int,
+    *,
+    alpha: float = 0.1,
+    g: UtilityFunction = math.log1p,
+) -> float:
+    """Cota superior válida mediante la tangente de la relajación cóncava.
+
+    La tangente de una función cóncava domina globalmente a la función. Se
+    maximiza esa aproximación lineal sobre la relajación continua del conjunto
+    factible, obteniendo una cota superior del óptimo entero.
+    """
+    _validate(coefficients, neighbors, capacities, budget, alpha)
+    if len(allocation) != len(coefficients):
+        raise ValueError("allocation debe tener la misma longitud que coefficients")
+    if not callable(g):
+        raise ValueError("g debe ser una función")
+    if any(isinstance(x, bool) or not isinstance(x, Integral)
+           or x < 0 or x > capacities[i] for i, x in enumerate(allocation)):
+        raise ValueError("allocation debe ser entera y respetar capacidades")
+    if sum(allocation) > budget:
+        raise ValueError("allocation excede el presupuesto")
+    effective = effective_inputs(allocation, neighbors, alpha)
+    base_value = neighbor_utility(allocation, coefficients, neighbors, alpha, g)
+    gradients = []
+    for node in range(len(coefficients)):
+        gradient = float(coefficients[node]) / (1.0 + effective[node])
+        for target, weight in neighbors[node]:
+            gradient += alpha * weight * float(coefficients[target]) / (1.0 + effective[target])
+        gradients.append(gradient)
+    # Maximiza la tangente lineal sobre 0 <= z_i <= c_i, sum(z_i) <= B.
+    remaining = float(budget)
+    linear_max = 0.0
+    for node in sorted(range(len(coefficients)), key=lambda i: (-gradients[i], i)):
+        amount = min(float(capacities[node]), remaining)
+        linear_max += gradients[node] * amount
+        remaining -= amount
+        if remaining <= 0:
+            break
+    tangent_at_allocation = math.fsum(
+        gradients[i] * float(allocation[i]) for i in range(len(coefficients))
+    )
+    return base_value + linear_max - tangent_at_allocation

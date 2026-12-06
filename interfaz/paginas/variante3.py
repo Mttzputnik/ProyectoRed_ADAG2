@@ -19,3 +19,40 @@ def render(data: dict, result: dict) -> None:
         render_graph(scenario)
         with st.expander(f"Traza del voraz — {title.lower()}"):
             st.dataframe(solved["greedy"]["trace"], use_container_width=True)
+
+
+def render_neighbor(data: dict, result: dict) -> None:
+    """Explorador de asignación con influencia vecinal ponderada."""
+    st.subheader("G2 · V3 — influencia vecinal ponderada")
+    greedy, local, exact = result["greedy"], result["local_search"], result.get("exact")
+    left, middle, right = st.columns(3)
+    left.metric("Utilidad lazy greedy", f"{greedy['total_utility']:.5f}")
+    middle.metric("Búsqueda local", f"{local['total_utility']:.5f}",
+                  delta=f"{local['total_utility'] - greedy['total_utility']:.5f} vs greedy")
+    right.metric("Presupuesto usado", greedy["budget_used"])
+    st.metric("Cota superior continua (tangente)", f"{result['continuous_upper_bound']:.5f}")
+    if exact:
+        st.metric("Óptimo exacto", f"{exact['total_utility']:.5f}")
+        if exact["total_utility"] > 0:
+            st.caption(f"Calidad respecto al óptimo: {greedy['total_utility'] / exact['total_utility']:.2%}")
+    else:
+        st.warning("La referencia exacta no se calculó porque se superó el límite de enumeración.")
+        st.caption(result.get("exact_unavailable_reason", ""))
+    st.write({"alpha": result["alpha"], "nodos": len(data["nodos"]),
+              "aristas": len(data["grafo"]), "presupuesto": data["parametros"]["presupuesto"]})
+    st.dataframe([{"nodo": node["id"], "coeficiente": node["coeficiente"],
+                   "capacidad": node["capacidad"], "asignación": greedy["allocation"][i],
+                   "entrada_efectiva": greedy["effective_inputs"][i]}
+                  for i, node in enumerate(data["nodos"])],
+                 use_container_width=True, hide_index=True)
+    render_graph(data)
+    with st.expander("Traza de decisiones del lazy greedy"):
+        st.dataframe(greedy["trace"], use_container_width=True, hide_index=True)
+    with st.expander("Movimientos de mejora local"):
+        st.dataframe(local["trace"], use_container_width=True, hide_index=True)
+    if exact:
+        with st.expander("Comparación de asignaciones"):
+            st.dataframe([{"nodo": node["id"], "voraz": greedy["allocation"][i],
+                           "exacto": exact["allocation"][i]}
+                          for i, node in enumerate(data["nodos"])],
+                         use_container_width=True, hide_index=True)

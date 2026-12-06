@@ -61,7 +61,8 @@ def render() -> None:
     st.subheader("Comparación de benchmarks")
     candidates = [RESULTS / "benchmark_v2_v3.csv",
                   RESULTS / "benchmark_complejidad_v2_v3.csv",
-                  RESULTS / "benchmark_cobertura_costos.csv"]
+                  RESULTS / "benchmark_cobertura_costos.csv",
+                  RESULTS / "benchmark_influencia_vecinal.csv"]
     available = [path for path in candidates if path.exists()]
     if not available:
         st.info("No hay CSV experimentales todavía. Ejecuta uno de los benchmarks desde la raíz del proyecto.")
@@ -78,11 +79,11 @@ def render() -> None:
         frame = frame[frame["variant"].astype(str).isin(chosen_variants)]
     st.metric("Mediciones visibles", len(frame))
     st.dataframe(frame, use_container_width=True, hide_index=True)
-    numeric = [column for column in ("seconds_median", "utility", "ratio_to_exact")
+    numeric = [column for column in ("seconds_median", "utility", "ratio_to_exact", "peak_memory_bytes")
                if column in frame.columns and pd.api.types.is_numeric_dtype(frame[column])]
     if numeric:
         metric = st.selectbox("Métrica para visualizar", numeric)
-        dimensions = [column for column in ("n", "rounds", "density", "budget_fraction")
+        dimensions = [column for column in ("n", "rounds", "density", "budget_fraction", "alpha")
                       if column in frame.columns and frame[column].notna().any()]
         if dimensions:
             dimension = st.selectbox("Eje de comparación", dimensions)

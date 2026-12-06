@@ -58,3 +58,16 @@ python -m experimentos.benchmark_complejidad_v2_v3 --repetitions 3 --seed 2026
 ```
 
 El archivo resultante es `resultados/benchmark_complejidad_v2_v3.csv`.
+
+
+## 6. Campaña V3 de influencia vecinal ponderada
+
+El módulo `experimentos/benchmark_influencia_vecinal.py` varía tamaño del grafo, densidad, fracción de presupuesto e intensidad de influencia alpha. Para cada instancia usa una semilla derivada de los parámetros y registra tiempo mediano, memoria pico de Python, utilidad, disponibilidad del exacto, razón voraz/exacto y cota superior del espacio de asignaciones. El exacto se omite cuando el proxy supera `exact_limit`.
+
+Comando reproducible:
+
+```bash
+python -m experimentos.benchmark_influencia_vecinal --repetitions 5 --seed 2026 --exact-limit 100000
+```
+
+La memoria pico medida por `tracemalloc` corresponde a asignaciones rastreadas por Python, no a toda la memoria residente del proceso. La razón respecto al óptimo solo se calcula cuando el exacto finaliza. Los valores son mediciones locales y deben acompañarse del equipo, versión de Python, semilla y repeticiones.
