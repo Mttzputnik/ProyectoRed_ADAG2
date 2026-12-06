@@ -71,3 +71,12 @@ python -m experimentos.benchmark_influencia_vecinal --repetitions 5 --seed 2026 
 ```
 
 La memoria pico medida por `tracemalloc` corresponde a asignaciones rastreadas por Python, no a toda la memoria residente del proceso. La razón respecto al óptimo solo se calcula cuando el exacto finaliza. Los valores son mediciones locales y deben acompañarse del equipo, versión de Python, semilla y repeticiones.
+
+
+## Perfilado de lotes
+
+El comando `python -m algoritmos.lote_casos` registra tamaño del JSON, duración, llamadas totales/primitivas de funciones Python y memoria pico rastreada con `tracemalloc`. Las llamadas Python son una métrica del intérprete, no un conteo de operaciones del algoritmo; la memoria rastreada tampoco equivale a toda la memoria residente del proceso. La instrumentación altera el tiempo, por lo que sus resultados deben tratarse como diagnóstico y mantenerse separados de los benchmarks sin perfilado.
+
+```bash
+python -m algoritmos.lote_casos datos/suministrados --output-dir resultados/lote_suministrados
+```
