@@ -117,6 +117,8 @@ def run_batch(
                 )
                 row["evidencias"] = str(evidence)
         except Exception as exc:
+            row["estado"] = "error"
+            row["valido"] = False
             row["error"] = f"{type(exc).__name__}: {exc}"
             row["duracion_segundos"] = round(time.perf_counter() - started, 9)
         rows.append(row)
