@@ -42,11 +42,32 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/allocation.py` | `brute_force_allocate` | Verificador exacto por enumeración para instancias pequeñas. |
 | `src/selection.py` | `greedy_max_coverage` | Selección voraz para Maximum Coverage con restricción de cardinalidad. |
 | `src/selection.py` | `exact_max_coverage` | Solución exacta por enumeración para comparar instancias pequeñas. |
-| `src/selection.py` | `greedy_budgeted_coverage` | Heurística basada en ganancia marginal/costo para la variante con presupuesto. |
+| `src/selection.py` | `greedy_budgeted_coverage` | Voraz por razón ganancia/costo para cobertura presupuestada. |
+| `src/selection_variants.py` | Algoritmos A y B | A compara el voraz por razón con el mejor nodo individual; B enumera semillas de hasta tres nodos y completa por razón. |
+| `src/verification.py` | Verificación independiente | Recalcula restricciones y objetivos de V1, V2 y V3 desde la entrada, sin modificar soluciones. |
+| `src/g2_runner.py` | `solve_case` | Entrada unificada: detecta la variante G2, ejecuta el solver y valida el resultado. |
 | `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
 | `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
 | `src/g2_variant2.py` | `solve_g2_variant2` | Optimización exacta conjunta de participantes y asignaciones para G2 variante 2. |
 | `src/g2_variant3.py` | `solve_g2_variant3` | Modelos de interacción aditiva y competencia en grafo; compara voraz con referencia exacta. Las ecuaciones son supuestos documentados del equipo. |
+
+## Variantes de cobertura presupuestada (G2-V1)
+
+Además del voraz por razón y de la referencia exacta, el ejecutor calcula:
+
+- **Algoritmo A:** mejor resultado entre el voraz por razón marginal/costo y el mejor nodo individual.
+- **Algoritmo B:** enumera semillas factibles de tamaño uno, dos y tres; cada semilla de tamaño tres se completa con el voraz por razón.
+- **Referencia exacta:** enumera subconjuntos factibles cuando el número de nodos no supera el umbral configurado.
+
+El algoritmo B limita por defecto la enumeración a 100 000 semillas triples. Se puede ajustar con `--max-seed-combinations`. Las garantías teóricas dependen de las hipótesis de monotonía y submodularidad y del régimen de restricciones; consultar [el análisis teórico](docs/analisis_teorico.md#4-cobertura-presupuestada-g2-v1).
+
+Ejecutar todas las variantes G2 desde una sola entrada:
+
+```bash
+python -m src.g2_runner data/segundaEntrega/g2/variante_1.json --output results/g2_v1.json
+python -m src.g2_runner data/segundaEntrega/g2/variante_2.json --output results/g2_v2.json
+python -m src.g2_runner data/segundaEntrega/g2/variante_3.json --output results/g2_v3.json
+```
 
 ## Modelo y supuestos
 
