@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 
 from algoritmos.evidencias import save_execution_evidence
-from algoritmos.optimizacion_interacciones_grafo import validate_g2_variant3
-from algoritmos.optimizacion_rondas_fallas import validate_g2_variant2
+from algoritmos.optimizacion_interacciones_grafo import solve_g2_variant3, validate_g2_variant3
+from algoritmos.optimizacion_rondas_fallas import solve_g2_variant2, validate_g2_variant2
 from experimentos.benchmark_v2_v3 import build_v2_instance, build_v3_instance
 
 
@@ -58,6 +58,29 @@ class EvidenceTests(unittest.TestCase):
         v3 = build_v3_instance(4, 2026)
         self.assertEqual(v3, build_v3_instance(4, 2026))
         validate_g2_variant3(v3)
+
+    def test_v2_presupuesto_cero_y_todos_fallidos(self):
+        data = build_v2_instance(4, 2026)
+        data["parametros"]["presupuesto_ruido_B"] = 0
+        data["fallas"]["por_ronda"] = [[node["id"] for node in data["nodos"]]
+                                       for _ in range(data["parametros"]["numero_rondas"])]
+        result = solve_g2_variant2(data)
+        self.assertEqual(result.budget_spent, 0)
+        self.assertEqual(result.total_utility, 0)
+        self.assertTrue(all(not selected for selected in result.selected_by_round))
+
+    def test_v3_presupuesto_cero_produce_asignacion_nula(self):
+        data = build_v3_instance(4, 2026)
+        for scenario in (data["aditivo"], data["competencia"]):
+            scenario["parametros"]["presupuesto_ruido_B"] = 0
+        result = solve_g2_variant3(data)
+        self.assertEqual(result.additive.greedy.allocation, (0, 0, 0, 0))
+        self.assertEqual(result.additive.exact.total_utility, 0)
+        self.assertEqual(result.competition.exact.total_utility, 0)
+
+    def test_instancia_sintetica_mayor_se_valida_sin_forzar_optimo(self):
+        validate_g2_variant2(build_v2_instance(8, 99))
+        validate_g2_variant3(build_v3_instance(8, 99))
 
 
 if __name__ == "__main__":
