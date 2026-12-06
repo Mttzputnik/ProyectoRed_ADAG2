@@ -15,8 +15,9 @@ from typing import Any, Mapping
 
 from .g2 import solve_g2_variant1
 from .g2_variant2 import solve_g2_variant2
+from .g2_variant2_greedy import solve_g2_variant2_greedy
 from .g2_variant3 import solve_g2_variant3
-from .verification import _verify_v1, _verify_v2, _verify_v3
+from .verification import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
 
 
 def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
@@ -27,18 +28,28 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
     if not isinstance(data, Mapping):
         raise ValueError("La raíz del JSON debe ser un objeto")
     case = data.get("caso")
+    heuristic_report = None
     if case == "variante_1":
         result = solve_g2_variant1(data, exact_max_nodes=exact_max_nodes, max_seed_combinations=max_seed_combinations)
         verification = _verify_v1(data, result)
     elif case == "variante_2":
         result = solve_g2_variant2(data, max_states=max_states, max_transitions=max_transitions)
         verification = _verify_v2(data, result)
+        heuristic = solve_g2_variant2_greedy(data)
+        heuristic_verification = _verify_v2_greedy(data, heuristic, result)
+        heuristic_report = {
+            "verificacion": heuristic_verification,
+            "resultado": asdict(heuristic),
+        }
     elif case == "variante_3":
         result = solve_g2_variant3(data, exact_max_states=exact_max_states)
         verification = _verify_v3(data, result)
     else:
         raise ValueError("No se reconoce el campo 'caso'. Valores admitidos: variante_1, variante_2, variante_3")
-    return {"caso": case, "verificacion": verification, "resultado": asdict(result)}
+    report = {"caso": case, "verificacion": verification, "resultado": asdict(result)}
+    if heuristic_report is not None:
+        report["heuristica_secuencial"] = heuristic_report
+    return report
 
 
 def main() -> None:
