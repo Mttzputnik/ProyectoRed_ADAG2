@@ -191,7 +191,7 @@ def main() -> None:
     parser.add_argument(
         "input",
         nargs="?",
-        default="datos/administrados/g2_costos_participacion.json",
+        default="datos/administrados/costos_participacion.json",
         help="Ruta al JSON de G2 variante 1",
     )
     parser.add_argument(
