@@ -105,14 +105,17 @@ def _measure(function, repetitions: int) -> tuple[Any, float]:
 
 
 def run(repetitions: int = 3, seed: int = 2026,
-        output_dir: str | Path = "resultados") -> list[dict[str, Any]]:
+        output_dir: str | Path = "resultados",
+        sizes: tuple[int, ...] = (4, 6, 8)) -> list[dict[str, Any]]:
     if repetitions < 1:
         raise ValueError("repetitions debe ser positivo")
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     rows: list[dict[str, Any]] = []
 
-    for n in (4, 6, 8):
+    if not sizes or any(isinstance(n, bool) or not isinstance(n, int) or n < 1 for n in sizes):
+        raise ValueError("sizes debe contener enteros positivos")
+    for n in sizes:
         v2 = build_v2_instance(n, seed + n)
         try:
             exact, exact_seconds = _measure(
