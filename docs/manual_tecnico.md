@@ -51,12 +51,13 @@ main.py
   ├── src/instances.py     genera cobertura, marginales y grafo sintéticos
   ├── src/selection.py     selecciona nodos por cobertura
   ├── src/allocation.py    reparte el presupuesto entre nodos seleccionados
-  └── src/simulation.py    coordina rondas, fallos y efectos de vecindad
+  ├── src/simulation.py    coordina rondas, fallos y efectos de vecindad
+  └── src/g2.py            adapta y resuelve G2 variante 1
 
 experiments/benchmark.py   mide tiempos en instancias sintéticas
 tests/test_algorithms.py   verifica contratos y propiedades básicas
 docs/analisis_teorico.md   formalización, pruebas y complejidad
-ANALISIS_TEORICO.md        copia de consulta del análisis teórico
+docs/manual_tecnico.md    manual técnico y operativo
 ```
 
 ### Flujo de ejecución principal
@@ -171,7 +172,7 @@ El modelo es Maximum Coverage con costos: cada nodo tiene un costo de participac
 
 La salida JSON incluye selección voraz, costo consumido, cobertura, ganancias marginales, presupuesto restante, traza por paso y resultado exacto de referencia. La traza permite verificar que el costo acumulado nunca supera W.
 
-### 4.4 Simulación
+### 4.5 Simulación
 
 ```python
 run_rounds(
