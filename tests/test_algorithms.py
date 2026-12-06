@@ -72,6 +72,27 @@ class SelectionTests(unittest.TestCase):
 
 
 class SimulationTests(unittest.TestCase):
+    def test_rounds_respect_cumulative_node_capacities(self):
+        sets = {0: {"a"}, 1: {"b"}}
+        gains = [[5, 4, 3], [4, 3, 2]]
+        rounds = run_rounds(
+            sets, gains, rounds=3, k=2, budget_per_round=2,
+            seed=1, node_total_capacities=[1, 2],
+        )
+        self.assertEqual(rounds[0].cumulative_allocation, (1, 1))
+        self.assertEqual(rounds[-1].cumulative_allocation, (1, 2))
+        self.assertLessEqual(rounds[-1].cumulative_allocation[0], 1)
+        self.assertLessEqual(rounds[-1].cumulative_allocation[1], 2)
+
+    def test_rounds_reject_capacity_larger_than_available_marginals(self):
+        sets = {0: {"a"}}
+        gains = [[5, 4]]
+        with self.assertRaisesRegex(ValueError, "no puede superar"):
+            run_rounds(
+                sets, gains, rounds=1, k=1, budget_per_round=1,
+                node_total_capacities=[3],
+            )
+
     def test_rounds_reproducible(self):
         sets = generate_coverage_instance(8, 30, seed=3)
         gains = generate_concave_marginals(8, 5, seed=4)
