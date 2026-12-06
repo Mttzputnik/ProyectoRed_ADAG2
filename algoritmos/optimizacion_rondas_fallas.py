@@ -32,6 +32,11 @@ class G2Variant2Result:
     utility_by_node: tuple[int, ...]
     trace: tuple[dict[str, Any], ...]
 
+    @property
+    def asignacion_presupuesto_by_round(self) -> tuple[tuple[int, ...], ...]:
+        """Alias de compatibilidad para verificadores y clientes previos."""
+        return self.allocation_by_round
+
 
 def load_g2_variant2(path: str | Path) -> dict[str, Any]:
     """Carga y valida el JSON de G2 variante 2."""
