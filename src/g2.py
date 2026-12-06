@@ -14,6 +14,10 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from .selection import SelectionResult, greedy_budgeted_coverage
+from .selection_variants import (
+    budgeted_coverage_algorithm_a,
+    budgeted_coverage_algorithm_b,
+)
 
 
 @dataclass(frozen=True)
@@ -29,6 +33,13 @@ class G2Variant1Result:
     exact_selected: tuple[str, ...] | None
     exact_cost: int | None
     exact_coverage: int | None
+    algorithm_a_selected: tuple[str, ...]
+    algorithm_a_cost: int
+    algorithm_a_coverage: int
+    algorithm_b_selected: tuple[str, ...]
+    algorithm_b_cost: int
+    algorithm_b_coverage: int
+    algorithm_b_marginal_gains: tuple[int, ...]
 
 
 def load_g2_variant1(path: str | Path) -> dict[str, Any]:
@@ -102,7 +113,8 @@ def exact_budgeted_coverage(
 
 
 def solve_g2_variant1(
-    data: Mapping[str, Any], *, exact_max_nodes: int = 18
+    data: Mapping[str, Any], *, exact_max_nodes: int = 18,
+    max_seed_combinations: int = 100_000,
 ) -> G2Variant1Result:
     """Resuelve G2-V1; omite la enumeración exacta si N supera el umbral.
 
@@ -117,6 +129,11 @@ def solve_g2_variant1(
     costs = {node["id"]: node["costo_participacion"] for node in nodes}
 
     selection = greedy_budgeted_coverage(sets_by_node, costs, budget)
+    algorithm_a = budgeted_coverage_algorithm_a(sets_by_node, costs, budget)
+    algorithm_b = budgeted_coverage_algorithm_b(
+        sets_by_node, costs, budget,
+        max_seed_combinations=max_seed_combinations,
+    )
     covered: set[str] = set()
     trace: list[dict[str, Any]] = []
     for step, (node_id, gain) in enumerate(zip(selection.selected, selection.marginal_gains), start=1):
@@ -160,6 +177,13 @@ def solve_g2_variant1(
         exact_selected=exact.selected if exact is not None else None,
         exact_cost=(sum(costs[node_id] for node_id in exact.selected) if exact is not None else None),
         exact_coverage=(int(exact.utility) if exact is not None else None),
+        algorithm_a_selected=tuple(algorithm_a.selected),
+        algorithm_a_cost=sum(costs[node_id] for node_id in algorithm_a.selected),
+        algorithm_a_coverage=int(algorithm_a.utility),
+        algorithm_b_selected=tuple(algorithm_b.selected),
+        algorithm_b_cost=sum(costs[node_id] for node_id in algorithm_b.selected),
+        algorithm_b_coverage=int(algorithm_b.utility),
+        algorithm_b_marginal_gains=tuple(int(value) for value in algorithm_b.marginal_gains),
     )
 
 
