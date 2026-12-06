@@ -64,3 +64,15 @@ La generación por defecto crea 12 tamaños/densidades parametrizables en el scr
 ## Extensión experimental multirronda
 
 El contrato `variante_3_vecinal_multirronda` es una extensión experimental separada. Requiere `parametros.rondas`, `presupuesto_por_ronda`, y opcionalmente `alpha`, `probabilidad_falla`, `semilla`, además de `nodos` y `grafo`. Cada nodo declara `id`, `coeficiente` y `capacidad`. La simulación consume capacidades de forma acumulada y fija los fallos mediante semilla reproducible. No sustituye el contrato de G2-V2.
+
+
+## Modelo tabulado de influencia vecinal
+
+Los ejemplos `tabla_aditivo_demo.json` y `tabla_competencia_demo.json` usan el contrato independiente `variante_3_vecinal_tabla`. Cada nodo tiene una tabla de utilidad y una capacidad. El escenario aditivo requiere además `tabla_h`; el de competencia usa `gamma` para reducir entradas efectivas por las asignaciones de vecinos. Se usa interpolación lineal entre puntos y saturación después del último valor.
+
+**Importante:** son las hipótesis tabuladas documentadas en el proyecto de referencia y no deben atribuirse como fórmula oficial del curso sin confirmación del docente. Ejecución:
+
+```bash
+python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/tabla_aditivo_demo.json
+python -m algoritmos.ejecutor_casos datos/sinteticos/vecinales/tabla_competencia_demo.json
+```
