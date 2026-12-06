@@ -36,7 +36,7 @@ También se estudian variantes con costos de participación, fallas por ronda e 
 | G2-V1: costos | Cobertura con presupuesto de participación; incluye voraz por razón, algoritmos A/B y referencia exacta. |
 | G2-V2: fallas | Optimización conjunta por rondas y estrategia heurística secuencial. |
 | G2-V3: interacciones | Modelos aditivo y de competencia sobre un grafo. |
-| G2-V3 vecinal | Influencia vecinal ponderada, lazy greedy, búsqueda local, cota superior continua por tangente, referencia exacta opcional y verificación independiente. |
+| G2-V3 vecinal | Influencia vecinal ponderada, lazy greedy, búsqueda local, relajación continua Frank-Wolfe, cotas superiores tangentes, referencia exacta opcional y verificación independiente. |\n| V3 vecinal multirronda experimental | Simulación por rondas con fallas reproducibles, capacidades acumuladas y optimización sobre el subgrafo activo. |
 | Verificación | Recalcula restricciones y objetivos desde la entrada para revisar la factibilidad de los resultados. |
 | Simulación | Ejecuta rondas con fallas reproducibles y efectos de vecindad. |
 
@@ -133,7 +133,7 @@ Los resultados de benchmarks se almacenan en `resultados/`. La campaña ampliada
 
 ```bash
 python -m experimentos.benchmark_complejidad_v2_v3 --repetitions 3 --seed 2026
-python -m experimentos.benchmark_influencia_vecinal --repetitions 5 --seed 2026
+python -m experimentos.benchmark_influencia_vecinal --repetitions 5 --seed 2026\npython -m experimentos.benchmark_vecinal_ampliado --repetitions 3 --seed 2026\npython -m experimentos.generar_datos_vecinales
 ```
 
 Cada ejecución del ejecutor o de Streamlit genera un expediente en `resultados/ejecuciones/` y actualiza `resultados/resumen.csv`. Los tiempos dependen del equipo y de las condiciones de ejecución. Las mediciones sintéticas sirven para comparar implementaciones, pero no sustituyen una validación sobre datos reales o una instancia oficial.
@@ -167,7 +167,7 @@ ProyectoRed_ADAG2/
 |---|---|
 | [Análisis teórico](documentacion/analisis_teorico.md) | Modelo de asignación, Maximum Coverage, complejidad, submodularidad y NP-dureza. |
 | [Manual técnico](documentacion/manual_tecnico.md) | Arquitectura, contratos, formatos de entrada/salida, comandos y límites operativos. |
-| [Modelo de influencia vecinal](documentacion/modelo_influencia_vecinal.md) | Ecuaciones, hipótesis, propiedades DR-submodulares y complejidad del modelo vecinal ponderado. |
+| [Modelo de influencia vecinal](documentacion/modelo_influencia_vecinal.md) | Ecuaciones, hipótesis, propiedades DR-submodulares, relajación continua y cotas. |\n| [Datos sintéticos](datos/administrados/README.md) | Catálogo de casos administrados y banco reproducible de grafos vecinales sintéticos. |
 | [Modelo G2-V3](documentacion/modelo_interacciones_grafo.md) | Ecuaciones, hipótesis y consecuencias de los escenarios de interacción. |
 | [Datos administrados](datos/administrados/README.md) | Descripción de los casos JSON de prueba y cómo ejecutarlos. |
 | [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
