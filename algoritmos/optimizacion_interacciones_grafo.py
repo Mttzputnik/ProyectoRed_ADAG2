@@ -37,6 +37,11 @@ class G2Variant3Solution:
     budget_remaining: int
     trace: tuple[dict[str, Any], ...]
 
+    @property
+    def asignacion_presupuesto(self) -> tuple[int, ...]:
+        """Alias de compatibilidad con el verificador y pruebas existentes."""
+        return self.allocation
+
 
 @dataclass(frozen=True)
 class G2Variant3ScenarioResult:
