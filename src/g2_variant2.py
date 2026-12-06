@@ -129,17 +129,35 @@ def solve_g2_variant2(data: Mapping[str, Any]) -> G2Variant2Result:
         for failed in failed_by_round
     )
 
-    def round_actions(state: tuple[int, ...], active: tuple[int, ...], budget_left: int):
-        """Genera vectores de incremento con a lo sumo k receptores."""
+    # Última ronda en la que cada nodo puede participar. Después de ella,
+    # su asignación deja de afectar las decisiones futuras y puede retirarse
+    # del estado, conservando únicamente su utilidad ya determinada.
+    last_active_round = tuple(
+        max((r for r, active in enumerate(active_by_round) if i in active), default=-1)
+        for i in range(len(ids))
+    )
+    live_by_round = tuple(
+        tuple(i for i in range(len(ids)) if last_active_round[i] >= r)
+        for r in range(len(active_by_round))
+    )
+
+    def round_actions(
+        live_indices: tuple[int, ...],
+        state: tuple[int, ...],
+        active: tuple[int, ...],
+        budget_left: int,
+    ):
+        """Genera incrementos factibles sobre los nodos aún relevantes."""
         action = [0] * len(ids)
+        active_positions = tuple(live_indices.index(i) for i in active)
 
         def visit(position: int, positive_count: int, units_left: int):
-            if position == len(active):
+            if position == len(active_positions):
                 yield tuple(action)
                 return
-            node_index = active[position]
-            max_add = min(capacities[node_index] - state[node_index], units_left)
-            # Primero no asignar; después probar incrementos positivos en orden.
+            state_position = active_positions[position]
+            node_index = live_indices[state_position]
+            max_add = min(capacities[node_index] - state[state_position], units_left)
             action[node_index] = 0
             yield from visit(position + 1, positive_count, units_left)
             if positive_count < k:
@@ -151,39 +169,61 @@ def solve_g2_variant2(data: Mapping[str, Any]) -> G2Variant2Result:
         yield from visit(0, 0, budget_left)
 
     @lru_cache(maxsize=None)
-    def best_from(round_index: int, state: tuple[int, ...]):
+    def best_from(
+        round_index: int,
+        state: tuple[int, ...],
+        budget_left: int,
+    ):
+        """Devuelve utilidad futura, gasto futuro y calendario óptimos."""
         if round_index == len(active_by_round):
-            value = sum(utilities[i][state[i]] for i in range(len(ids)))
-            return value, ()
+            return 0, 0, ()
 
-        spent = sum(state)
-        budget_left = total_budget - spent
-        best_value = -1
-        best_schedule: tuple[tuple[int, ...], ...] = ()
-        best_remaining = -1
+        live_indices = live_by_round[round_index]
         active = active_by_round[round_index]
+        next_live_indices = live_by_round[round_index + 1] if round_index + 1 < len(active_by_round) else ()
+        positions = {node_index: position for position, node_index in enumerate(live_indices)}
+        best_value = -1
+        best_spend = 0
+        best_schedule: tuple[tuple[int, ...], ...] = ()
 
-        for action in round_actions(state, active, budget_left):
-            next_state = tuple(state[i] + action[i] for i in range(len(ids)))
-            future_value, future_schedule = best_from(round_index + 1, next_state)
-            remaining = total_budget - sum(next_state)
+        for action in round_actions(live_indices, state, active, budget_left):
+            spent_round = sum(action)
+            next_allocations = {
+                node_index: state[position] + action[node_index]
+                for node_index, position in positions.items()
+            }
+            finalized_value = sum(
+                utilities[i][next_allocations[i]]
+                for i in live_indices
+                if last_active_round[i] == round_index
+            )
+            next_state = tuple(next_allocations[i] for i in next_live_indices)
+            future_value, future_spend, future_schedule = best_from(
+                round_index + 1,
+                next_state,
+                budget_left - spent_round,
+            )
+            candidate_value = finalized_value + future_value
+            candidate_spend = spent_round + future_spend
             schedule = (action,) + future_schedule
+
             if (
-                future_value > best_value
-                or (future_value == best_value and remaining > best_remaining)
+                candidate_value > best_value
+                or (candidate_value == best_value and candidate_spend < best_spend)
                 or (
-                    future_value == best_value
-                    and remaining == best_remaining
+                    candidate_value == best_value
+                    and candidate_spend == best_spend
                     and schedule < best_schedule
                 )
             ):
-                best_value = future_value
+                best_value = candidate_value
+                best_spend = candidate_spend
                 best_schedule = schedule
-                best_remaining = remaining
-        return best_value, best_schedule
 
-    initial = tuple(0 for _ in ids)
-    optimum, schedule = best_from(0, initial)
+        return best_value, best_spend, best_schedule
+
+    initial = tuple(0 for _ in live_by_round[0])
+    optimum, optimal_spend, schedule = best_from(0, initial, total_budget)
     cumulative = [0] * len(ids)
     selected_by_round: list[tuple[str, ...]] = []
     allocation_by_round: list[tuple[int, ...]] = []
