@@ -265,3 +265,34 @@ El [manual técnico y operativo](docs/manual_tecnico.md) reúne la arquitectura,
 ## G2 variante 3: modelo de interacción
 
 La variante 3 tiene dos escenarios sobre un grafo no dirigido. Como el enunciado y el LEEME no especifican las ecuaciones de interacción, el equipo adoptó supuestos explícitos para influencia aditiva y competencia. **No son fórmulas oficiales del docente**. La formalización, las restricciones, los resultados de referencia y las limitaciones están en [docs/g2_variante_3_modelo.md](docs/g2_variante_3_modelo.md).
+
+
+## Ejecutor unificado de G2
+
+Las tres variantes pueden ejecutarse desde un único punto de entrada. El ejecutor identifica la variante a partir del campo raíz `caso` del JSON y conserva el contrato específico de cada variante:
+
+- `variante_1`: costos de participación y cobertura.
+- `variante_2`: rondas con fallas fijadas.
+- `variante_3`: escenarios aditivo y de competencia sobre un grafo.
+
+Ejecutar cualquier JSON válido de las variantes:
+
+```bash
+python -m src.g2_runner ruta/al/archivo.json
+```
+
+Guardar el informe en un archivo:
+
+```bash
+python -m src.g2_runner ruta/al/archivo.json --output results/mi_ejecucion.json
+```
+
+Los límites de las referencias exactas pueden ajustarse sin cambiar el código:
+
+```bash
+python -m src.g2_runner caso.json --exact-max-nodes 18 --max-states 1000000 --max-transitions 10000000 --exact-max-states 250000
+```
+
+El informe contiene la variante detectada, el resultado del algoritmo y un bloque `verificacion`. El verificador recalcula las restricciones principales usando los datos de entrada: costos y cobertura en V1; participantes, fallas, capacidades, presupuesto y utilidad en V2; capacidades, presupuesto y función objetivo en V3.
+
+La verificación comprueba la coherencia y factibilidad del resultado; no convierte una heurística voraz en un algoritmo óptimo ni añade garantías de aproximación que no estén demostradas. Si se supera un límite de búsqueda exacta, la ejecución informa el error de límite en lugar de presentar una solución exacta inexistente. Las ecuaciones de interacción de V3 siguen siendo los supuestos de modelado documentados en `src/g2_variant3.py`.
