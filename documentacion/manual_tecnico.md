@@ -160,7 +160,15 @@ python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 
 Compara voraz por razón, algoritmos A/B y referencia exacta en instancias sintéticas. Guarda `resultados/benchmark_cobertura_costos.csv`.
 
-### Campaña ampliada de complejidad G2-V2 y G2-V3\n\n```bash\npython -m experimentos.benchmark_complejidad_v2_v3 --repetitions 3 --seed 2026\n```\n\nVaría nodos, rondas y proporción de fallas en V2; y nodos, densidad de aristas y fracción de presupuesto en V3. Registra tiempos medianos, proxies del espacio de búsqueda y calidad frente a la referencia exacta cuando está disponible. Exporta `resultados/benchmark_complejidad_v2_v3.csv`. La interpretación de los proxies y los límites estadísticos se explica en [analisis_experimental.md](analisis_experimental.md).\n\n### Benchmark base G2-V2 y G2-V3
+### Campaña ampliada de complejidad G2-V2 y G2-V3
+
+```bash
+python -m experimentos.benchmark_complejidad_v2_v3 --repetitions 3 --seed 2026
+```
+
+Varía nodos, rondas y proporción de fallas en V2; y nodos, densidad de aristas y fracción de presupuesto en V3. Registra tiempos medianos, proxies del espacio de búsqueda y calidad frente a la referencia exacta cuando está disponible. Exporta `resultados/benchmark_complejidad_v2_v3.csv`. La interpretación de los proxies y los límites estadísticos se explica en [analisis_experimental.md](analisis_experimental.md).
+
+### Benchmark base G2-V2 y G2-V3
 
 ```bash
 python -m experimentos.benchmark_v2_v3 --repetitions 3 --seed 2026
@@ -179,7 +187,9 @@ El ejecutor produce un informe JSON y un expediente automático con `entrada.jso
 
 La verificación comprueba factibilidad y consistencia según las reglas codificadas. No prueba que toda solución heurística sea óptima ni añade garantías de aproximación.
 
-La interfaz tiene navegación entre «Ejecutar caso» e «Historial y experimentos». Permite filtrar ejecuciones por variante, inspeccionar el JSON original y el informe, y consultar los CSV de benchmarks.\n\nConsulta [diagramas.md](diagramas.md) para los diagramas de arquitectura, flujo de ejecución y modelos.
+La interfaz tiene navegación entre «Ejecutar caso» e «Historial y experimentos». Permite filtrar ejecuciones por variante, inspeccionar el JSON original y el informe, y consultar los CSV de benchmarks.
+
+Consulta [diagramas.md](diagramas.md) para los diagramas de arquitectura, flujo de ejecución y modelos.
 
 ## 10. Limitaciones y supuestos
 
