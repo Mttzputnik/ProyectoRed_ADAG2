@@ -102,3 +102,63 @@ Cada ejecución del CLI o de Streamlit crea una carpeta independiente en `result
 | `metadatos.json` | Caso, archivo de entrada y fecha UTC. |
 
 Las carpetas de ejecución se generan con identificadores únicos para evitar sobrescribir evidencia previa. Los CSV usan UTF-8 con BOM para facilitar su apertura en hojas de cálculo.
+
+
+## 5. Configuración centralizada
+
+```mermaid
+flowchart TD
+    JSONCFG[Archivo opcional de configuración] --> VALID[Validar claves y tipos]
+    DEFAULT[Configuración predeterminada] --> MERGE[Combinar configuración]
+    VALID --> MERGE
+    MERGE --> LIMITS[Límites efectivos V1, V2 y V3]
+    MERGE --> MODEL[Hipótesis y ecuaciones documentadas]
+    LIMITS --> RUN[Ejecutor]
+    MODEL --> EVID[Metadatos de evidencia]
+    RUN --> EVID
+```
+
+## 6. Navegación del panel
+
+```mermaid
+flowchart TD
+    APP[Aplicación Streamlit] --> NAV{Navegación}
+    NAV --> EXEC[Ejecutar caso]
+    NAV --> HIST[Historial y experimentos]
+    EXEC --> LOAD[Cargar JSON]
+    LOAD --> SOLVE[Resolver y verificar]
+    SOLVE --> SAVE[Guardar expediente y resumen]
+    HIST --> FILTER[Filtrar por variante]
+    FILTER --> INSPECT[Inspeccionar entrada e informe]
+    HIST --> BENCH[Seleccionar CSV de benchmark]
+    BENCH --> COMP[Comparar tiempos y utilidad]
+```
+
+## 7. Modelo de datos del expediente
+
+```mermaid
+classDiagram
+    class Ejecucion {
+      +string id_ejecucion
+      +datetime fecha_utc
+      +string caso
+      +string algoritmo
+      +float duracion_segundos
+      +string python_version
+    }
+    class Entrada {
+      +JSON original
+    }
+    class Parametros {
+      +JSON parametros_ejecucion
+      +JSON configuracion_modelo
+    }
+    class Informe {
+      +JSON resultado
+      +JSON verificacion
+      +JSON trazas
+    }
+    Ejecucion *-- Entrada
+    Ejecucion *-- Parametros
+    Ejecucion *-- Informe
+```
