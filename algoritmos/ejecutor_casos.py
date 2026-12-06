@@ -50,11 +50,11 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ejecutor unificado de las variantes G2")
     parser.add_argument("input", help="Ruta al archivo JSON de entrada")
-    parser.add_argument("--exact-max-nodes", type=int, default=18)
-    parser.add_argument("--max-seed-combinations", type=int, default=100_000)
-    parser.add_argument("--max-states", type=int, default=1_000_000)
-    parser.add_argument("--max-transitions", type=int, default=10_000_000)
-    parser.add_argument("--exact-max-states", type=int, default=250_000)
+    parser.add_argument("--exact-max-nodes", type=int)
+    parser.add_argument("--max-seed-combinations", type=int)
+    parser.add_argument("--max-states", type=int)
+    parser.add_argument("--max-transitions", type=int)
+    parser.add_argument("--exact-max-states", type=int)
     parser.add_argument("--model-config", type=Path, help="JSON opcional con sobreescrituras de configuración del modelo")
     parser.add_argument("--output", type=Path, help="Ruta para guardar una copia del informe JSON")
     parser.add_argument("--evidence-dir", type=Path, default=Path("resultados/ejecuciones"))
@@ -65,10 +65,13 @@ def main() -> None:
         data = json.loads(Path(args.input).read_text(encoding="utf-8"))
         overrides = json.loads(args.model_config.read_text(encoding="utf-8")) if args.model_config else None
         config = merge_model_config(overrides)
-        parameters = {"exact_max_nodes": args.exact_max_nodes,
-                      "max_seed_combinations": args.max_seed_combinations,
-                      "max_states": args.max_states, "max_transitions": args.max_transitions,
-                      "exact_max_states": args.exact_max_states}
+        parameters = {
+            "exact_max_nodes": args.exact_max_nodes if args.exact_max_nodes is not None else config["v1"]["exact_max_nodes"],
+            "max_seed_combinations": args.max_seed_combinations if args.max_seed_combinations is not None else config["v1"]["max_seed_combinations"],
+            "max_states": args.max_states if args.max_states is not None else config["v2"]["max_states"],
+            "max_transitions": args.max_transitions if args.max_transitions is not None else config["v2"]["max_transitions"],
+            "exact_max_states": args.exact_max_states if args.exact_max_states is not None else config["v3"]["exact_max_states"],
+        }
         start = time.perf_counter()
         report = solve_case(data, **parameters)
         elapsed = time.perf_counter() - start
