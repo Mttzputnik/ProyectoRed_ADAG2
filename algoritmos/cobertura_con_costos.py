@@ -54,7 +54,7 @@ def load_g2_variant1(path: str | Path) -> dict[str, Any]:
 
 
 def validate_g2_variant1(data: Mapping[str, Any]) -> None:
-    """Valida el contrato de datos documentado en datos/administrados/README.md."""
+    """Valida el contrato de datos documentado en datos/suministrados/README.md."""
     if not isinstance(data, Mapping):
         raise ValueError("La raíz del JSON debe ser un objeto")
     if data.get("caso") != "variante_1":
@@ -191,7 +191,7 @@ def main() -> None:
     parser.add_argument(
         "input",
         nargs="?",
-        default="datos/administrados/costos_participacion.json",
+        default="datos/suministrados/costos_participacion.json",
         help="Ruta al JSON de G2 variante 1",
     )
     parser.add_argument(
