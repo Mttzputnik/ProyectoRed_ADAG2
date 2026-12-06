@@ -163,6 +163,84 @@ def _verify_v2(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
     }
 
 
+
+def _verify_v2_greedy(data: Mapping[str, Any], result: Any, exact_result: Any | None = None) -> dict[str, Any]:
+    """Verifica la heurística secuencial de V2 sin confiar en su traza."""
+    params = data["parametros"]
+    nodes = data["nodos"]
+    ids = [node["id"] for node in nodes]
+    by_id = {node_id: i for i, node_id in enumerate(ids)}
+    rounds = params["numero_rondas"]
+    k = params["cupo_participantes_por_ronda_k"]
+    budget = params["presupuesto_ruido_B"]
+    failures = data["fallas"]["por_ronda"]
+
+    _require(len(result.selected_by_round) == rounds, "V2 voraz: cantidad de selecciones incorrecta")
+    _require(len(result.allocation_by_round) == rounds, "V2 voraz: cantidad de asignaciones incorrecta")
+    _require(len(result.trace) == rounds, "V2 voraz: cantidad de registros de traza incorrecta")
+
+    cumulative = [0] * len(nodes)
+    spent = 0
+    for r in range(rounds):
+        selected = tuple(result.selected_by_round[r])
+        allocation = tuple(result.allocation_by_round[r])
+        failed = set(failures[r])
+        _require(len(allocation) == len(nodes),
+                 f"V2 voraz ronda {r + 1}: longitud de asignación incorrecta")
+        _require(len(selected) <= k, f"V2 voraz ronda {r + 1}: supera el cupo")
+        _require(len(selected) == len(set(selected)),
+                 f"V2 voraz ronda {r + 1}: nodos repetidos")
+        _require(all(node_id in by_id for node_id in selected),
+                 f"V2 voraz ronda {r + 1}: nodo desconocido")
+        _require(set(selected).isdisjoint(failed),
+                 f"V2 voraz ronda {r + 1}: selecciona nodos fallidos")
+        _require(all(_is_int(x) and x >= 0 for x in allocation),
+                 f"V2 voraz ronda {r + 1}: asignación inválida")
+        positive = {ids[i] for i, amount in enumerate(allocation) if amount > 0}
+        _require(positive.issubset(set(selected)),
+                 f"V2 voraz ronda {r + 1}: asigna a un nodo no seleccionado")
+        for i, amount in enumerate(allocation):
+            if ids[i] in failed:
+                _require(amount == 0, f"V2 voraz ronda {r + 1}: asigna a nodo fallido {ids[i]}")
+            cumulative[i] += amount
+        spent += sum(allocation)
+
+        covered: set[str] = set()
+        for node_id in selected:
+            covered.update(nodes[by_id[node_id]]["cubre"])
+        _require(len(covered) == result.trace[r]["ganancia_cobertura"],
+                 f"V2 voraz ronda {r + 1}: cobertura reportada incorrecta")
+        _require(sum(result.trace[r]["cobertura_marginal"]) == len(covered),
+                 f"V2 voraz ronda {r + 1}: marginales de cobertura incorrectas")
+
+    for i, node in enumerate(nodes):
+        _require(cumulative[i] <= node["presupuesto_total_nodo"],
+                 f"V2 voraz excede capacidad de {node['id']}")
+    utility_by_node = tuple(
+        node["utilidad"][cumulative[i]] for i, node in enumerate(nodes)
+    )
+    _require(tuple(cumulative) == tuple(result.cumulative_allocation),
+             "V2 voraz: asignación acumulada incorrecta")
+    _require(spent == result.budget_spent, "V2 voraz: presupuesto gastado incorrecto")
+    _require(spent + result.budget_remaining == budget,
+             "V2 voraz: presupuesto restante incorrecto")
+    _require(spent <= budget, "V2 voraz: excede presupuesto global")
+    _require(utility_by_node == tuple(result.utility_by_node),
+             "V2 voraz: utilidad por nodo incorrecta")
+    _require(sum(utility_by_node) == result.total_utility,
+             "V2 voraz: utilidad total incorrecta")
+    if exact_result is not None:
+        _require(result.total_utility <= exact_result.total_utility,
+                 "V2 voraz supera la solución exacta conjunta")
+    return {
+        "valido": True,
+        "restricciones": [
+            "fallas por ronda", "cupo de participantes", "cobertura recalculada",
+            "asignaciones enteras", "capacidad acumulada por nodo",
+            "presupuesto global", "utilidad recalculada",
+        ],
+    }
+
 def _scenario_objective(scenario: Mapping[str, Any], allocation: tuple[int, ...], kind: str) -> float:
     nodes = scenario["nodos"]
     ids = [node["id"] for node in nodes]
