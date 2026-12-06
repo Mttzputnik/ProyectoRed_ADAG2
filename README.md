@@ -37,11 +37,12 @@ También se estudian variantes con costos de participación, fallas por ronda e 
 | G2-V2: fallas | Optimización conjunta por rondas y estrategia heurística secuencial. |
 | G2-V3: interacciones | Modelos aditivo y de competencia sobre un grafo. |
 | G2-V3 vecinal | Influencia vecinal ponderada, lazy greedy, búsqueda local, relajación continua Frank-Wolfe, cotas superiores tangentes, referencia exacta opcional y verificación independiente. |
+| V3 vecinal tabulada | Subcasos aditivo y competencia con interpolación de tablas, greedy y exacto para instancias pequeñas. |
 | V3 vecinal multirronda experimental | Simulación por rondas con fallas reproducibles, capacidades acumuladas y optimización sobre el subgrafo activo. |
 | Verificación | Recalcula restricciones y objetivos desde la entrada para revisar la factibilidad de los resultados. |
 | Simulación | Ejecuta rondas con fallas reproducibles y efectos de vecindad. |
 
-La garantía clásica de aproximación (1-1/e) corresponde a Maximum Coverage monótono submodular con restricción de cardinalidad. No se extiende automáticamente a las variantes con costos o interacciones.
+La garantía clásica de aproximación (1-1/e) corresponde a Maximum Coverage monótono submodular con restricción de cardinalidad y, bajo sus hipótesis, al modelo vecinal logarítmico. Los modelos tabulados aditivo/competencia se documentan como supuestos independientes; no se extienden automáticamente las garantías entre contratos.
 
 ## Instalación
 
