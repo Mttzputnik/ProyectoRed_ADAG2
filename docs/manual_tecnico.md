@@ -60,7 +60,9 @@ main.py
   └── src/g2_variant2.py   optimiza G2 variante 2 con programación dinámica
 
 experiments/benchmark.py   mide tiempos en instancias sintéticas
-tests/test_algorithms.py   verifica contratos y propiedades básicas
+tests/test_algorithms.py       verifica contratos y propiedades básicas
+tests/test_selection_variants.py compara las heurísticas A/B de V1
+tests/test_verification.py      prueba verificaciones independientes
 docs/analisis_teorico.md   formalización, pruebas y complejidad
 docs/manual_tecnico.md    manual técnico y operativo
 ```
