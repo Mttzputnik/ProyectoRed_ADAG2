@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import time
 from dataclasses import asdict
@@ -62,7 +63,8 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        data = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        original_data = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        data = copy.deepcopy(original_data)
         overrides = json.loads(args.model_config.read_text(encoding="utf-8")) if args.model_config else None
         config = merge_model_config(overrides)
         if (isinstance(overrides, Mapping) and isinstance(overrides.get("v3"), Mapping)
@@ -86,7 +88,7 @@ def main() -> None:
     if not args.no_evidence:
         evidence_path = save_execution_evidence(
             report, source_name=args.input, output_root=args.evidence_dir,
-            input_data=data, execution_parameters=parameters, elapsed_seconds=elapsed,
+            input_data=original_data, execution_parameters=parameters, elapsed_seconds=elapsed,
             model_config=config,
         )
         report["evidencias"] = str(evidence_path)
