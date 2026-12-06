@@ -90,6 +90,14 @@ def _build_paths(data: Mapping[str, Any]) -> tuple[tuple[str, ...], ...]:
     sinks = [x for x in ids if not outgoing[x]]
     if len(sources) != 1 or len(sinks) != 1:
         raise ValueError("El flujo debe tener una única etapa inicial y una única etapa final")
+    source, sink = sources[0], sinks[0]
+    if len(outgoing[source]) != 3 or incoming[sink] != 3:
+        raise ValueError("El flujo debe contener exactamente tres ramas paralelas")
+    for sid in ids:
+        if sid in {source, sink}:
+            continue
+        if incoming[sid] != 1 or len(outgoing[sid]) != 1:
+            raise ValueError("El flujo paralelo sin cruce exige una sola entrada y salida por etapa intermedia; se detectaron cruces")
     paths, visiting = [], set()
     def visit(node, path):
         if node in visiting:
