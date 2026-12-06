@@ -269,7 +269,7 @@ def _solve_exact(scenario: Mapping[str, Any], scenario_name: str) -> G2Variant3S
 
 
 def _solve_scenario(
-    scenario: Mapping[str, Any], scenario_name: str, exact_max_states: int
+    scenario: Mapping[str, Any], scenario_name: str, exact_max_states: int | float
 ) -> G2Variant3ScenarioResult:
     greedy = _solve_greedy(scenario, scenario_name)
     capacities = [node["presupuesto_total_nodo"] for node in scenario["nodos"]]
@@ -308,7 +308,7 @@ def solve_g2_variant3(
         or not isinstance(exact_max_states, int)
         or exact_max_states < 0
     ):
-        raise ValueError("exact_max_states debe ser un entero positivo o None")
+        raise ValueError("exact_max_states debe ser un entero no negativo o None")
 
     def limit_for(scenario: Mapping[str, Any]) -> int:
         return math.inf if exact_max_states is None else exact_max_states
