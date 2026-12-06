@@ -272,7 +272,7 @@ El benchmark actual no produce todas estas trazas por instancia docente; sus CSV
 
 ## 7. Formato externo del curso: estado y compatibilidad
 
-El repositorio contiene ahora los siete JSON de prueba de `data/segundaEntrega/`. G2 variantes 1 y 2 ya disponen de adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 cuenta con una implementación inicial basada en supuestos documentados por el equipo; G3 variantes 1–4 todavía requieren sus algoritmos específicos; la presencia de sus JSON no significa que ya estén resueltas. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
+El repositorio contiene tres JSON de prueba de G2 en `data/segundaEntrega/g2/`, uno por variante. G2 variantes 1 y 2 cuentan con adaptadores y ejecutores documentados en las secciones 4.4 y 4.5. G2 variante 3 cuenta con una implementación cuyos supuestos de interacción están documentados por el equipo. Estos archivos de prueba tampoco deben confundirse con una entrada docente externa de quince nodos denominada `entrada_G2`, cuyo formato no está incorporado.
 
 Para validar una entrada externa adicional se necesita incorporar el archivo original y su especificación: orden de campos, delimitadores, codificación, representación de nodos/conjuntos, presupuesto, capacidades y reglas de validación. No se deben presentar las salidas de los JSON de prueba como resultados de ese archivo externo.
 
