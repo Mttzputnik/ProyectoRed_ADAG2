@@ -43,7 +43,7 @@ Además, se incluye una simulación de varias rondas. En ella pueden ocurrir fal
 | `src/selection.py` | `greedy_max_coverage` | Selección voraz para Maximum Coverage con restricción de cardinalidad. |
 | `src/selection.py` | `exact_max_coverage` | Solución exacta por enumeración para comparar instancias pequeñas. |
 | `src/selection.py` | `greedy_budgeted_coverage` | Heurística basada en ganancia marginal/costo para la variante con presupuesto. |
-| `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |
+| `src/simulation.py` | `run_rounds` | Simulación temporal de selección, asignación, fallos y efectos de vecindad. |\n| `src/g2.py` | `solve_g2_variant1` | Adaptador y resolución de G2 variante 1: cobertura con costos de participación y presupuesto W. |
 
 ## Modelo y supuestos
 
@@ -119,7 +119,7 @@ Las pruebas cubren, entre otros aspectos:
 - Validación de cardinalidad entera y casos de borde de Maximum Coverage.
 - Comparación del resultado voraz con el óptimo exacto.
 - Respeto del presupuesto en la variante con costos.
-- Reproducibilidad de la simulación cuando se utiliza la misma semilla.
+- Reproducibilidad de la simulación cuando se utiliza la misma semilla.\n- Validación del JSON, presupuesto, traza voraz y referencia exacta de G2 variante 1.
 
 ### Evidencia de ejecución
 
