@@ -71,11 +71,17 @@ def _show_v1(result: dict) -> None:
         st.write(result["covered_elements"])
 
 
-def _show_v2(result: dict) -> None:
+def _show_v2(result: dict, heuristic: dict | None = None) -> None:
     st.subheader("G2 · Variante 2 — rondas con fallas")
-    st.metric("Utilidad total", result["total_utility"])
-    st.metric("Presupuesto utilizado", result["budget_spent"])
-    st.metric("Presupuesto restante", result["budget_remaining"])
+    if heuristic is not None:
+        exact_col, greedy_col = st.columns(2)
+        exact_col.metric("Óptimo exacto conjunto", result["total_utility"])
+        greedy_col.metric("Voraz secuencial", heuristic["total_utility"])
+        st.caption("El exacto optimiza conjuntamente todas las rondas; el voraz decide ronda por ronda.")
+    else:
+        st.metric("Utilidad total", result["total_utility"])
+    st.metric("Presupuesto utilizado (exacto)", result["budget_spent"])
+    st.metric("Presupuesto restante (exacto)", result["budget_remaining"])
     rows = []
     for round_index, (selected, allocation) in enumerate(
         zip(result["selected_by_round"], result["allocation_by_round"]), start=1
@@ -93,8 +99,25 @@ def _show_v2(result: dict) -> None:
     })
     st.markdown("**Asignación acumulada por nodo**")
     st.bar_chart({
-        "Unidades acumuladas": list(result["cumulative_allocation"])
+        "Unidades acumuladas (exacto)": list(result["cumulative_allocation"])
     })
+    if heuristic is not None:
+        st.markdown("**Estrategia secuencial de referencia**")
+        st.dataframe([
+            {
+                "Ronda": i,
+                "Seleccionados": ", ".join(selected) if selected else "Ninguno",
+                "Unidades asignadas": sum(heuristic["allocation_by_round"][i - 1]),
+                "Cobertura": heuristic["trace"][i - 1]["ganancia_cobertura"],
+            }
+            for i, selected in enumerate(heuristic["selected_by_round"], start=1)
+        ], use_container_width=True)
+        st.write({
+            "Utilidad voraz": heuristic["total_utility"],
+            "Presupuesto usado": heuristic["budget_spent"],
+            "Presupuesto restante": heuristic["budget_remaining"],
+            "Asignación acumulada": heuristic["cumulative_allocation"],
+        })
 
 
 def _show_v3(data: dict, result: dict) -> None:
@@ -167,7 +190,7 @@ def main() -> None:
     if report["caso"] == "variante_1":
         _show_v1(result)
     elif report["caso"] == "variante_2":
-        _show_v2(result)
+        _show_v2(result, report.get("heuristica_secuencial", {}).get("resultado"))
     else:
         _show_v3(data, result)
 
