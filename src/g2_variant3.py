@@ -24,7 +24,6 @@ import argparse
 import json
 import math
 from dataclasses import asdict, dataclass
-from itertools import product
 from pathlib import Path
 from numbers import Real
 from typing import Any, Mapping
