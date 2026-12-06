@@ -44,8 +44,13 @@ class NeighborIntegrationTests(unittest.TestCase):
             budget = rng.randint(0, sum(caps))
             alpha = rng.uniform(0, 0.8)
             greedy = greedy_neighbor_allocate(coeff, graph, caps, budget, alpha=alpha)
+            local = local_search_neighbor_allocate(coeff, graph, caps, budget, alpha=alpha)
             exact = exact_neighbor_allocate(coeff, graph, caps, budget, alpha=alpha)
+            upper = concave_tangent_upper_bound(greedy.allocation, coeff, graph, caps,
+                                                budget, alpha=alpha)
             self.assertLessEqual(greedy.total_utility, exact.total_utility + 1e-9)
+            self.assertGreaterEqual(local.total_utility, greedy.total_utility - 1e-9)
+            self.assertGreaterEqual(upper, exact.total_utility - 1e-9)
 
     def test_negative_alpha_rejected(self):
         d=copy.deepcopy(self.data); d["parametros"]["alpha"]=-.1
