@@ -116,6 +116,18 @@ Indicar un JSON externo y limitar la referencia exacta a 18 nodos:
 python -m src.g2 ruta/al/archivo.json --exact-max-nodes 18
 ```
 
+Resolver G2 variante 2:
+
+```bash
+python -m src.g2_variant2
+```
+
+La búsqueda exacta se protege con límites de 1 000 000 de estados y 10 000 000 de transiciones. Se pueden ajustar, por ejemplo:
+
+```bash
+python -m src.g2_variant2 ruta/al/archivo.json --max-states 2000000 --max-transitions 20000000
+```
+
 Resolver G2 variante 3:
 
 ```bash
