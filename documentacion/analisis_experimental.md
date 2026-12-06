@@ -1,0 +1,60 @@
+# Análisis matemático y experimental de complejidad
+
+## 1. Propósito
+
+Este documento define cómo evaluar empíricamente G2-V2 y G2-V3. Los experimentos generan instancias sintéticas reproducibles; sus resultados no deben confundirse con resultados oficiales ni con una demostración formal de complejidad.
+
+## 2. G2-V2: rondas y fallas
+
+La campaña varía independientemente:
+
+- (n): cantidad de nodos.
+- (T): cantidad de rondas.
+- (p_f): proporción de nodos fallidos en cada ronda.
+
+Para cada combinación se ejecuta la optimización conjunta exacta y la heurística secuencial. Se registran utilidad, tiempo mediano, disponibilidad de la referencia exacta y razón de utilidad respecto al óptimo cuando este pudo calcularse.
+
+La cantidad de estados potenciales depende de las capacidades discretas y de las rondas. Como proxy experimental se registra:
+
+[
+P_{V2} = T prod_{i=1}^{n}(b_i+1),
+]
+
+donde (b_i) es la capacidad del nodo (i). Es una cota/proxy de espacio de asignaciones, no una igualdad con el número de estados efectivamente visitados: las fallas, los cupos y el presupuesto reducen el espacio factible, y la implementación puede retirar del estado nodos que ya no vuelven a estar activos.
+
+## 3. G2-V3: grafo y presupuesto
+
+La campaña varía:
+
+- (n): nodos.
+- (d): densidad de aristas respecto al grafo simple completo.
+- (B_f): fracción del presupuesto máximo respecto a la capacidad agregada.
+- Modelo: aditivo o competencia.
+
+Para un grafo simple no dirigido, el máximo de aristas es (m_{max}=n(n-1)/2). La cantidad de aristas generada se aproxima a (d,m_{max}). Se registran número de aristas, presupuesto, utilidad, tiempo mediano, referencia exacta disponible y razón de utilidad voraz/exacta.
+
+Como proxy de asignaciones factibles se usa el número de vectores enteros (x) que cumplen (0leq x_ileq b_i) y (sum_i x_ileq B), limitado por el umbral de conteo del experimento. Sin capacidades individuales, la cota superior clásica es (inom{B+n}{n}); con capacidades, el conjunto es menor o igual.
+
+## 4. Lectura de resultados
+
+- Comparar tiempos solo entre ejecuciones realizadas en el mismo equipo y condiciones similares.
+- Usar la mediana de varias repeticiones para reducir el efecto de fluctuaciones.
+- Una razón (f_{voraz}/f_{exacta}) cercana a 1 indica cercanía al óptimo de esa instancia; no demuestra una garantía universal.
+- Si `exact_available=false`, no calcular ni inferir una razón de aproximación.
+- El proxy teórico facilita interpretar el crecimiento del espacio de búsqueda, pero no reemplaza contar estados visitados ni analizar formalmente el código.
+
+## 5. Contraejemplos y límites de interpretación
+
+Los contraejemplos deben construirse a partir de las hipótesis concretas de cada objetivo:
+
+1. **V2 y decisiones locales:** una decisión temprana de asignación puede consumir presupuesto o cupo que habría sido más valioso en rondas posteriores. Comparar con la referencia conjunta permite detectar esa pérdida en una instancia concreta.
+2. **V3 competencia:** la penalización por solapamiento hace que la ganancia marginal de un nodo dependa de las asignaciones de sus vecinos. No se debe transferir automáticamente una garantía de Maximum Coverage al modelo.
+3. **Instancias pequeñas:** la coincidencia entre voraz y exacto en pocos casos no demuestra optimalidad general.
+
+No se incluyen tablas de tiempos ficticias. La tabla experimental se genera al ejecutar:
+
+```bash
+python -m experimentos.benchmark_complejidad_v2_v3 --repetitions 3 --seed 2026
+```
+
+El archivo resultante es `resultados/benchmark_complejidad_v2_v3.csv`.
