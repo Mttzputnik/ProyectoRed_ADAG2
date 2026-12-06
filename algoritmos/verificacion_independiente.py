@@ -114,14 +114,14 @@ def _verify_v2(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
     failures = data["fallas"]["por_ronda"]
 
     _require(len(result.selected_by_round) == rounds, "V2 cantidad de selecciones por ronda incorrecta")
-    _require(len(result.asignacion_presupuesto_by_round) == rounds, "V2 cantidad de asignaciones por ronda incorrecta")
+    _require(len(result.allocation_by_round) == rounds, "V2 cantidad de asignaciones por ronda incorrecta")
     _require(len(failures) == rounds, "V2 cantidad de calendarios de fallas incorrecta")
 
     cumulative = [0] * len(ids)
     spent = 0
     for r in range(rounds):
         selected = tuple(result.selected_by_round[r])
-        allocation = tuple(result.asignacion_presupuesto_by_round[r])
+        allocation = tuple(result.allocation_by_round[r])
         failed = set(failures[r])
         _require(len(allocation) == len(ids), f"V2 ronda {r + 1}: vector de asignación con longitud incorrecta")
         _require(len(selected) <= k, f"V2 ronda {r + 1}: supera el cupo de participantes")
@@ -151,7 +151,7 @@ def _verify_v2(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
     _require(budget - spent == result.budget_remaining, "V2 saldo presupuestal incorrecto")
     _require(utility_by_node == tuple(result.utility_by_node), "V2 utilidad por nodo incorrecta")
     _require(sum(utility_by_node) == result.total_utility, "V2 utilidad total incorrecta")
-    _require(spent == sum(sum(row) for row in result.asignacion_presupuesto_by_round),
+    _require(spent == sum(sum(row) for row in result.allocation_by_round),
              "V2 el gasto acumulado no coincide con las rondas")
     return {
         "valido": True,
@@ -176,14 +176,14 @@ def _verify_v2_greedy(data: Mapping[str, Any], result: Any, exact_result: Any | 
     failures = data["fallas"]["por_ronda"]
 
     _require(len(result.selected_by_round) == rounds, "V2 voraz: cantidad de selecciones incorrecta")
-    _require(len(result.asignacion_presupuesto_by_round) == rounds, "V2 voraz: cantidad de asignaciones incorrecta")
+    _require(len(result.allocation_by_round) == rounds, "V2 voraz: cantidad de asignaciones incorrecta")
     _require(len(result.trace) == rounds, "V2 voraz: cantidad de registros de traza incorrecta")
 
     cumulative = [0] * len(nodes)
     spent = 0
     for r in range(rounds):
         selected = tuple(result.selected_by_round[r])
-        allocation = tuple(result.asignacion_presupuesto_by_round[r])
+        allocation = tuple(result.allocation_by_round[r])
         failed = set(failures[r])
         _require(len(allocation) == len(nodes),
                  f"V2 voraz ronda {r + 1}: longitud de asignación incorrecta")
@@ -288,7 +288,7 @@ def _verify_v3_scenario(scenario: Mapping[str, Any], solved: Any, kind: str) -> 
     for label, solution in (("voraz", solved.greedy), ("exacta", solved.exact)):
         if solution is None:
             continue
-        allocation = tuple(solution.asignacion_presupuesto)
+        allocation = tuple(solution.allocation)
         _require(len(allocation) == len(capacities),
                  f"V3 {kind} {label}: longitud incorrecta")
         _require(all(_is_int(x) and 0 <= x <= capacities[i]
