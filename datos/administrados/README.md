@@ -43,3 +43,24 @@ También se pueden ejecutar las variantes directamente con sus módulos o selecc
 ```bash
 python -m algoritmos.ejecutor_casos datos/administrados/influencia_vecinal.json
 ```
+
+
+## Banco sintético ampliado
+
+El directorio `datos/sinteticos/vecinales/` contiene nueve instancias versionadas:
+- 8, 16 y 32 nodos.
+- Parámetros de densidad objetivo 0.05, 0.20 y 0.50.
+- Semillas registradas en `metadatos_datos`.
+- Capacidades, coeficientes y pesos generados de forma determinista.
+
+Estos archivos son **datos sintéticos**, no redes reales. Se pueden regenerar o ampliar con:
+
+```bash
+python -m experimentos.generar_datos_vecinales
+```
+
+La generación por defecto crea 12 tamaños/densidades parametrizables en el script; cada archivo conserva semilla y parámetros de generación para trazabilidad.
+
+## Extensión experimental multirronda
+
+El contrato `variante_3_vecinal_multirronda` es una extensión experimental separada. Requiere `parametros.rondas`, `presupuesto_por_ronda`, y opcionalmente `alpha`, `probabilidad_falla`, `semilla`, además de `nodos` y `grafo`. Cada nodo declara `id`, `coeficiente` y `capacidad`. La simulación consume capacidades de forma acumulada y fija los fallos mediante semilla reproducible. No sustituye el contrato de G2-V2.
