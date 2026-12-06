@@ -199,6 +199,10 @@ def _verify_v2_greedy(data: Mapping[str, Any], result: Any, exact_result: Any | 
         positive = {ids[i] for i, amount in enumerate(allocation) if amount > 0}
         _require(positive.issubset(set(selected)),
                  f"V2 voraz ronda {r + 1}: asigna a un nodo no seleccionado")
+        for node_id in selected:
+            node_index = by_id[node_id]
+            _require(cumulative[node_index] < nodes[node_index]["presupuesto_total_nodo"],
+                     f"V2 voraz ronda {r + 1}: selecciona un nodo sin capacidad restante")
         for i, amount in enumerate(allocation):
             if ids[i] in failed:
                 _require(amount == 0, f"V2 voraz ronda {r + 1}: asigna a nodo fallido {ids[i]}")
@@ -206,16 +210,24 @@ def _verify_v2_greedy(data: Mapping[str, Any], result: Any, exact_result: Any | 
         spent += sum(allocation)
 
         covered: set[str] = set()
-        for node_id in selected:
-            covered.update(nodes[by_id[node_id]]["cubre"])
+        marginal_trace = tuple(result.trace[r]["cobertura_marginal"])
+        _require(len(marginal_trace) == len(selected),
+                 f"V2 voraz ronda {r + 1}: cantidad de marginales incorrecta")
+        for node_id, reported_gain in zip(selected, marginal_trace):
+            node_cover = set(nodes[by_id[node_id]]["cubre"])
+            expected_gain = len(node_cover - covered)
+            _require(reported_gain == expected_gain,
+                     f"V2 voraz ronda {r + 1}: ganancia marginal incorrecta para {node_id}")
+            covered.update(node_cover)
         _require(len(covered) == result.trace[r]["ganancia_cobertura"],
                  f"V2 voraz ronda {r + 1}: cobertura reportada incorrecta")
-        _require(sum(result.trace[r]["cobertura_marginal"]) == len(covered),
-                 f"V2 voraz ronda {r + 1}: marginales de cobertura incorrectas")
         _require(tuple(result.trace[r]["asignacion"]) == allocation,
                  f"V2 voraz ronda {r + 1}: traza de asignación incorrecta")
         _require(sum(allocation) == result.trace[r]["presupuesto_usado"],
                  f"V2 voraz ronda {r + 1}: gasto de ronda incorrecto")
+        _require(tuple(result.trace[r]["asignacion_acumulada"]) ==
+                 tuple(cumulative[i] + allocation[i] for i in range(len(nodes))),
+                 f"V2 voraz ronda {r + 1}: acumulado de la traza incorrecto")
 
     for i, node in enumerate(nodes):
         _require(cumulative[i] <= node["presupuesto_total_nodo"],
