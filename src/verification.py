@@ -34,8 +34,16 @@ def _verify_v1(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
     _require(len(covered) == result.coverage, "V1 reporta una cobertura incorrecta")
     _require(tuple(sorted(covered)) == result.covered_elements, "V1 reporta elementos cubiertos incorrectos")
     _require(budget - spent == result.remaining_budget, "V1 reporta un saldo incorrecto")
-    _require(sum(result.marginal_gains) == result.coverage,
-             "V1 las ganancias marginales no coinciden con la cobertura")
+    _require(len(result.marginal_gains) == len(selected),
+             "V1 cantidad de ganancias marginales incorrecta")
+    marginal_union: set[str] = set()
+    for node_id, reported_gain in zip(selected, result.marginal_gains):
+        expected_gain = len(set(nodes[node_id]["cubre"]) - marginal_union)
+        _require(reported_gain == expected_gain,
+                 f"V1 ganancia marginal incorrecta para {node_id}")
+        marginal_union.update(nodes[node_id]["cubre"])
+    _require(len(marginal_union) == result.coverage,
+             "V1 las ganancias marginales no reconstruyen la cobertura")
     for label in ("algorithm_a", "algorithm_b"):
         selected_field = f"{label}_selected"
         selected_variant = tuple(getattr(result, selected_field))
@@ -56,8 +64,16 @@ def _verify_v1(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
              "V1 algoritmo A es peor que el voraz por razón")
     _require(result.algorithm_b_coverage >= result.algorithm_a_coverage,
              "V1 algoritmo B es peor que el algoritmo A")
-    _require(sum(result.algorithm_b_marginal_gains) == result.algorithm_b_coverage,
-             "V1 algoritmo B: ganancias marginales incorrectas")
+    _require(len(result.algorithm_b_marginal_gains) == len(result.algorithm_b_selected),
+             "V1 algoritmo B: cantidad de ganancias marginales incorrecta")
+    b_union: set[str] = set()
+    for node_id, reported_gain in zip(result.algorithm_b_selected, result.algorithm_b_marginal_gains):
+        expected_gain = len(set(nodes[node_id]["cubre"]) - b_union)
+        _require(reported_gain == expected_gain,
+                 f"V1 algoritmo B: ganancia marginal incorrecta para {node_id}")
+        b_union.update(nodes[node_id]["cubre"])
+    _require(len(b_union) == result.algorithm_b_coverage,
+             "V1 algoritmo B: marginales no reconstruyen la cobertura")
     if result.exact_selected is not None:
         exact_selected = tuple(result.exact_selected)
         _require(len(exact_selected) == len(set(exact_selected)), "V1 referencia exacta repite nodos")
@@ -73,6 +89,10 @@ def _verify_v1(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
                  "V1 la cobertura exacta reportada es incorrecta")
         _require(result.exact_coverage >= result.coverage,
                  "V1 la referencia exacta es peor que la solución voraz")
+        _require(result.exact_coverage >= result.algorithm_a_coverage,
+                 "V1 la referencia exacta es peor que el algoritmo A")
+        _require(result.exact_coverage >= result.algorithm_b_coverage,
+                 "V1 la referencia exacta es peor que el algoritmo B")
     return {
         "valido": True,
         "restricciones": [
@@ -125,6 +145,7 @@ def _verify_v2(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
     utility_by_node = tuple(node["utilidad"][cumulative[i]] for i, node in enumerate(nodes))
     _require(tuple(cumulative) == tuple(result.cumulative_allocation),
              "V2 vector acumulado incorrecto")
+    _require(result.total_budget == budget, "V2 presupuesto total reportado incorrectamente")
     _require(spent == result.budget_spent, "V2 presupuesto gastado incorrecto")
     _require(spent <= budget, "V2 excede el presupuesto global")
     _require(budget - spent == result.budget_remaining, "V2 saldo presupuestal incorrecto")
