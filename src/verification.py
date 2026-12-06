@@ -36,6 +36,26 @@ def _verify_v1(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
     _require(budget - spent == result.remaining_budget, "V1 reporta un saldo incorrecto")
     _require(sum(result.marginal_gains) == result.coverage,
              "V1 las ganancias marginales no coinciden con la cobertura")
+    for label in ("algorithm_a", "algorithm_b"):
+        selected_field = f"{label}_selected"
+        selected_variant = tuple(getattr(result, selected_field))
+        _require(len(selected_variant) == len(set(selected_variant)),
+                 f"V1 {label} contiene nodos repetidos")
+        _require(all(node_id in nodes for node_id in selected_variant),
+                 f"V1 {label} seleccionó un nodo inexistente")
+        variant_cost = sum(nodes[node_id]["costo_participacion"] for node_id in selected_variant)
+        variant_covered: set[str] = set()
+        for node_id in selected_variant:
+            variant_covered.update(nodes[node_id]["cubre"])
+        _require(variant_cost <= budget, f"V1 {label} excede el presupuesto")
+        _require(variant_cost == getattr(result, f"{label}_cost"),
+                 f"V1 {label} reporta un costo incorrecto")
+        _require(len(variant_covered) == getattr(result, f"{label}_coverage"),
+                 f"V1 {label} reporta una cobertura incorrecta")
+    _require(result.algorithm_a_coverage >= result.coverage,
+             "V1 algoritmo A es peor que el voraz por razón")
+    _require(sum(result.algorithm_b_marginal_gains) == result.algorithm_b_coverage,
+             "V1 algoritmo B: ganancias marginales incorrectas")
     if result.exact_selected is not None:
         exact_selected = tuple(result.exact_selected)
         _require(len(exact_selected) == len(set(exact_selected)), "V1 referencia exacta repite nodos")
