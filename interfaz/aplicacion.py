@@ -15,7 +15,7 @@ from algoritmos.configuracion_modelo import merge_model_config
 from interfaz.componentes.entrada import load_input
 from interfaz.paginas.variante1 import render as render_v1
 from interfaz.paginas.variante2 import render as render_v2
-from interfaz.paginas.variante3 import render as render_v3
+from interfaz.paginas.variante3 import render as render_v3, render_neighbor
 from interfaz.paginas.experimentos import render as render_experiments
 
 
@@ -31,6 +31,7 @@ def _render_execution() -> None:
         max_states = st.number_input("Máximo de estados V2", 1, 10_000_000, 1_000_000)
         max_transitions = st.number_input("Máximo de transiciones V2", 1, 100_000_000, 10_000_000)
         exact_states = st.number_input("Máximo de estados exactos V3", 1, 5_000_000, 250_000)
+        neighbor_states = st.number_input("Máximo de asignaciones exactas V3 vecinal", 1, 2_000_000, 200_000)
         run = st.button("Ejecutar y verificar", type="primary", use_container_width=True)
     if not run:
         st.info("Configura los límites y pulsa «Ejecutar y verificar».")
@@ -39,7 +40,7 @@ def _render_execution() -> None:
         return
     parameters = {"exact_max_nodes": int(exact_nodes), "max_seed_combinations": int(max_seeds),
                   "max_states": int(max_states), "max_transitions": int(max_transitions),
-                  "exact_max_states": int(exact_states)}
+                  "exact_max_states": int(exact_states), "neighbor_max_allocations": int(neighbor_states)}
     try:
         config = merge_model_config()
         start = time.perf_counter()
