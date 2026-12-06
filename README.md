@@ -70,7 +70,7 @@ source .venv/bin/activate
 Instalar dependencias:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt\n\n# Dependencias de desarrollo y pruebas\npython -m pip install -r requirements-dev.txt
 ```
 
 ## Ejecución
@@ -106,7 +106,7 @@ El ejecutor identifica la variante desde el campo `caso`, ejecuta el algoritmo c
 streamlit run interfaz/aplicacion.py
 ```
 
-La aplicación permite cargar los casos JSON, seleccionar una variante, consultar resultados y revisar visualizaciones y verificaciones.
+La aplicación permite cargar casos individuales o ejecutar varios JSON desde «Lote de JSON», consultar resultados, revisar visualizaciones y verificar cada caso. Los errores de un archivo no interrumpen el procesamiento de los demás.
 
 ## Pruebas y experimentos
 
@@ -116,7 +116,7 @@ La aplicación permite cargar los casos JSON, seleccionar una variante, consulta
 python -m unittest discover -s pruebas -v
 ```
 
-**Benchmark de complejidad**
+**Ejecución masiva y perfilado por caso**\n\n```bash\npython -m algoritmos.lote_casos carpeta/de/casos --output-dir resultados/sustentacion\n```\n\nEl lote continúa después de errores individuales y genera `resumen_lote.csv` e `informe_lote.json`. Para cada JSON válido registra tamaño de entrada, tiempo, llamadas de funciones Python y memoria pico observada por `tracemalloc`. Estas llamadas son un proxy de instrumentación del intérprete, no un conteo de operaciones matemáticas del algoritmo.\n\n**Benchmark de complejidad**
 
 ```bash
 python experimentos/benchmark_complejidad.py
