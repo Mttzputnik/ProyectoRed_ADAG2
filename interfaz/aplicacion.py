@@ -43,6 +43,7 @@ def _render_execution() -> None:
                   "exact_max_states": int(exact_states), "neighbor_max_allocations": int(neighbor_states)}
     try:
         config = merge_model_config()
+        parameters["neighbor_alpha"] = config["v3"]["influence"]["alpha"]
         start = time.perf_counter()
         report = solve_case(data, **parameters)
         elapsed = time.perf_counter() - start
@@ -64,6 +65,8 @@ def _render_execution() -> None:
         render_v1(result)
     elif report["caso"] == "variante_2":
         render_v2(result, report.get("heuristica_secuencial", {}).get("resultado"))
+    elif report["caso"] == "variante_3_vecinal":
+        render_neighbor(data, result)
     else:
         render_v3(data, result)
     with st.expander("Resultado JSON completo"):
