@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from src.g2_runner import solve_case
-from src.verification import _verify_v1, _verify_v2, _verify_v3
+from src.verification import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +32,15 @@ class IndependentVerificationTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "nodo inexistente"):
             _verify_v1(data, result)
+
+    def test_v2_sequential_heuristic_is_independently_verified(self):
+        data = load_case(2)
+        report = solve_case(data)
+        self.assertTrue(report["heuristica_secuencial"]["verificacion"]["valido"])
+        self.assertLessEqual(
+            report["heuristica_secuencial"]["resultado"]["total_utility"],
+            report["resultado"]["total_utility"],
+        )
 
     def test_v2_rejects_missing_round_even_if_zip_would_ignore_it(self):
         data = load_case(2)
