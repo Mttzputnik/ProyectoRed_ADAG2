@@ -169,7 +169,7 @@ ProyectoRed_ADAG2/
 | [Manual técnico](documentacion/manual_tecnico.md) | Arquitectura, contratos, formatos de entrada/salida, comandos y límites operativos. |
 | [Modelo de influencia vecinal](documentacion/modelo_influencia_vecinal.md) | Ecuaciones, hipótesis, propiedades DR-submodulares y complejidad del modelo vecinal ponderado. |
 | [Modelo G2-V3](documentacion/modelo_interacciones_grafo.md) | Ecuaciones, hipótesis y consecuencias de los escenarios de interacción. |
-| [Datos administrados](datos/administrados/README.md) | Descripción de los tres JSON de prueba y cómo ejecutarlos. |
+| [Datos administrados](datos/administrados/README.md) | Descripción de los casos JSON de prueba y cómo ejecutarlos. |
 | [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo de ejecución y modelos. |
 | [Análisis experimental](documentacion/analisis_experimental.md) | Variables de experimentación, proxies de complejidad y límites de interpretación. |
 
