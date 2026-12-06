@@ -77,6 +77,8 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
     elif case == "variante_3":
         result = solve_g2_variant3(data, exact_max_states=exact_max_states)
         verification = _verify_v3(data, result)
+    elif case == "variante_3_vecinal":
+        return _solve_v3_neighbor(data, neighbor_max_allocations, neighbor_alpha)
     else:
         raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3, variante_3_vecinal")
     report = {"caso": case, "verificacion": verification, "resultado": asdict(result)}
