@@ -210,3 +210,8 @@ Consulta el [catálogo de datos suministrados](datos/suministrados/README.md).
 |---|---:|
 | Mateo Andrés Fracica Calderón | 11419 |
 | Andrés Felipe Ríos Castaño | 31381 |
+
+
+## Segunda entrega G2 — ADAG 2026-B
+
+Consulta [documentacion/segunda_entrega_g2.md](documentacion/segunda_entrega_g2.md) para el mapeo de requisitos, teoría, controles y comandos. Ejecuta `python -m algoritmos.controles_segunda_entrega` para generar expedientes reproducibles de V1, V2 y V3; `python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026` para medir V2 y V3 en cinco tamaños. La interfaz incorpora «Controles segunda entrega».

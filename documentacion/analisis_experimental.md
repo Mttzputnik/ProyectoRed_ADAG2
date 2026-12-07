@@ -80,3 +80,16 @@ El comando `python -m algoritmos.lote_casos` registra tamaño del JSON, duració
 ```bash
 python -m algoritmos.lote_casos datos/suministrados --output-dir resultados/lote_suministrados
 ```
+
+
+## Campaña de aceptación de segunda entrega G2
+
+`experimentos/benchmark_segunda_entrega.py` mide V2 en (N=10,20,40,80,160), cuatro rondas, (q=0.2), semilla derivada del tamaño y cinco repeticiones por política. Compara gasto uniforme y concentrado y registra utilidad, tiempo mediano y cota teórica.
+
+V3 competencia se mide en (N=4,6,8,10,12), con grafos sintéticos reproducibles y presupuesto (B=N). Se registran voraz, búsqueda local por transferencias y referencia exacta solo cuando el producto de capacidades está bajo el límite. Si el exacto no se calcula, no se inventa una razón de aproximación.
+
+```bash
+python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
+```
+
+El CSV `resultados/benchmark_segunda_entrega_g2.csv` incluye tamaño, aristas, algoritmo, utilidad, mediana, semilla, repeticiones, espacio de estados y disponibilidad del exacto. Los tiempos son locales y deben compararse en el mismo equipo. V1 mantiene su benchmark de cinco tamaños en `experimentos/benchmark_cobertura_costos.py`.
