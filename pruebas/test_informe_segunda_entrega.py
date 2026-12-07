@@ -88,6 +88,7 @@ class G2ReportTests(unittest.TestCase):
 
             self.assertEqual(generated, report_path)
             report = report_path.read_text(encoding="utf-8")
+            self.assertTrue(report.startswith("# Informe de segunda entrega"))
             self.assertIn("G2-V1 — Cobertura con costos", report)
             self.assertIn("G2-V2 — Rondas con fallas", report)
             self.assertIn("G2-V3 — Interacciones en grafos", report)

@@ -187,14 +187,14 @@ def build_report(
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
 
-    report = f"""    # Informe de segunda entrega — G2 · ADAG 2026-B
+    report = f"""# Informe de segunda entrega — G2 · ADAG 2026-B
 
-    ## Equipo
+## Equipo
 
-    | Integrante | Código |
-    |---|---:|
-    | Mateo Andrés Fracica Calderón | 11419 |
-    | Andrés Felipe Ríos Castaño | 31381 |
+| Integrante | Código |
+|---|---:|
+| Mateo Andrés Fracica Calderón | 11419 |
+| Andrés Felipe Ríos Castaño | 31381 |
 
 ## Alcance
 
