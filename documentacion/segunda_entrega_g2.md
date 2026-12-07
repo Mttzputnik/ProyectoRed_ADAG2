@@ -13,10 +13,10 @@ Este documento relaciona los requisitos específicos de G2 de la guía de segund
 | V2: remanente se traslada | `remanente_trasladado` en cada traza; se acumula a la cuota siguiente |
 | V2: cota de complejidad | Deducción en `analisis_teorico.md` y tabla de benchmark |
 | V3 aditivo: greedy sigue siendo óptimo | Objetivo separable por nodo y marginales discretas no crecientes; prueba por intercambio |
-| V3 competencia: control dos nodos | Fixture `datos/suministrados/control_competencia_dos_nodos.json` |
+| V3 competencia: control dos nodos | Fixture ejecutable `datos/suministrados/control_competencia_dos_nodos.json`; CLI y Streamlit reconocen el contrato `control_g2_v3_competencia` |
 | V3 competencia: heurística alcanza 9 | `algoritmos/heuristica_competencia.py`, transferencia de bloques; prueba de aceptación |
 | Pruebas de regresión | `pruebas/test_variantes_cobertura_costos.py`, `pruebas/test_optimizacion_rondas_fallas.py` y `pruebas/test_interacciones_grafo.py` |
-| Medición de cada pieza nueva en cinco tamaños | `experimentos/benchmark_segunda_entrega.py` |
+| Medición de V2 y los modelos aditivo y de competencia de V3 en cinco tamaños | `experimentos/benchmark_segunda_entrega.py` |
 | README, manual y UI | Comandos documentados; casos G2 accesibles desde «Ejecutar caso» en Streamlit |
 
 ## 2. G2-V1 — cobertura con costos
@@ -32,15 +32,16 @@ Cada nodo falla de forma independiente en cada ronda con probabilidad (q). Solo 
 - **Uniforme:** cuota programada (b_t=\lfloor B/T\rfloor).
 - **Concentrada:** cuota proporcional a (T-t+1), redondeada por mayores residuos para sumar (B).
 - **Traslado:** la parte programada que no se consume se suma a la cuota de la ronda siguiente.
+- **Residuo uniforme no programado:** (R=B-T\lfloor B/T\rfloor) no forma parte de ninguna cuota y no se traslada. Se informa explícitamente como `unprogrammed_budget` y `presupuesto_no_programado`; el campo `budget_remaining` incluye ese residuo y cualquier remanente de la última cuota.
 - **Reproducibilidad:** generador `random.Random(seed)`; la semilla y fallas realizadas quedan en la traza.
 
 Sea (\tau) el costo de evaluar una ganancia marginal de cobertura. La selección voraz cuesta (O(Nk\tau)) por ronda; filtrar nodos y preparar filas de marginales cuesta (O(N)); heap de asignación cuesta (O(b'_t\log(N+1))). Sumando:
 [
 T_{V2}=O(T(Nk\tau+N)+B\log(N+1)),
 ]
-que está acotada por la expresión solicitada (O(T(Nk\tau+N+B\log N))). La medición compara ambas políticas en (N=10,20,40,80,160), cuatro rondas, (q=0.2), cinco repeticiones y semillas derivadas del tamaño.
+que está acotada por la expresión solicitada (O(T(Nk\tau+N+B\log N))). La medición compara ambas políticas en (N=10,20,40,80,160), cuatro rondas, (q=0.2), cinco repeticiones y semillas derivadas del tamaño. Se registra una escala del término principal de T(N), normalizada con (\tau=1), junto con los tiempos observados.
 
-**Nota de interpretación:** la cuota uniforme deja sin programar inicialmente (B-T\lfloor B/T\rfloor); ese residuo se reporta como presupuesto final no gastado. El remanente de cada cuota sí se traslada entre rondas.
+**Nota de interpretación:** para B=16 y T=3 se programan cuotas (5,5,5) y queda R=1 sin programar. Si no se gasta ninguna cuota, se trasladan 15 unidades hasta la última ronda, mientras que la unidad restante no se programa; el saldo final es 16 y queda desglosado como 15 trasladadas + 1 no programada. Para la política concentrada, las cuotas suman B y no hay residuo inicial no programado.
 
 ## 4. G2-V3 — interacciones en grafo
 
@@ -57,7 +58,7 @@ Es separable. Si (u_i) y (h) son discretamente cóncavas y no decrecientes, la m
 
 El fixture oficial contiene (A,B), una arista (A-B), (\gamma=1), (B=2), (u_A=(0,6,7)) y (u_B=(0,5,9)). El voraz debe devolver ((2,0)), utilidad 7; el óptimo ((0,2)), utilidad 9. La heurística parte del voraz y explora traslados de bloques entre pares de nodos; acepta la mejor mejora estricta. En el control transfiere dos unidades de A a B y llega a 9. No se declara garantía de aproximación universal.
 
-Para (N) nodos, (M) aristas y presupuesto (B), evaluar el objetivo desde cero cuesta (O(N+M)). Una iteración explora (O(N^2B)) transferencias y el límite es (I\le BN^2), por lo que la cota conservadora es (O(B^2N^4(N+M))). El tiempo real se mide en cinco tamaños y se reporta junto con la disponibilidad de la referencia exacta.
+Para (N) nodos, (M) aristas y presupuesto (B), evaluar el objetivo desde cero cuesta (O(N+M)). Una iteración explora (O(N^2B)) transferencias y el límite es (I\le BN^2), por lo que la cota conservadora es (O(B^2N^4(N+M))). El tiempo real de los modelos aditivo y de competencia se mide en cinco tamaños y se reporta junto con la escala T(N) y la disponibilidad de la referencia exacta.
 
 ## 5. Pruebas y comandos de ejecución
 
@@ -87,13 +88,30 @@ python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 # V2 y V3
 python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
 
+# Informe consolidado con resultados de ambos CSV
+python -m experimentos.generar_informe_g2
+
 # Interfaz integrada
 streamlit run interfaz/aplicacion.py
 ```
 
-Los CSV se guardan en `resultados/benchmark_cobertura_costos.csv` y `resultados/benchmark_segunda_entrega_g2.csv`. Los tiempos dependen del equipo y deben generarse en el computador usado para presentar. Las pruebas comprueban regresiones conocidas; los benchmarks aportan mediciones experimentales y no sustituyen las demostraciones teóricas.
+El informe único se genera en `documentacion/informe_segunda_entrega_g2.md`; incluye las mediciones de estos CSV y contrasta los tiempos con escalas del término principal de T(N). Los tiempos dependen del equipo y deben generarse en el computador usado para presentar. Las pruebas comprueban regresiones conocidas; los benchmarks aportan mediciones experimentales y no sustituyen las demostraciones teóricas.
 
 La ejecución de instancias se realiza con `algoritmos.ejecutor_casos` o desde «Ejecutar caso» en Streamlit. Se eliminó el ejecutor conjunto de controles y su página independiente; las implementaciones de V1, V2 y V3 y sus benchmarks permanecen.
+
+El fixture aislado de competencia se ejecuta de extremo a extremo, sin reconstruirlo en Python:
+
+```bash
+python -m algoritmos.ejecutor_casos datos/suministrados/control_competencia_dos_nodos.json
+```
+
+Para generar los expedientes de sustentación de V1, las políticas uniforme y concentrada de V2 (con semilla 2026 y un caso adicional con residuo), y el control de V3:
+
+```bash
+python -m experimentos.generar_evidencias_controles
+```
+
+Cada expediente se guarda por separado en `resultados/controles_g2/` e incluye entrada, resultado, verificación independiente, trazas y metadatos. Estos expedientes y los CSV se incluyen en el artefacto de CI `entrega-g2`.
 
 ## 6. Referencias
 

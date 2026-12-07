@@ -1,0 +1,13 @@
+{
+  "principal": {
+    "valido": true,
+    "restricciones": [
+      "nodos válidos y sin duplicados",
+      "costos positivos",
+      "presupuesto total",
+      "cobertura recalculada",
+      "referencia exacta (si aplica)"
+    ]
+  },
+  "heuristica_secuencial": {}
+}

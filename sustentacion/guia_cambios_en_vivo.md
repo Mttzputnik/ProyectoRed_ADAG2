@@ -25,6 +25,12 @@ Guardar el archivo en una carpeta de trabajo, por ejemplo `casos_vivo/`, y ejecu
 python -m algoritmos.ejecutor_casos casos_vivo/caso_profesora.json
 ```
 
+El control oficial de competencia V3 también se puede demostrar directamente desde su fixture:
+
+```bash
+python -m algoritmos.ejecutor_casos datos/suministrados/control_competencia_dos_nodos.json
+```
+
 También se puede indicar una salida explícita:
 
 ```bash
@@ -110,6 +116,12 @@ python -m algoritmos.ejecutor_casos casos_vivo/caso.json --no-evidence
 ```
 
 El resumen de ejecuciones se conserva en `resultados/resumen.csv`.
+
+Para preparar los cinco expedientes reproducibles de V1, políticas de V2 y control V3:
+
+```bash
+python -m experimentos.generar_evidencias_controles
+```
 
 ## 7. Después de cambiar código
 

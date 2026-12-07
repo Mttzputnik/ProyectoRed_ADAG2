@@ -1,0 +1,135 @@
+{
+  "caso": "control_g2_v3_competencia",
+  "verificacion": {
+    "valido": true,
+    "restricciones": [
+      "capacidad por nodo",
+      "presupuesto máximo",
+      "objetivo de competencia recalculado",
+      "referencia exacta",
+      "búsqueda local no empeora el voraz"
+    ]
+  },
+  "resultado": {
+    "scenario": "competencia",
+    "model_assumption": "penalización por solapamiento min(u_i(x_i), u_j(x_j)) en cada arista",
+    "greedy": {
+      "allocation": [
+        2,
+        0
+      ],
+      "total_utility": 7.0,
+      "budget_used": 2,
+      "budget_remaining": 0,
+      "trace": [
+        {
+          "paso": 1,
+          "nodo": "A",
+          "ganancia_marginal": 6.0,
+          "asignacion": {
+            "A": 1,
+            "B": 0
+          },
+          "presupuesto_usado": 1,
+          "utilidad_conjunta": 6.0
+        },
+        {
+          "paso": 2,
+          "nodo": "A",
+          "ganancia_marginal": 1.0,
+          "asignacion": {
+            "A": 2,
+            "B": 0
+          },
+          "presupuesto_usado": 2,
+          "utilidad_conjunta": 7.0
+        }
+      ]
+    },
+    "exact": {
+      "allocation": [
+        0,
+        2
+      ],
+      "total_utility": 9.0,
+      "budget_used": 2,
+      "budget_remaining": 0,
+      "trace": []
+    },
+    "greedy_is_optimal": false,
+    "local_search": {
+      "greedy": {
+        "allocation": [
+          2,
+          0
+        ],
+        "total_utility": 7.0,
+        "budget_used": 2,
+        "budget_remaining": 0,
+        "trace": [
+          {
+            "paso": 1,
+            "nodo": "A",
+            "ganancia_marginal": 6.0,
+            "asignacion": {
+              "A": 1,
+              "B": 0
+            },
+            "presupuesto_usado": 1,
+            "utilidad_conjunta": 6.0
+          },
+          {
+            "paso": 2,
+            "nodo": "A",
+            "ganancia_marginal": 1.0,
+            "asignacion": {
+              "A": 2,
+              "B": 0
+            },
+            "presupuesto_usado": 2,
+            "utilidad_conjunta": 7.0
+          }
+        ]
+      },
+      "improved": {
+        "allocation": [
+          0,
+          2
+        ],
+        "total_utility": 9.0,
+        "budget_used": 2,
+        "budget_remaining": 0,
+        "trace": [
+          {
+            "iteracion": 1,
+            "origen": "A",
+            "destino": "B",
+            "unidades_transferidas": 2,
+            "utilidad_anterior": 7.0,
+            "ganancia": 2.0,
+            "utilidad_nueva": 9.0,
+            "asignacion": {
+              "A": 0,
+              "B": 2
+            }
+          }
+        ]
+      },
+      "transfers": [
+        {
+          "iteracion": 1,
+          "origen": "A",
+          "destino": "B",
+          "unidades_transferidas": 2,
+          "utilidad_anterior": 7.0,
+          "ganancia": 2.0,
+          "utilidad_nueva": 9.0,
+          "asignacion": {
+            "A": 0,
+            "B": 2
+          }
+        }
+      ]
+    }
+  }
+}

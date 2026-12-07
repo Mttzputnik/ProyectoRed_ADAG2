@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import platform
 import statistics
 import time
 from pathlib import Path
@@ -35,16 +36,23 @@ def run(repetitions: int = 5, seed: int = 2026) -> list[dict]:
         )
         costs = {node: 1 + ((node * 7 + seed) % 6) for node in sets}
         budget = max(1, int(sum(costs.values()) * 0.45))
-        exact = exact_budgeted_coverage(sets, costs, budget)
-
         algorithms = {
             "greedy_ratio": lambda: greedy_budgeted_coverage(sets, costs, budget),
             "algorithm_a": lambda: budgeted_coverage_algorithm_a(sets, costs, budget),
             "algorithm_b": lambda: budgeted_coverage_algorithm_b(
                 sets, costs, budget, max_seed_combinations=100_000
             ),
+            "exact_reference": lambda: exact_budgeted_coverage(sets, costs, budget),
+        }
+        theoretical_bounds = {
+            "greedy_ratio": ("O(N^2*tau)", n**2),
+            "algorithm_a": ("O(N^2*tau)", n**2),
+            "algorithm_b": ("O(N^5*tau)", n**5),
+            "exact_reference": ("O(2^N*N*tau)", (2**n) * n),
         }
 
+        results = {}
+        medians = {}
         for name, algorithm in algorithms.items():
             samples = []
             result = None
@@ -53,7 +61,13 @@ def run(repetitions: int = 5, seed: int = 2026) -> list[dict]:
                 result = algorithm()
                 samples.append(time.perf_counter() - start)
             assert result is not None
+            results[name] = result
+            medians[name] = statistics.median(samples)
+
+        exact_coverage = results["exact_reference"].utility
+        for name, result in results.items():
             spent = sum(costs[node] for node in result.selected)
+            theoretical_bound, theoretical_scale = theoretical_bounds[name]
             rows.append({
                 "seed": seed + n,
                 "n": n,
@@ -63,12 +77,16 @@ def run(repetitions: int = 5, seed: int = 2026) -> list[dict]:
                 "selected_count": len(result.selected),
                 "cost_spent": spent,
                 "coverage": result.utility,
-                "exact_coverage": exact.utility,
+                "exact_coverage": exact_coverage,
                 "approximation_ratio": (
-                    result.utility / exact.utility if exact.utility else 1.0
+                    result.utility / exact_coverage if exact_coverage else 1.0
                 ),
-                "median_seconds": statistics.median(samples),
+                "median_seconds": medians[name],
                 "repetitions": repetitions,
+                "theoretical_bound": theoretical_bound,
+                "theoretical_scale_tau_1": theoretical_scale,
+                "python_version": platform.python_version(),
+                "platform": platform.platform(),
             })
 
     destination = output / "benchmark_cobertura_costos.csv"

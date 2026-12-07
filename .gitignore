@@ -16,6 +16,3 @@ Thumbs.db
 build/
 dist/
 .streamlit/secrets.toml
-
-# Evidencias locales generadas por ejecuciones
-resultados/ejecuciones/

@@ -1,0 +1,65 @@
+{
+  "id_ejecucion": "20261207T042935_743453Z_rondas_con_fallas_front_loaded_9e437c3e",
+  "caso": "variante_2",
+  "archivo_entrada": "rondas_con_fallas_front_loaded.json",
+  "fecha_utc": "2026-12-07T04:29:35.743453+00:00",
+  "formato": "evidencias-g2-v2",
+  "algoritmo": "G2-V2: política front_loaded, semilla 2026",
+  "parametros_ejecucion": {
+    "policy": "front_loaded",
+    "failure_probability": 0.2,
+    "seed": 2026,
+    "unprogrammed_budget": 0
+  },
+  "duracion_segundos": 0.0011916,
+  "entorno": {
+    "python_version": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+    "python_implementation": "CPython",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "python_version": "3.15.2",
+  "configuracion_modelo": {
+    "version": "1.1",
+    "v1": {
+      "name": "Cobertura con costos de participación",
+      "objective": "maximizar elementos cubiertos bajo presupuesto y costos",
+      "exact_max_nodes": 18,
+      "max_seed_combinations": 100000
+    },
+    "v2": {
+      "name": "Asignación conjunta por rondas con fallas",
+      "objective": "maximizar la utilidad acumulada respetando presupuesto, capacidades, fallas y cupo por ronda",
+      "max_states": 1000000,
+      "max_transitions": 10000000,
+      "failure_mode": "fijadas",
+      "utility_assumption": "función discreta no decreciente y cóncava por nodo"
+    },
+    "v3": {
+      "name": "Asignación discreta con interacción en grafo",
+      "exact_max_states": 250000,
+      "budget_constraint": "sum(x_i) <= B",
+      "gamma": 0.5,
+      "influence": {
+        "name": "Influencia vecinal ponderada",
+        "alpha": 0.3,
+        "max_allocations": 200000,
+        "utility": "sum_i a_i log(1 + x_i + alpha * sum_j w_ij*x_j)",
+        "assumptions": [
+          "a_i > 0",
+          "w_ij >= 0",
+          "alpha >= 0",
+          "grafo no dirigido"
+        ]
+      },
+      "additive": {
+        "equation": "F(x) = sum_i u_i(x_i) + gamma * sum_(i,j)inE (h(x_i) + h(x_j))",
+        "interpretation": "la influencia local se pondera por el grado del nodo"
+      },
+      "competition": {
+        "equation": "F(x) = sum_i u_i(x_i) - gamma * sum_(i,j)inE min(u_i(x_i), u_j(x_j))",
+        "interpretation": "se descuenta una contribución solapada por arista"
+      },
+      "warning": "Las ecuaciones aditiva y de competencia son supuestos de modelado del equipo."
+    }
+  }
+}

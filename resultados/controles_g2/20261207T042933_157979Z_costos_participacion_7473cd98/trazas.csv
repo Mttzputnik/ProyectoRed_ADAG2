@@ -1,0 +1,5 @@
+﻿seccion,indice,paso,nodo,ganancia_marginal,costo,relacion_ganancia_costo,elementos_nuevos,cobertura_acumulada,presupuesto_consumido,presupuesto_restante
+resultado.greedy_trace,1,1,N01,3,2,1.5,"[""e1"", ""e2"", ""e3""]",3,2,10
+resultado.greedy_trace,2,2,N08,3,2,1.5,"[""e11"", ""e12"", ""e6""]",6,4,8
+resultado.greedy_trace,3,3,N05,4,5,0.8,"[""e10"", ""e7"", ""e8"", ""e9""]",10,9,3
+resultado.greedy_trace,4,4,N02,2,3,0.6666666666666666,"[""e4"", ""e5""]",12,12,0

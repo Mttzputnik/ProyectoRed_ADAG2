@@ -12,10 +12,14 @@ from typing import Any, Mapping
 from .cobertura_con_costos import solve_g2_variant1
 from .optimizacion_rondas_fallas import solve_g2_variant2
 from .heuristica_secuencial_rondas import solve_g2_variant2_greedy
-from .optimizacion_interacciones_grafo import solve_g2_variant3
+from .optimizacion_interacciones_grafo import solve_g2_variant3, solve_g2_v3_competition_control
+from .heuristica_competencia import solve_competition_local_search
 from .asignacion_influencia_vecinal import build_neighbors, effective_inputs, greedy_neighbor_allocate, exact_neighbor_allocate, local_search_neighbor_allocate, concave_tangent_upper_bound
 from .verificacion_influencia_vecinal import verify_neighbor_case
-from .verificacion_independiente import _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3
+from .verificacion_independiente import (
+    _verify_v1, _verify_v2, _verify_v2_greedy, _verify_v3,
+    _verify_v3_competition_control,
+)
 from .simulacion_vecinal_multirronda import simulate_neighbor_rounds
 from .cotas_continuas_vecinales import frank_wolfe_neighbor_relaxation
 from .vecinos_tabla import solve_table_neighbor_case
@@ -89,6 +93,17 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
     elif case == "variante_3":
         result = solve_g2_variant3(data, exact_max_states=exact_max_states)
         verification = _verify_v3(data, result)
+    elif case == "control_g2_v3_competencia":
+        solved = solve_g2_v3_competition_control(data, exact_max_states=exact_max_states)
+        heuristic = solve_competition_local_search(data)
+        result = {
+            **asdict(solved),
+            "local_search": asdict(heuristic),
+        }
+        verification = _verify_v3_competition_control(
+            data, solved.greedy, solved.exact, heuristic.improved
+        )
+        return {"caso": case, "verificacion": verification, "resultado": result}
     elif case == "variante_3_vecinal":
         return _solve_v3_neighbor(data, neighbor_max_allocations, neighbor_alpha)
     elif case == "variante_3_vecinal_tabla":
@@ -123,7 +138,7 @@ def solve_case(data: Mapping[str, Any], *, exact_max_nodes: int = 18,
         ]}
         return {"caso": case, "verificacion": verification, "resultado": result}
     else:
-        raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3, variante_3_vecinal, variante_3_vecinal_tabla, variante_3_vecinal_multirronda")
+        raise ValueError("No se reconoce 'caso'. Valores admitidos: variante_1, variante_2, variante_3, control_g2_v3_competencia, variante_3_vecinal, variante_3_vecinal_tabla, variante_3_vecinal_multirronda")
     report = {"caso": case, "verificacion": verification, "resultado": asdict(result)}
     if heuristic_report is not None:
         report["heuristica_secuencial"] = heuristic_report
