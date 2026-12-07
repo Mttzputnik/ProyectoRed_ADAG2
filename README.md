@@ -218,27 +218,3 @@ Consulta el [catálogo de datos suministrados](datos/suministrados/README.md).
 |---|---:|
 | Mateo Andrés Fracica Calderón | 11419 |
 | Andrés Felipe Ríos Castaño | 31381 |
-
-
-## Segunda entrega G2 — ADAG 2026-B
-
-Las variantes G2-V1, G2-V2 y G2-V3 forman parte del ejecutor unificado y de los módulos de algoritmos. Su diseño, hipótesis, garantías y complejidad se describen en [documentacion/segunda_entrega_g2.md](documentacion/segunda_entrega_g2.md).
-
-Ejecutar las pruebas de regresión de las tres variantes:
-
-```bash
-python -m unittest pruebas.test_variantes_cobertura_costos -v
-python -m unittest pruebas.test_optimizacion_rondas_fallas -v
-python -m unittest pruebas.test_interacciones_grafo -v
-```
-
-Generar las mediciones reproducibles:
-
-```bash
-python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
-python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
-python -m experimentos.generar_evidencias_controles
-python -m experimentos.generar_informe_g2
-```
-
-Los CSV de cinco tamaños, el informe consolidado y los expedientes de control se guardan en `resultados/` y `documentacion/informe_segunda_entrega_g2.md`. La integración continua también publica estos archivos como artefacto `entrega-g2`. La aplicación Streamlit permite cargar y ejecutar las instancias G2 desde «Ejecutar caso»; no existe una página independiente de «Controles segunda entrega».
