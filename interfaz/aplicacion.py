@@ -6,6 +6,7 @@ import sys
 import time
 import copy
 import zipfile
+from dataclasses import asdict
 from pathlib import Path
 import streamlit as st
 
@@ -16,6 +17,7 @@ if str(ROOT) not in sys.path:
 from algoritmos.evidencias import save_execution_evidence
 from algoritmos.ejecutor_casos import solve_case
 from algoritmos.configuracion_modelo import merge_model_config
+from algoritmos.reglas_sustentacion import run_strategy
 from interfaz.componentes.entrada import load_input
 from interfaz.componentes.graficas import render_graph
 from interfaz.paginas.variante1 import render as render_v1
@@ -122,6 +124,56 @@ def _render_execution() -> None:
                 value=float(alpha_value),
                 step=0.05,
             )
+    with st.expander("Sustentación individual — reglas G2", expanded=False):
+        case = data.get("caso")
+        if case == "variante_2":
+            available_variants = [2]
+        elif case in ("variante_3", "control_g2_v3_competencia"):
+            available_variants = [3]
+        else:
+            available_variants = []
+        if not available_variants:
+            st.info("Carga un JSON de G2-V2 o G2-V3 para ejecutar una regla individual.")
+        else:
+            selected_variant = st.selectbox(
+                "Variante individual",
+                available_variants,
+                format_func=lambda value: "Variante 2 — Rondas con fallas" if value == 2 else "Variante 3 — Grafo de competencia",
+                key="defense_variant",
+            )
+            selected_rule = st.selectbox(
+                "Regla asignada",
+                (1, 2, 3),
+                format_func=lambda value: {
+                    1: "Regla 1 — Mejora local",
+                    2: "Regla 2 — Dos alternativas",
+                    3: "Regla 3 — División en dos grupos",
+                }[value],
+                key="defense_rule",
+            )
+            defense_seed = st.number_input("Semilla", min_value=0, max_value=2_147_483_647,
+                                           value=2026, step=1, key="defense_seed")
+            defense_failure = 0.2
+            if selected_variant == 2:
+                defense_failure = st.number_input(
+                    "Probabilidad de falla", min_value=0.0, max_value=1.0,
+                    value=0.2, step=0.05, key="defense_failure_probability",
+                )
+            if st.button("Ejecutar regla individual", type="secondary", use_container_width=True):
+                try:
+                    defense_start = time.perf_counter()
+                    defense_result = run_strategy(
+                        data, variant=selected_variant, rule=selected_rule,
+                        failure_probability=float(defense_failure), seed=int(defense_seed),
+                    )
+                    defense_elapsed = time.perf_counter() - defense_start
+                    st.success("Regla individual ejecutada.")
+                    st.metric("Utilidad de la solución", defense_result.selected_result.get("total_utility", "—"))
+                    st.caption(f"Variante {selected_variant} · Regla {selected_rule} · {defense_elapsed:.6f} s")
+                    st.json(asdict(defense_result))
+                except (KeyError, TypeError, ValueError, OSError) as exc:
+                    st.error(f"No fue posible ejecutar la regla individual: {exc}")
+
     run = st.button("Ejecutar y verificar", type="primary", use_container_width=True)
     input_signature = json.dumps(original_data, sort_keys=True, ensure_ascii=False)
     if run:
