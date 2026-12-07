@@ -1,0 +1,127 @@
+{
+  "caso": "variante_1",
+  "resultado": {
+    "selected": [
+      "N01",
+      "N08",
+      "N05",
+      "N02"
+    ],
+    "selected_cost": 12,
+    "covered_elements": [
+      "e1",
+      "e10",
+      "e11",
+      "e12",
+      "e2",
+      "e3",
+      "e4",
+      "e5",
+      "e6",
+      "e7",
+      "e8",
+      "e9"
+    ],
+    "coverage": 12,
+    "marginal_gains": [
+      3,
+      3,
+      4,
+      2
+    ],
+    "budget": 12,
+    "remaining_budget": 0,
+    "greedy_trace": [
+      {
+        "paso": 1,
+        "nodo": "N01",
+        "ganancia_marginal": 3,
+        "costo": 2,
+        "relacion_ganancia_costo": 1.5,
+        "elementos_nuevos": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "cobertura_acumulada": 3,
+        "presupuesto_consumido": 2,
+        "presupuesto_restante": 10
+      },
+      {
+        "paso": 2,
+        "nodo": "N08",
+        "ganancia_marginal": 3,
+        "costo": 2,
+        "relacion_ganancia_costo": 1.5,
+        "elementos_nuevos": [
+          "e11",
+          "e12",
+          "e6"
+        ],
+        "cobertura_acumulada": 6,
+        "presupuesto_consumido": 4,
+        "presupuesto_restante": 8
+      },
+      {
+        "paso": 3,
+        "nodo": "N05",
+        "ganancia_marginal": 4,
+        "costo": 5,
+        "relacion_ganancia_costo": 0.8,
+        "elementos_nuevos": [
+          "e10",
+          "e7",
+          "e8",
+          "e9"
+        ],
+        "cobertura_acumulada": 10,
+        "presupuesto_consumido": 9,
+        "presupuesto_restante": 3
+      },
+      {
+        "paso": 4,
+        "nodo": "N02",
+        "ganancia_marginal": 2,
+        "costo": 3,
+        "relacion_ganancia_costo": 0.6666666666666666,
+        "elementos_nuevos": [
+          "e4",
+          "e5"
+        ],
+        "cobertura_acumulada": 12,
+        "presupuesto_consumido": 12,
+        "presupuesto_restante": 0
+      }
+    ],
+    "exact_selected": [
+      "N01",
+      "N02",
+      "N05",
+      "N08"
+    ],
+    "exact_cost": 12,
+    "exact_coverage": 12,
+    "algorithm_a_selected": [
+      "N01",
+      "N08",
+      "N05",
+      "N02"
+    ],
+    "algorithm_a_cost": 12,
+    "algorithm_a_coverage": 12,
+    "algorithm_b_selected": [
+      "N01",
+      "N08",
+      "N05",
+      "N02"
+    ],
+    "algorithm_b_cost": 12,
+    "algorithm_b_coverage": 12,
+    "algorithm_b_marginal_gains": [
+      3,
+      3,
+      4,
+      2
+    ]
+  }
+}

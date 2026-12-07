@@ -1,0 +1,26 @@
+﻿campo,valor
+caso,"""control_g2_v3_competencia"""
+resultado.scenario,"""competencia"""
+resultado.model_assumption,"""penalización por solapamiento min(u_i(x_i), u_j(x_j)) en cada arista"""
+resultado.greedy.allocation,"[2, 0]"
+resultado.greedy.total_utility,7.0
+resultado.greedy.budget_used,2
+resultado.greedy.budget_remaining,0
+resultado.greedy.trace,"[{""paso"": 1, ""nodo"": ""A"", ""ganancia_marginal"": 6.0, ""asignacion"": {""A"": 1, ""B"": 0}, ""presupuesto_usado"": 1, ""utilidad_conjunta"": 6.0}, {""paso"": 2, ""nodo"": ""A"", ""ganancia_marginal"": 1.0, ""asignacion"": {""A"": 2, ""B"": 0}, ""presupuesto_usado"": 2, ""utilidad_conjunta"": 7.0}]"
+resultado.exact.allocation,"[0, 2]"
+resultado.exact.total_utility,9.0
+resultado.exact.budget_used,2
+resultado.exact.budget_remaining,0
+resultado.exact.trace,[]
+resultado.greedy_is_optimal,false
+resultado.local_search.greedy.allocation,"[2, 0]"
+resultado.local_search.greedy.total_utility,7.0
+resultado.local_search.greedy.budget_used,2
+resultado.local_search.greedy.budget_remaining,0
+resultado.local_search.greedy.trace,"[{""paso"": 1, ""nodo"": ""A"", ""ganancia_marginal"": 6.0, ""asignacion"": {""A"": 1, ""B"": 0}, ""presupuesto_usado"": 1, ""utilidad_conjunta"": 6.0}, {""paso"": 2, ""nodo"": ""A"", ""ganancia_marginal"": 1.0, ""asignacion"": {""A"": 2, ""B"": 0}, ""presupuesto_usado"": 2, ""utilidad_conjunta"": 7.0}]"
+resultado.local_search.improved.allocation,"[0, 2]"
+resultado.local_search.improved.total_utility,9.0
+resultado.local_search.improved.budget_used,2
+resultado.local_search.improved.budget_remaining,0
+resultado.local_search.improved.trace,"[{""iteracion"": 1, ""origen"": ""A"", ""destino"": ""B"", ""unidades_transferidas"": 2, ""utilidad_anterior"": 7.0, ""ganancia"": 2.0, ""utilidad_nueva"": 9.0, ""asignacion"": {""A"": 0, ""B"": 2}}]"
+resultado.local_search.transfers,"[{""iteracion"": 1, ""origen"": ""A"", ""destino"": ""B"", ""unidades_transferidas"": 2, ""utilidad_anterior"": 7.0, ""ganancia"": 2.0, ""utilidad_nueva"": 9.0, ""asignacion"": {""A"": 0, ""B"": 2}}]"

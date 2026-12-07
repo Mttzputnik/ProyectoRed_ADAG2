@@ -1,0 +1,5 @@
+﻿campo,valor
+principal.valido,true
+principal.restricciones,"[""cantidad de rondas"", ""fallas por ronda"", ""cupo por ronda"", ""asignaciones enteras no negativas"", ""capacidad por nodo"", ""presupuesto global"", ""utilidad recalculada""]"
+heuristica_secuencial.valido,true
+heuristica_secuencial.restricciones,"[""fallas por ronda"", ""cupo de participantes"", ""cobertura recalculada"", ""asignaciones enteras"", ""capacidad acumulada por nodo"", ""presupuesto global"", ""utilidad recalculada""]"

@@ -1,0 +1,11 @@
+﻿campo,valor
+caso,"""variante_2"""
+resultado.selected_by_round,"[[], [""N08""], [""N05"", ""N06"", ""N07"", ""N10""]]"
+resultado.allocation_by_round,"[[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 3, 0, 0], [0, 0, 0, 0, 3, 3, 3, 0, 0, 3]]"
+resultado.cumulative_allocation,"[0, 0, 0, 0, 3, 3, 3, 3, 0, 3]"
+resultado.total_budget,15
+resultado.budget_spent,15
+resultado.budget_remaining,0
+resultado.total_utility,350
+resultado.utility_by_node,"[0, 0, 0, 0, 64, 59, 56, 53, 0, 118]"
+resultado.trace,"[{""ronda"": 1, ""nodos_fallidos"": [""N09"", ""N10""], ""participantes"": [], ""asignacion"": {}, ""presupuesto_consumido_ronda"": 0, ""presupuesto_consumido_acumulado"": 0, ""presupuesto_restante"": 15, ""utilidad_acumulada"": 0}, {""ronda"": 2, ""nodos_fallidos"": [""N01"", ""N02"", ""N03"", ""N04"", ""N10""], ""participantes"": [""N08""], ""asignacion"": {""N08"": 3}, ""presupuesto_consumido_ronda"": 3, ""presupuesto_consumido_acumulado"": 3, ""presupuesto_restante"": 12, ""utilidad_acumulada"": 53}, {""ronda"": 3, ""nodos_fallidos"": [""N01"", ""N02"", ""N03"", ""N04""], ""participantes"": [""N05"", ""N06"", ""N07"", ""N10""], ""asignacion"": {""N05"": 3, ""N06"": 3, ""N07"": 3, ""N10"": 3}, ""presupuesto_consumido_ronda"": 12, ""presupuesto_consumido_acumulado"": 15, ""presupuesto_restante"": 0, ""utilidad_acumulada"": 350}]"

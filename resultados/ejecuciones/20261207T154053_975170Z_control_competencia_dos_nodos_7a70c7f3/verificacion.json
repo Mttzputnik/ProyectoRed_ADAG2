@@ -1,0 +1,13 @@
+{
+  "principal": {
+    "valido": true,
+    "restricciones": [
+      "capacidad por nodo",
+      "presupuesto máximo",
+      "objetivo de competencia recalculado",
+      "referencia exacta",
+      "búsqueda local no empeora el voraz"
+    ]
+  },
+  "heuristica_secuencial": {}
+}

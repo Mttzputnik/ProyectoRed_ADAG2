@@ -1,0 +1,26 @@
+{
+  "principal": {
+    "valido": true,
+    "restricciones": [
+      "cantidad de rondas",
+      "fallas por ronda",
+      "cupo por ronda",
+      "asignaciones enteras no negativas",
+      "capacidad por nodo",
+      "presupuesto global",
+      "utilidad recalculada"
+    ]
+  },
+  "heuristica_secuencial": {
+    "valido": true,
+    "restricciones": [
+      "fallas por ronda",
+      "cupo de participantes",
+      "cobertura recalculada",
+      "asignaciones enteras",
+      "capacidad acumulada por nodo",
+      "presupuesto global",
+      "utilidad recalculada"
+    ]
+  }
+}
