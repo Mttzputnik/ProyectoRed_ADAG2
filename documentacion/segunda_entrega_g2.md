@@ -1,6 +1,6 @@
 # Segunda entrega G2 — ADAG 2026-B
 
-Este documento relaciona los requisitos específicos de G2 de la guía de segunda entrega con la implementación, los controles, los argumentos y la evidencia reproducible. La formalización y reducción de NP-dureza de la primera entrega se conservan.
+Este documento relaciona los requisitos específicos de G2 de la guía de segunda entrega con la implementación, las pruebas de regresión y los benchmarks reproducibles. La formalización y reducción de NP-dureza de la primera entrega se conservan.
 
 ## 1. Mapa de cumplimiento
 
@@ -15,9 +15,9 @@ Este documento relaciona los requisitos específicos de G2 de la guía de segund
 | V3 aditivo: greedy sigue siendo óptimo | Objetivo separable por nodo y marginales discretas no crecientes; prueba por intercambio |
 | V3 competencia: control dos nodos | Fixture `datos/suministrados/control_competencia_dos_nodos.json` |
 | V3 competencia: heurística alcanza 9 | `algoritmos/heuristica_competencia.py`, transferencia de bloques; prueba de aceptación |
-| Evidencia: resultado, tiempo, traza y semilla | `algoritmos/controles_segunda_entrega.py` |
+| Pruebas de regresión | `pruebas/test_variantes_cobertura_costos.py`, `pruebas/test_optimizacion_rondas_fallas.py` y `pruebas/test_interacciones_grafo.py` |
 | Medición de cada pieza nueva en cinco tamaños | `experimentos/benchmark_segunda_entrega.py` |
-| README, manual y UI | Comandos documentados; navegación «Controles segunda entrega» |
+| README, manual y UI | Comandos documentados; casos G2 accesibles desde «Ejecutar caso» en Streamlit |
 
 ## 2. G2-V1 — cobertura con costos
 
@@ -59,51 +59,43 @@ El fixture oficial contiene (A,B), una arista (A-B), (\gamma=1), (B=2), (u_A=(0,
 
 Para (N) nodos, (M) aristas y presupuesto (B), evaluar el objetivo desde cero cuesta (O(N+M)). Una iteración explora (O(N^2B)) transferencias y el límite es (I\le BN^2), por lo que la cota conservadora es (O(B^2N^4(N+M))). El tiempo real se mide en cinco tamaños y se reporta junto con la disponibilidad de la referencia exacta.
 
-## 5. Comandos de ejecución y aceptación
+## 5. Pruebas y comandos de ejecución
 
-Desde la raíz del repositorio:
+Desde la raíz del repositorio, ejecutar las pruebas de regresión por variante:
 
 ```bash
-# Controles oficiales: JSON con resultado, tiempo, semilla y traza
-python -m algoritmos.controles_segunda_entrega
+# V1: cobertura con costos
+python -m unittest pruebas.test_variantes_cobertura_costos -v
 
-# Control de competencia de dos nodos
-python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v3_official_competition_control -v
+# V2: optimización por rondas y políticas de gasto
+python -m unittest pruebas.test_optimizacion_rondas_fallas -v
 
-# Pruebas de aceptación y suite completa
-python -m unittest pruebas.test_segunda_entrega_g2 -v
+# V3: interacciones aditivas y competencia, incluida la búsqueda local
+python -m unittest pruebas.test_interacciones_grafo -v
+
+# Suite completa
 python -m unittest discover -s pruebas -v
 python -m pytest -q
+```
 
-# Benchmarks V2/V3: cinco tamaños y cinco repeticiones
-python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
+Generar las mediciones en al menos cinco tamaños y cinco repeticiones:
 
-# Benchmark V1: cinco tamaños
+```bash
+# V1
 python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 
-# Interfaz
+# V2 y V3
+python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
+
+# Interfaz integrada
 streamlit run interfaz/aplicacion.py
 ```
 
-Los controles se guardan en `resultados/controles_segunda_entrega/`; el benchmark en `resultados/benchmark_segunda_entrega_g2.csv`. Los tiempos son dependientes del equipo y deben generarse en el computador usado para presentar. La evidencia no debe editarse manualmente.
+Los CSV se guardan en `resultados/benchmark_cobertura_costos.csv` y `resultados/benchmark_segunda_entrega_g2.csv`. Los tiempos dependen del equipo y deben generarse en el computador usado para presentar. Las pruebas comprueban regresiones conocidas; los benchmarks aportan mediciones experimentales y no sustituyen las demostraciones teóricas.
+
+La ejecución de instancias se realiza con `algoritmos.ejecutor_casos` o desde «Ejecutar caso» en Streamlit. Se eliminó el ejecutor conjunto de controles y su página independiente; las implementaciones de V1, V2 y V3 y sus benchmarks permanecen.
 
 ## 6. Referencias
 
 - Khuller, S., Moss, A. y Naor, J. S. (1999). “The Budgeted Maximum Coverage Problem”. *Information Processing Letters*, 70(1), 39–45.
 - Nemhauser, G. L., Wolsey, L. A. y Fisher, M. L. (1978). “An analysis of approximations for maximizing submodular set functions—I”. *Mathematical Programming*, 14, 265–294. Referencia de la garantía clásica para Maximum Coverage con cardinalidad en la primera entrega.
-
-
-### Ejecución individual de cada control
-
-```bash
-# V1: garantía de algoritmo A contra la referencia exacta
-python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v1_algorithm_a_has_required_bound_on_supplied_instance -v
-
-# V2: compara ambas políticas, fallas reproducibles y restricciones
-python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v2_policies_are_reproducible_and_feasible -v
-
-# V3: control oficial de competencia (voraz 7, heurística 9, óptimo 9)
-python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v3_official_competition_control -v
-```
-
-Para generar simultáneamente todos los expedientes con duración y traza, ejecutar además `python -m algoritmos.controles_segunda_entrega`.
