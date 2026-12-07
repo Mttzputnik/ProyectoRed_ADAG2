@@ -250,16 +250,21 @@ python -m pytest -q
 Una verificación válida acredita las restricciones comprobadas por el verificador, no la optimalidad. La optimalidad solo se afirma cuando la referencia exacta completa su búsqueda.
 
 
-## Controles y comandos de aceptación — segunda entrega G2
+## Validación específica de G2
+
+Las pruebas de V1, V2 y V3 están integradas en los módulos de pruebas generales:
 
 ```bash
-python -m algoritmos.controles_segunda_entrega
-python -m unittest pruebas.test_segunda_entrega_g2 -v
-python -m unittest discover -s pruebas -v
-python -m pytest -q
-python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
-python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
-streamlit run interfaz/aplicacion.py
+python -m unittest pruebas.test_variantes_cobertura_costos -v
+python -m unittest pruebas.test_optimizacion_rondas_fallas -v
+python -m unittest pruebas.test_interacciones_grafo -v
 ```
 
-Los expedientes se guardan en `resultados/controles_segunda_entrega/`; la campaña en `resultados/benchmark_segunda_entrega_g2.csv`. Verificar V1 contra (\frac12(1-1/e)), V2 contra factibilidad y transferencia de remanentes, y V3 competencia contra voraz 7 / heurística 9 / óptimo 9. Las mediciones deben generarse en el equipo de sustentación.
+Para repetir las campañas de medición:
+
+```bash
+python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
+python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
+```
+
+La ejecución de casos G2 se realiza desde `algoritmos.ejecutor_casos` o desde la opción «Ejecutar caso» de Streamlit. No hay un ejecutor conjunto ni una página separada de controles G2.
