@@ -34,7 +34,7 @@ def _v3_context(scenario: Mapping[str, Any]):
     return ids, utilities, capacities, edges, int(params["presupuesto_ruido_B"]), float(params["gamma"]), kind, h
 
 
-def solve_v3_rule1(scenario: Mapping[str, Any]) -> StrategyResult:
+def solve_v3_rule1(scenario: Mapping[str, Any]) -> V3StrategyResult:
     """Mejora local por transferencia de exactamente una unidad a un vecino."""
     ids, utilities, capacities, edges, budget, gamma, kind, h = _v3_context(scenario)
     initial = _solve_greedy(scenario, kind)
@@ -68,10 +68,10 @@ def solve_v3_rule1(scenario: Mapping[str, Any]) -> StrategyResult:
         current = value
     result = {"allocation": allocation, "total_utility": current,
               "budget_used": sum(allocation), "budget_remaining": budget - sum(allocation)}
-    return StrategyResult(3, 1, "transferencia_local_una_unidad_a_vecino", result, (asdict(initial),), tuple(trace))
+    return V3StrategyResult(3, 1, "transferencia_local_una_unidad_a_vecino", result, (asdict(initial),), tuple(trace))
 
 
-def solve_v3_rule2(scenario: Mapping[str, Any]) -> StrategyResult:
+def solve_v3_rule2(scenario: Mapping[str, Any]) -> V3StrategyResult:
     """Búsqueda beam: expande y conserva las dos mejores asignaciones por nivel."""
     ids, utilities, capacities, edges, budget, gamma, kind, h = _v3_context(scenario)
     initial = tuple(0 for _ in ids)
@@ -106,7 +106,7 @@ def solve_v3_rule2(scenario: Mapping[str, Any]) -> StrategyResult:
                          for state, val, _ in ranked_final)
     result = {"allocation": list(allocation), "total_utility": value,
               "budget_used": sum(allocation), "budget_remaining": budget - sum(allocation)}
-    return StrategyResult(3, 2, "busqueda_dos_mejores_alternativas", result, alternatives, path)
+    return V3StrategyResult(3, 2, "busqueda_dos_mejores_alternativas", result, alternatives, path)
 
 
 def _subgraph(scenario: Mapping[str, Any], indices: list[int], budget: int) -> dict[str, Any]:
@@ -123,7 +123,7 @@ def _subgraph(scenario: Mapping[str, Any], indices: list[int], budget: int) -> d
     return result
 
 
-def solve_v3_rule3(scenario: Mapping[str, Any]) -> StrategyResult:
+def solve_v3_rule3(scenario: Mapping[str, Any]) -> V3StrategyResult:
     """Divide los nodos en dos mitades, resuelve cada subgrafo con el mismo B y compara."""
     ids, _, _, _, budget, _, kind, _ = _v3_context(scenario)
     midpoint = (len(ids) + 1) // 2
@@ -144,7 +144,7 @@ def solve_v3_rule3(scenario: Mapping[str, Any]) -> StrategyResult:
             "trace": list(solved.trace),
         })
     winner = max(candidates, key=lambda row: (row["total_utility"], -row["budget_used"], tuple(-x for x in row["allocation"])))
-    return StrategyResult(3, 3, "division_en_dos_subgrafos", winner, tuple(candidates), tuple(winner["trace"]))
+    return V3StrategyResult(3, 3, "division_en_dos_subgrafos", winner, tuple(candidates), tuple(winner["trace"]))
 
 
 
