@@ -43,6 +43,18 @@ Para revisar todas las opciones:
 python -m algoritmos.ejecutor_casos --help
 ```
 
+## 3. Ejecutar las reglas individuales G2-V3
+
+Para ejecutar una regla individual sobre el control oficial de competencia:
+
+```bash
+python -m algoritmos.reglas_sustentacion_v3 datos/suministrados/control_competencia_dos_nodos.json --rule 1
+python -m algoritmos.reglas_sustentacion_v3 datos/suministrados/control_competencia_dos_nodos.json --rule 2
+python -m algoritmos.reglas_sustentacion_v3 datos/suministrados/control_competencia_dos_nodos.json --rule 3
+```
+
+En Streamlit, carga un JSON de G2-V3, abre **Sustentación individual — reglas G2-V3**, selecciona la regla y ejecuta. La salida presenta la alternativa seleccionada y la traza. En el control de dos nodos, las reglas 2 y 3 deben obtener utilidad 9; la regla 1 aplica movimientos locales de una unidad y puede quedar en un óptimo local.
+
 ## 3. Qué revisar en el resultado
 
 - `caso`: contrato identificado.
