@@ -129,7 +129,7 @@ Se generan `resumen_lote.csv` e `informe_lote.json`. Los errores de un archivo n
 streamlit run interfaz/aplicacion.py
 ```
 
-La aplicación ofrece ejecución individual, ejecución por lotes mediante carga múltiple y consulta de historial/experimentos. Los algoritmos también se pueden ejecutar por CLI sin abrir la interfaz.
+La aplicación ofrece ejecución individual con una vista previa de la red, resaltado de las asignaciones al resolver y límites avanzados plegables; además permite ejecutar lotes y consultar el historial/experimentos. Los algoritmos también se pueden ejecutar por CLI sin abrir la interfaz.
 
 ## Pruebas
 

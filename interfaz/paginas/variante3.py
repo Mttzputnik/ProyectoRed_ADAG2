@@ -16,7 +16,11 @@ def render(data: dict, result: dict) -> None:
         st.write({"Asignación voraz": solved["greedy"]["allocation"],
                   "Presupuesto usado": solved["greedy"]["budget_used"],
                   "Presupuesto restante": solved["greedy"]["budget_remaining"]})
-        render_graph(scenario)
+        render_graph(
+            scenario,
+            allocation=solved["greedy"]["allocation"],
+            title=f"Modelo {title.lower()} · asignación voraz",
+        )
         with st.expander(f"Traza del voraz — {title.lower()}"):
             st.dataframe(solved["greedy"]["trace"], use_container_width=True)
 
@@ -53,7 +57,7 @@ def render_neighbor(data: dict, result: dict) -> None:
                    "entrada_efectiva": greedy["effective_inputs"][i]}
                   for i, node in enumerate(data["nodos"])],
                  use_container_width=True, hide_index=True)
-    render_graph(data)
+    render_graph(data, allocation=greedy["allocation"], title="Influencia vecinal · asignación voraz")
     with st.expander("Traza de decisiones del lazy greedy"):
         st.dataframe(greedy["trace"], use_container_width=True, hide_index=True)
     with st.expander("Movimientos de mejora local"):
@@ -108,6 +112,6 @@ def render_table_neighbor(data: dict, result: dict) -> None:
          "capacidad": data["nodos"][i]["capacidad"]}
         for i in range(len(data["nodos"]))
     ], use_container_width=True, hide_index=True)
-    render_graph(data)
+    render_graph(data, allocation=greedy["allocation"], title="Modelo tabulado · asignación voraz")
     with st.expander("Traza de asignaciones"):
         st.dataframe(greedy["trace"], use_container_width=True, hide_index=True)

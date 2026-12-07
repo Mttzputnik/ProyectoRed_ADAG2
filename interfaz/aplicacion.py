@@ -14,6 +14,7 @@ from algoritmos.evidencias import save_execution_evidence
 from algoritmos.ejecutor_casos import solve_case
 from algoritmos.configuracion_modelo import merge_model_config
 from interfaz.componentes.entrada import load_input
+from interfaz.componentes.graficas import render_graph
 from interfaz.paginas.variante1 import render as render_v1
 from interfaz.paginas.variante2 import render as render_v2
 from interfaz.paginas.variante3 import render as render_v3, render_neighbor, render_neighbor_rounds, render_table_neighbor
@@ -23,23 +24,89 @@ from interfaz.paginas.lote import render as render_batch
 
 def _render_execution() -> None:
     st.title("Proyecto Red · ADAG2")
-    st.write("Ejecución, comparación y verificación de las variantes.")
+    st.caption("Explora la instancia, ejecuta una variante y revisa sus resultados verificados.")
     data, source_name = load_input()
     original_data = copy.deepcopy(data)
-    st.caption(f"Entrada: {source_name}")
+
+    case_names = {
+        "variante_1": "Cobertura con costos de participación",
+        "variante_2": "Asignación por rondas con fallas",
+        "variante_3": "Interacciones en grafo",
+        "variante_3_vecinal": "Influencia vecinal ponderada",
+        "variante_3_vecinal_multirronda": "Influencia vecinal multirronda",
+        "variante_3_vecinal_tabla": "Influencia vecinal con tablas",
+    }
+    graph_scenarios = []
+    if isinstance(data.get("nodos"), list) and isinstance(data.get("grafo"), list):
+        graph_scenarios.append(("Red del caso", data))
+    else:
+        for key, label in (("aditivo", "Modelo aditivo"), ("competencia", "Modelo de competencia")):
+            scenario = data.get(key)
+            if isinstance(scenario, dict) and isinstance(scenario.get("nodos"), list) and isinstance(scenario.get("grafo"), list):
+                graph_scenarios.append((label, scenario))
+
+    st.subheader(case_names.get(data.get("caso"), "Caso seleccionado"))
+    description = data.get("descripcion")
+    if description:
+        st.write(description)
+    st.caption(f"Archivo de entrada: {source_name}")
+
+    first_scenario = graph_scenarios[0][1] if graph_scenarios else None
+    columns = st.columns(3)
+    columns[0].metric("Nodos", len(first_scenario["nodos"]) if first_scenario else len(data.get("nodos", [])))
+    if graph_scenarios:
+        edge_counts = [len(scenario["grafo"]) for _, scenario in graph_scenarios]
+        edge_label = str(edge_counts[0]) if len(set(edge_counts)) == 1 else " / ".join(map(str, edge_counts))
+        columns[1].metric("Aristas", edge_label, help="En modelos dobles, se muestra una cuenta por cada red.")
+    else:
+        columns[1].metric("Estructura", "Sin grafo")
+    params = data.get("parametros", {})
+    budget = params.get("presupuesto", params.get("presupuesto_ruido_B"))
+    columns[2].metric("Presupuesto", budget if budget is not None else "Según el caso")
+
+    with st.container(border=True):
+        st.markdown("#### Vista previa de la red")
+        if graph_scenarios:
+            if len(graph_scenarios) == 1:
+                try:
+                    render_graph(graph_scenarios[0][1], title=graph_scenarios[0][0])
+                except (KeyError, TypeError, ValueError) as exc:
+                    st.warning(f"No se pudo visualizar la red: {exc}")
+            else:
+                graph_columns = st.columns(len(graph_scenarios))
+                for column, (title, scenario) in zip(graph_columns, graph_scenarios):
+                    with column:
+                        try:
+                            render_graph(scenario, title=title)
+                        except (KeyError, TypeError, ValueError) as exc:
+                            st.warning(f"No se pudo visualizar {title.lower()}: {exc}")
+        else:
+            st.info("Este tipo de caso no define aristas entre nodos; la entrada se muestra como un conjunto de participantes.")
+
     with st.sidebar:
-        st.header("Parámetros de ejecución")
-        exact_nodes = st.number_input("Máximo de nodos para óptimo exacto V1", 1, 30, 18)
-        max_seeds = st.number_input("Máximo de semillas triples V1-B", 1, 1_000_000, 100_000)
-        max_states = st.number_input("Máximo de estados V2", 1, 10_000_000, 1_000_000)
-        max_transitions = st.number_input("Máximo de transiciones V2", 1, 100_000_000, 10_000_000)
-        exact_states = st.number_input("Máximo de estados exactos V3", 1, 5_000_000, 250_000)
-        neighbor_states = st.number_input("Máximo de asignaciones exactas V3 vecinal", 1, 2_000_000, 200_000)
-        neighbor_alpha = st.number_input("Intensidad de influencia vecinal (alpha)", min_value=0.0, max_value=10.0, value=0.3, step=0.05)
-        run = st.button("Ejecutar y verificar", type="primary", use_container_width=True)
+        with st.expander("Límites avanzados de cálculo", expanded=False):
+            exact_nodes = st.number_input("Máximo de nodos para óptimo exacto V1", 1, 30, 18)
+            max_seeds = st.number_input("Máximo de semillas triples V1-B", 1, 1_000_000, 100_000)
+            max_states = st.number_input("Máximo de estados V2", 1, 10_000_000, 1_000_000)
+            max_transitions = st.number_input("Máximo de transiciones V2", 1, 100_000_000, 10_000_000)
+            exact_states = st.number_input("Máximo de estados exactos V3", 1, 5_000_000, 250_000)
+            neighbor_states = st.number_input("Máximo de asignaciones exactas V3 vecinal", 1, 2_000_000, 200_000)
+            alpha_value = params.get("alpha", 0.3)
+            if not isinstance(alpha_value, (int, float)) or not 0 <= alpha_value <= 10:
+                if "alpha" in params:
+                    st.warning("El alpha de entrada está fuera del rango ajustable (0–10); se iniciará en 0.3.")
+                alpha_value = 0.3
+            neighbor_alpha = st.number_input(
+                "Intensidad de influencia vecinal (alpha)",
+                min_value=0.0,
+                max_value=10.0,
+                value=float(alpha_value),
+                step=0.05,
+            )
+    run = st.button("Ejecutar y verificar", type="primary", use_container_width=True)
     if not run:
-        st.info("Configura los límites y pulsa «Ejecutar y verificar».")
-        with st.expander("Ver JSON de entrada"):
+        st.info("Cuando estés listo, ejecuta el caso. Los límites de cálculo se pueden ajustar en la barra lateral.")
+        with st.expander("Consultar JSON de entrada"):
             st.json(data)
         return
     parameters = {"exact_max_nodes": int(exact_nodes), "max_seed_combinations": int(max_seeds),
