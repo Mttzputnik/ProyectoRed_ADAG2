@@ -6,6 +6,7 @@ import sys
 import time
 import copy
 import zipfile
+from dataclasses import asdict
 from pathlib import Path
 import streamlit as st
 
@@ -16,6 +17,7 @@ if str(ROOT) not in sys.path:
 from algoritmos.evidencias import save_execution_evidence
 from algoritmos.ejecutor_casos import solve_case
 from algoritmos.configuracion_modelo import merge_model_config
+from algoritmos.reglas_sustentacion_v3 import run_v3_strategy
 from interfaz.componentes.entrada import load_input
 from interfaz.componentes.graficas import render_graph
 from interfaz.paginas.variante1 import render as render_v1
@@ -122,6 +124,32 @@ def _render_execution() -> None:
                 value=float(alpha_value),
                 step=0.05,
             )
+    with st.expander("Sustentación individual — reglas G2-V3", expanded=False):
+        if data.get("caso") not in ("variante_3", "control_g2_v3_competencia"):
+            st.info("Carga una instancia G2-V3 para ejecutar sus reglas individuales.")
+        else:
+            selected_rule = st.selectbox(
+                "Regla individual V3",
+                (1, 2, 3),
+                format_func=lambda value: {
+                    1: "Regla 1 — Transferencia local de una unidad entre vecinos",
+                    2: "Regla 2 — Búsqueda de las dos mejores alternativas",
+                    3: "Regla 3 — División del grafo en dos subgrafos",
+                }[value],
+                key="defense_v3_rule",
+            )
+            if st.button("Ejecutar regla V3", type="secondary", use_container_width=True):
+                try:
+                    defense_start = time.perf_counter()
+                    defense_result = run_v3_strategy(data, rule=selected_rule)
+                    defense_elapsed = time.perf_counter() - defense_start
+                    st.success("Regla individual V3 ejecutada.")
+                    st.metric("Utilidad de la solución", defense_result.selected_result.get("total_utility", "—"))
+                    st.caption(f"Regla {selected_rule} · {defense_elapsed:.6f} s")
+                    st.json(asdict(defense_result))
+                except (KeyError, TypeError, ValueError, OSError) as exc:
+                    st.error(f"No fue posible ejecutar la regla V3: {exc}")
+
     run = st.button("Ejecutar y verificar", type="primary", use_container_width=True)
     input_signature = json.dumps(original_data, sort_keys=True, ensure_ascii=False)
     if run:
