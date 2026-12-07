@@ -104,6 +104,29 @@ Opciones: `--flat` limita la búsqueda al directorio raíz, `--max-file-mb` limi
 
 Para cada caso válido registra duración, tamaño de entrada, llamadas de funciones Python y memoria pico medida con `tracemalloc`. Las llamadas de funciones son un proxy de perfilado del intérprete, no un conteo exacto de operaciones aritméticas o comparaciones del algoritmo. El perfilado añade sobrecarga; para comparar tiempos publicados deben usarse los benchmarks sin perfilado y repetir las mediciones en el mismo entorno.
 
+### 4.4 Reglas individuales de sustentación G2
+
+El módulo `algoritmos/reglas_sustentacion.py` implementa las tres reglas individuales para V2 y V3 sin sustituir los solucionadores originales.
+
+- V2, regla 1: parte del calendario voraz y realiza intercambios de participantes que no fallaron; cada intercambio se conserva únicamente si aumenta la utilidad total recalculada.
+- V2, regla 2: ejecuta los planes uniforme y concentrado al inicio con idéntica semilla, y devuelve el de mayor utilidad acumulada.
+- V2, regla 3: divide los nodos en dos grupos, filtra las fallas por grupo y ejecuta cada grupo con `floor(B/2)`; devuelve el grupo de mayor utilidad.
+- V3, regla 1: explora transferencias de exactamente una unidad entre nodos adyacentes y acepta solo mejoras estrictas.
+- V3, regla 2: búsqueda beam de anchura dos; en cada nivel conserva las dos mejores asignaciones factibles.
+- V3, regla 3: induce dos subgrafos por mitades de nodos, ejecuta el voraz con el presupuesto B en cada mitad y devuelve la mejor solución embebida en el orden original.
+
+Ejemplos:
+```bash
+python -m algoritmos.reglas_sustentacion datos/suministrados/rondas_con_fallas.json --variant 2 --rule 1 --seed 2026
+python -m algoritmos.reglas_sustentacion datos/suministrados/rondas_con_fallas.json --variant 2 --rule 2 --seed 2026
+python -m algoritmos.reglas_sustentacion datos/suministrados/rondas_con_fallas.json --variant 2 --rule 3 --seed 2026
+python -m algoritmos.reglas_sustentacion datos/suministrados/control_competencia_dos_nodos.json --variant 3 --rule 1
+python -m algoritmos.reglas_sustentacion datos/suministrados/control_competencia_dos_nodos.json --variant 3 --rule 2
+python -m algoritmos.reglas_sustentacion datos/suministrados/control_competencia_dos_nodos.json --variant 3 --rule 3
+```
+
+La aplicación Streamlit ofrece estos controles en el expander **Sustentación individual — reglas G2**. La regla 1 de V3 es una búsqueda local de una unidad y no sustituye la heurística de transferencia de bloques usada en el control oficial 7→9.
+
 ### 4.4 Interfaz web
 
 ```bash
