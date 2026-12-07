@@ -104,6 +104,23 @@ Opciones: `--flat` limita la búsqueda al directorio raíz, `--max-file-mb` limi
 
 Para cada caso válido registra duración, tamaño de entrada, llamadas de funciones Python y memoria pico medida con `tracemalloc`. Las llamadas de funciones son un proxy de perfilado del intérprete, no un conteo exacto de operaciones aritméticas o comparaciones del algoritmo. El perfilado añade sobrecarga; para comparar tiempos publicados deben usarse los benchmarks sin perfilado y repetir las mediciones en el mismo entorno.
 
+### 4.4 Reglas individuales de sustentación G2-V3
+
+El módulo `algoritmos/reglas_sustentacion_v3.py` contiene las tres reglas de la variante 3, sin incluir lógica de V2 ni modificar el solucionador base:
+
+- Regla 1: búsqueda local por transferencias de una unidad entre nodos adyacentes; acepta únicamente incrementos estrictos de la función objetivo.
+- Regla 2: búsqueda beam con anchura dos; expande asignaciones factibles y conserva las dos mejores por nivel.
+- Regla 3: particiona los nodos en dos mitades, construye los subgrafos inducidos, ejecuta el voraz con el presupuesto de entrada en cada grupo y compara las soluciones.
+
+Ejecución por CLI:
+```bash
+python -m algoritmos.reglas_sustentacion_v3 datos/suministrados/control_competencia_dos_nodos.json --rule 1
+python -m algoritmos.reglas_sustentacion_v3 datos/suministrados/control_competencia_dos_nodos.json --rule 2
+python -m algoritmos.reglas_sustentacion_v3 datos/suministrados/control_competencia_dos_nodos.json --rule 3
+```
+
+La aplicación Streamlit expone las reglas en **Sustentación individual — reglas G2-V3**. Para el control oficial, las reglas 2 y 3 encuentran la asignación `[0, 2]` con utilidad 9. La regla 1 realiza movimientos locales de una unidad y no se debe confundir con la heurística de transferencia de bloques del control oficial.
+
 ### 4.4 Interfaz web
 
 ```bash
