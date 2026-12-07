@@ -1,8 +1,8 @@
-"""Presentación de resultados de G2-V1."""
+"""Presentación de resultados de la variante 1"""
 import streamlit as st
 
 def render(result: dict) -> None:
-    st.subheader("G2 · Variante 1 — costos de participación")
+    st.subheader("Variante 1 — costos de participación")
     labels = ["Voraz por razón", "Algoritmo A", "Algoritmo B"]
     values = [result["coverage"], result["algorithm_a_coverage"], result["algorithm_b_coverage"]]
     if result["exact_coverage"] is not None:

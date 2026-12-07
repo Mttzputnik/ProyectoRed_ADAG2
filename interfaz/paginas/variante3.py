@@ -1,9 +1,9 @@
-"""Presentación de resultados de G2-V3."""
+"""Presentación de resultados de la variante 3"""
 import streamlit as st
 from interfaz.componentes.graficas import render_graph
 
 def render(data: dict, result: dict) -> None:
-    st.subheader("G2 · Variante 3 — interacciones en grafo")
+    st.subheader("Variante 3 — interacciones en grafo")
     for title, key in (("Aditivo", "aditivo"), ("Competencia", "competencia")):
         scenario, solved = data[key], result[key]
         st.markdown(f"**Modelo {title.lower()}**")
@@ -23,7 +23,7 @@ def render(data: dict, result: dict) -> None:
 
 def render_neighbor(data: dict, result: dict) -> None:
     """Explorador de asignación con influencia vecinal ponderada."""
-    st.subheader("G2 · V3 — influencia vecinal ponderada")
+    st.subheader("influencia vecinal ponderada")
     greedy, local, exact = result["greedy"], result["local_search"], result.get("exact")
     left, middle, right = st.columns(3)
     left.metric("Utilidad lazy greedy", f"{greedy['total_utility']:.5f}")
@@ -68,7 +68,7 @@ def render_neighbor(data: dict, result: dict) -> None:
 
 def render_neighbor_rounds(result: dict) -> None:
     """Visualiza la extensión experimental vecinal con fallas por ronda."""
-    st.subheader("G2 · V3 — influencia vecinal multirronda (experimental)")
+    st.subheader("influencia vecinal multirronda (experimental)")
     st.caption("Modelo independiente: cada ronda resuelve sobre el subgrafo activo y consume capacidades acumuladas.")
     st.metric("Unidades asignadas", result["total_allocated"])
     st.write({"semilla": result["seed"], "alpha": result["alpha"],
@@ -90,7 +90,7 @@ def render_neighbor_rounds(result: dict) -> None:
 
 def render_table_neighbor(data: dict, result: dict) -> None:
     """Presenta los modelos tabulados aditivo/competencia como una variante separada."""
-    st.subheader("G2 · V3 — influencia vecinal con tablas")
+    st.subheader("influencia vecinal con tablas")
     st.caption("Contrato tabulado independiente. Las fórmulas aditiva y competencia son hipótesis de modelado pendientes de confirmación oficial.")
     greedy, exact = result["greedy"], result.get("exact")
     left, middle, right = st.columns(3)

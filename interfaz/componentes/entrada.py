@@ -28,7 +28,7 @@ def load_input() -> tuple[dict, str]:
     st.sidebar.header("Entrada")
     mode = st.sidebar.radio("Origen del caso", ("Ejemplo del proyecto", "Subir archivo JSON"))
     if mode == "Subir archivo JSON":
-        uploaded = st.sidebar.file_uploader("Selecciona un caso G2", type=("json",))
+        uploaded = st.sidebar.file_uploader("Selecciona un caso", type=("json",))
         if uploaded is None:
             st.info("Sube un archivo JSON para comenzar.")
             st.stop()

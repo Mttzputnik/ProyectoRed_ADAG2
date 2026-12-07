@@ -1,0 +1,2 @@
+﻿id_ejecucion,fecha_utc,caso,algoritmo,archivo_entrada,duracion_segundos,valido,utilidad_total,directorio_evidencias
+20261207T021422_560514Z_costos_participacion_45f3e80d,2026-12-07T02:14:22.560514+00:00,variante_1,v1_algoritmos_a_b_y_referencia,costos_participacion.json,0.0047921,True,,resultados\ejecuciones\20261207T021422_560514Z_costos_participacion_45f3e80d

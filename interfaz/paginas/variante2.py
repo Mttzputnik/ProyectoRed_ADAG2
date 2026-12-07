@@ -1,8 +1,8 @@
-"""Presentación de resultados de G2-V2."""
+"""Presentación de resultados de la variante 2"""
 import streamlit as st
 
 def render(result: dict, heuristic: dict | None = None) -> None:
-    st.subheader("G2 · Variante 2 — rondas con fallas")
+    st.subheader("Variante 2 — rondas con fallas")
     if heuristic is not None:
         exact_col, greedy_col = st.columns(2)
         exact_col.metric("Óptimo exacto conjunto", result["total_utility"])

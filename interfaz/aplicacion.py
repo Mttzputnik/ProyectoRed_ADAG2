@@ -23,7 +23,7 @@ from interfaz.paginas.lote import render as render_batch
 
 def _render_execution() -> None:
     st.title("Proyecto Red · ADAG2")
-    st.write("Ejecución, comparación y verificación de las variantes G2.")
+    st.write("Ejecución, comparación y verificación de las variantes.")
     data, source_name = load_input()
     original_data = copy.deepcopy(data)
     st.caption(f"Entrada: {source_name}")
