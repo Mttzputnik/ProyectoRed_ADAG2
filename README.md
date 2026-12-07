@@ -132,6 +132,26 @@ streamlit run interfaz/aplicacion.py
 
 La aplicación ofrece ejecución individual con vista previa de la red, incluido el control oficial V3, resaltado de asignaciones, límites avanzados plegables y descarga ZIP del expediente generado; además permite ejecutar lotes y consultar el historial/experimentos. Los algoritmos también se pueden ejecutar por CLI sin abrir la interfaz.
 
+## Reglas individuales de sustentación G2-V3
+
+El módulo `algoritmos/reglas_sustentacion_v3.py` implementa únicamente las tres reglas individuales de la variante 3:
+
+| Regla | Comportamiento |
+|---|---|
+| 1 | Búsqueda local mediante transferencias de exactamente una unidad entre nodos adyacentes, aceptando mejoras estrictas. |
+| 2 | Búsqueda beam que conserva las dos mejores asignaciones en cada nivel. |
+| 3 | Divide el grafo en dos subgrafos inducidos, ejecuta el voraz en cada mitad y compara los resultados. |
+
+Ejecutar desde la raíz:
+
+```bash
+python -m algoritmos.reglas_sustentacion_v3 datos/suministrados/control_competencia_dos_nodos.json --rule 1
+python -m algoritmos.reglas_sustentacion_v3 datos/suministrados/control_competencia_dos_nodos.json --rule 2
+python -m algoritmos.reglas_sustentacion_v3 datos/suministrados/control_competencia_dos_nodos.json --rule 3
+```
+
+La interfaz Streamlit incorpora el expander **Sustentación individual — reglas G2-V3**. Las reglas son estrategias de sustentación separadas del solucionador base. En el control oficial de dos nodos, las reglas 2 y 3 alcanzan utilidad 9; la regla 1 es una mejora local de una unidad y no sustituye la heurística por transferencia de bloques.
+
 ## Pruebas
 
 ```bash
