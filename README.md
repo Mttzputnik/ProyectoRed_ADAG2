@@ -199,7 +199,6 @@ Consulta el [catálogo de datos suministrados](datos/suministrados/README.md).
 | [Análisis experimental](documentacion/analisis_experimental.md) | Diseño de campañas, métricas y límites de interpretación. |
 | [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo y evidencias. |
 | [Influencia vecinal](documentacion/modelo_influencia_vecinal.md) | Formulación logarítmica y métodos de solución. |
-| [Interacciones en grafo](documentacion/modelo_interacciones_grafo.md) | Modelos aditivo y competencia. |
 | [Guía de estudio](sustentacion/guia_estudio.md) | Preparación conceptual para la sustentación. |
 | [Guía de ejecución en vivo](sustentacion/guia_cambios_en_vivo.md) | Procedimiento para ejecutar instancias nuevas. |
 
