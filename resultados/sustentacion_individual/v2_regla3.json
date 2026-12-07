@@ -1,0 +1,266 @@
+{
+  "regla": 3,
+  "verificacion": {
+    "valido": true,
+    "restricciones": [
+      "fallas por ronda",
+      "cupo de participantes",
+      "cobertura recalculada",
+      "asignaciones enteras",
+      "capacidad acumulada por nodo",
+      "presupuesto global",
+      "utilidad recalculada"
+    ]
+  },
+  "resultado": {
+    "selected_by_round": [
+      [
+        "N06",
+        "N07",
+        "N08"
+      ],
+      [
+        "N07",
+        "N08",
+        "N09"
+      ],
+      [
+        "N10",
+        "N07",
+        "N08",
+        "N09"
+      ]
+    ],
+    "allocation_by_round": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        2,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "cumulative_allocation": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      2,
+      2,
+      0,
+      0
+    ],
+    "budget_spent": 7,
+    "budget_remaining": 8,
+    "total_utility": 143,
+    "utility_by_node": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      59,
+      43,
+      41,
+      0,
+      0
+    ],
+    "trace": [
+      {
+        "ronda": 1,
+        "nodos_fallidos": [
+          "N09",
+          "N10"
+        ],
+        "nodos_disponibles": [
+          "N01",
+          "N02",
+          "N03",
+          "N04",
+          "N05",
+          "N06",
+          "N07",
+          "N08"
+        ],
+        "seleccionados": [
+          "N06",
+          "N07",
+          "N08"
+        ],
+        "ganancia_cobertura": 9,
+        "cobertura_marginal": [
+          4,
+          3,
+          2
+        ],
+        "asignacion": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          2,
+          2,
+          0,
+          0
+        ],
+        "presupuesto_usado": 7,
+        "presupuesto_restante": 0,
+        "asignacion_acumulada": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          2,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "ronda": 2,
+        "nodos_fallidos": [
+          "N01",
+          "N02",
+          "N03",
+          "N04",
+          "N10"
+        ],
+        "nodos_disponibles": [
+          "N05",
+          "N06",
+          "N07",
+          "N08",
+          "N09"
+        ],
+        "seleccionados": [
+          "N07",
+          "N08",
+          "N09"
+        ],
+        "ganancia_cobertura": 6,
+        "cobertura_marginal": [
+          3,
+          2,
+          1
+        ],
+        "asignacion": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "presupuesto_usado": 0,
+        "presupuesto_restante": 0,
+        "asignacion_acumulada": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          2,
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "ronda": 3,
+        "nodos_fallidos": [
+          "N01",
+          "N02",
+          "N03",
+          "N04"
+        ],
+        "nodos_disponibles": [
+          "N05",
+          "N06",
+          "N07",
+          "N08",
+          "N09",
+          "N10"
+        ],
+        "seleccionados": [
+          "N10",
+          "N07",
+          "N08",
+          "N09"
+        ],
+        "ganancia_cobertura": 12,
+        "cobertura_marginal": [
+          6,
+          3,
+          2,
+          1
+        ],
+        "asignacion": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "presupuesto_usado": 0,
+        "presupuesto_restante": 0,
+        "asignacion_acumulada": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          2,
+          2,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "regla": 1,
+  "verificacion": {
+    "valido": true,
+    "restricciones": [
+      "fallas por ronda",
+      "cupo de participantes",
+      "cobertura recalculada",
+      "asignaciones enteras",
+      "capacidad acumulada por nodo",
+      "presupuesto global",
+      "utilidad recalculada"
+    ]
+  },
+  "resultado": {
+    "selected_by_round": [
+      [
+        "N05",
+        "N06",
+        "N07",
+        "N08"
+      ],
+      [
+        "N09"
+      ],
+      [
+        "N10"
+      ]
+    ],
+    "allocation_by_round": [
+      [
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "cumulative_allocation": [
+      0,
+      0,
+      0,
+      0,
+      3,
+      3,
+      3,
+      3,
+      3,
+      0
+    ],
+    "budget_spent": 15,
+    "budget_remaining": 0,
+    "total_utility": 241,
+    "utility_by_node": [
+      0,
+      0,
+      0,
+      0,
+      64,
+      59,
+      56,
+      53,
+      9,
+      0
+    ],
+    "trace": [
+      {
+        "ronda": 1,
+        "nodos_fallidos": [
+          "N09",
+          "N10"
+        ],
+        "nodos_disponibles": [
+          "N01",
+          "N02",
+          "N03",
+          "N04",
+          "N05",
+          "N06",
+          "N07",
+          "N08"
+        ],
+        "seleccionados": [
+          "N05",
+          "N06",
+          "N07",
+          "N08"
+        ],
+        "ganancia_cobertura": 14,
+        "cobertura_marginal": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "asignacion": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          3,
+          3,
+          3,
+          0,
+          0
+        ],
+        "presupuesto_usado": 12,
+        "presupuesto_restante": 3,
+        "asignacion_acumulada": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          3,
+          3,
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "ronda": 2,
+        "nodos_fallidos": [
+          "N01",
+          "N02",
+          "N03",
+          "N04",
+          "N10"
+        ],
+        "nodos_disponibles": [
+          "N05",
+          "N06",
+          "N07",
+          "N08",
+          "N09"
+        ],
+        "seleccionados": [
+          "N09"
+        ],
+        "ganancia_cobertura": 1,
+        "cobertura_marginal": [
+          1
+        ],
+        "asignacion": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        "presupuesto_usado": 3,
+        "presupuesto_restante": 0,
+        "asignacion_acumulada": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          3,
+          3,
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "ronda": 3,
+        "nodos_fallidos": [
+          "N01",
+          "N02",
+          "N03",
+          "N04"
+        ],
+        "nodos_disponibles": [
+          "N05",
+          "N06",
+          "N07",
+          "N08",
+          "N09",
+          "N10"
+        ],
+        "seleccionados": [
+          "N10"
+        ],
+        "ganancia_cobertura": 6,
+        "cobertura_marginal": [
+          6
+        ],
+        "asignacion": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "presupuesto_usado": 0,
+        "presupuesto_restante": 0,
+        "asignacion_acumulada": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          3,
+          3,
+          3,
+          3,
+          0
+        ]
+      }
+    ]
+  }
+}
