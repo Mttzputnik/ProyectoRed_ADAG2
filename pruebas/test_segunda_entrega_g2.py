@@ -5,28 +5,12 @@ from pathlib import Path
 
 from algoritmos.cobertura_con_costos import load_g2_variant1, solve_g2_variant1
 from algoritmos.heuristica_competencia import solve_competition_local_search
+from algoritmos.controles_segunda_entrega import competition_control_case, exact_competition_control
 from algoritmos.optimizacion_rondas_fallas import load_g2_variant2
 from algoritmos.politicas_gasto_rondas import budget_schedule, solve_round_policy
 
 
 ROOT = Path(__file__).resolve().parents[1]
-
-def competition_control_case():
-    """Carga el caso oficial sin depender de un ejecutor agregado."""
-    path = ROOT / "datos/suministrados/control_competencia_dos_nodos.json"
-    return json.loads(path.read_text(encoding="utf-8"))
-
-def exact_competition_control(scenario):
-    """Referencia exhaustiva local para el pequeño control de dos nodos."""
-    utilities = [node["utilidad"] for node in scenario["nodos"]]
-    budget = scenario["parametros"]["presupuesto_ruido_B"]
-    gamma = scenario["parametros"]["gamma"]
-    candidates = []
-    for a in range(min(budget, len(utilities[0]) - 1) + 1):
-        for b in range(min(budget - a, len(utilities[1]) - 1) + 1):
-            value = utilities[0][a] + utilities[1][b] - gamma * min(utilities[0][a], utilities[1][b])
-            candidates.append({"asignacion": (a, b), "utilidad": value})
-    return max(candidates, key=lambda row: (row["utilidad"], tuple(-x for x in row["asignacion"])))
 
 
 class SecondDeliveryG2Tests(unittest.TestCase):

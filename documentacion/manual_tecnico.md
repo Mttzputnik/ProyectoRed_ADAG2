@@ -60,7 +60,7 @@ python demostracion.py
 
 Ejecuta un ejemplo integrado de selección, asignación y simulación e imprime trazas y comparaciones disponibles.
 
-### 4.2 Ejecución individual de casos G2
+### 4.2 Ejecutor unificado G2
 
 ```bash
 python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json
@@ -249,3 +249,17 @@ python -m pytest -q
 
 Una verificación válida acredita las restricciones comprobadas por el verificador, no la optimalidad. La optimalidad solo se afirma cuando la referencia exacta completa su búsqueda.
 
+
+## Controles y comandos de aceptación — segunda entrega G2
+
+```bash
+python -m algoritmos.controles_segunda_entrega
+python -m unittest pruebas.test_segunda_entrega_g2 -v
+python -m unittest discover -s pruebas -v
+python -m pytest -q
+python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
+python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
+streamlit run interfaz/aplicacion.py
+```
+
+Los expedientes se guardan en `resultados/controles_segunda_entrega/`; la campaña en `resultados/benchmark_segunda_entrega_g2.csv`. Verificar V1 contra (\frac12(1-1/e)), V2 contra factibilidad y transferencia de remanentes, y V3 competencia contra voraz 7 / heurística 9 / óptimo 9. Las mediciones deben generarse en el equipo de sustentación.

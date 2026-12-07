@@ -15,9 +15,9 @@ Este documento relaciona los requisitos específicos de G2 de la guía de segund
 | V3 aditivo: greedy sigue siendo óptimo | Objetivo separable por nodo y marginales discretas no crecientes; prueba por intercambio |
 | V3 competencia: control dos nodos | Fixture `datos/suministrados/control_competencia_dos_nodos.json` |
 | V3 competencia: heurística alcanza 9 | `algoritmos/heuristica_competencia.py`, transferencia de bloques; prueba de aceptación |
-| Evidencia: resultado, tiempo, traza y semilla | Ejecución individual de los casos, pruebas de aceptación y archivos generados por los benchmarks |
+| Evidencia: resultado, tiempo, traza y semilla | `algoritmos/controles_segunda_entrega.py` |
 | Medición de cada pieza nueva en cinco tamaños | `experimentos/benchmark_segunda_entrega.py` |
-| README y manual técnico | Comandos individuales de ejecución, pruebas y benchmarks documentados |
+| README, manual y UI | Comandos documentados; navegación «Controles segunda entrega» |
 
 ## 2. G2-V1 — cobertura con costos
 
@@ -64,6 +64,9 @@ Para (N) nodos, (M) aristas y presupuesto (B), evaluar el objetivo desde cero cu
 Desde la raíz del repositorio:
 
 ```bash
+# Controles oficiales: JSON con resultado, tiempo, semilla y traza
+python -m algoritmos.controles_segunda_entrega
+
 # Control de competencia de dos nodos
 python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v3_official_competition_control -v
 
@@ -82,10 +85,25 @@ python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 streamlit run interfaz/aplicacion.py
 ```
 
-Los resultados de los controles se obtienen ejecutando los casos suministrados y las pruebas correspondientes. Los benchmarks generan sus archivos en `resultados/`. Los tiempos dependen del equipo y deben medirse en el computador usado para presentar. La evidencia no debe editarse manualmente.
+Los controles se guardan en `resultados/controles_segunda_entrega/`; el benchmark en `resultados/benchmark_segunda_entrega_g2.csv`. Los tiempos son dependientes del equipo y deben generarse en el computador usado para presentar. La evidencia no debe editarse manualmente.
 
 ## 6. Referencias
 
 - Khuller, S., Moss, A. y Naor, J. S. (1999). “The Budgeted Maximum Coverage Problem”. *Information Processing Letters*, 70(1), 39–45.
 - Nemhauser, G. L., Wolsey, L. A. y Fisher, M. L. (1978). “An analysis of approximations for maximizing submodular set functions—I”. *Mathematical Programming*, 14, 265–294. Referencia de la garantía clásica para Maximum Coverage con cardinalidad en la primera entrega.
 
+
+### Ejecución individual de cada control
+
+```bash
+# V1: garantía de algoritmo A contra la referencia exacta
+python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v1_algorithm_a_has_required_bound_on_supplied_instance -v
+
+# V2: compara ambas políticas, fallas reproducibles y restricciones
+python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v2_policies_are_reproducible_and_feasible -v
+
+# V3: control oficial de competencia (voraz 7, heurística 9, óptimo 9)
+python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v3_official_competition_control -v
+```
+
+Para generar simultáneamente todos los expedientes con duración y traza, ejecutar además `python -m algoritmos.controles_segunda_entrega`.
