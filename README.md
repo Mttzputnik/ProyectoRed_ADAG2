@@ -132,6 +132,37 @@ streamlit run interfaz/aplicacion.py
 
 La aplicación ofrece ejecución individual con vista previa de la red, incluido el control oficial V3, resaltado de asignaciones, límites avanzados plegables y descarga ZIP del expediente generado; además permite ejecutar lotes y consultar el historial/experimentos. Los algoritmos también se pueden ejecutar por CLI sin abrir la interfaz.
 
+## Sustentación individual G2 — reglas 1, 2 y 3
+
+La implementación individual se encuentra aislada en `algoritmos/reglas_sustentacion.py` y no reemplaza los solucionadores base.
+
+| Variante | Regla | Comportamiento |
+|---|---:|---|
+| V2 — rondas con fallas | 1 | Intercambio local de participantes y reevaluación de utilidad total. |
+| V2 — rondas con fallas | 2 | Ejecuta gasto uniforme y concentrado al inicio con la misma semilla; devuelve el de mayor utilidad acumulada. |
+| V2 — rondas con fallas | 3 | Divide los nodos en dos grupos, asigna a cada grupo la mitad entera del presupuesto y devuelve el mejor. |
+| V3 — competencia | 1 | Transfiere exactamente una unidad entre nodos adyacentes si aumenta la utilidad. |
+| V3 — competencia | 2 | Búsqueda de anchura limitada: conserva las dos mejores alternativas por nivel. |
+| V3 — competencia | 3 | Divide el grafo inducido en dos mitades, ejecuta el voraz en cada una y compara. |
+
+Ejemplos desde la raíz del repositorio:
+
+```bash
+# V3: control oficial de competencia, regla 1, 2 o 3
+python -m algoritmos.reglas_sustentacion datos/suministrados/control_competencia_dos_nodos.json --variant 3 --rule 1
+python -m algoritmos.reglas_sustentacion datos/suministrados/control_competencia_dos_nodos.json --variant 3 --rule 2
+python -m algoritmos.reglas_sustentacion datos/suministrados/control_competencia_dos_nodos.json --variant 3 --rule 3
+
+# V2: rondas con fallas, semilla fija
+python -m algoritmos.reglas_sustentacion datos/suministrados/rondas_con_fallas.json --variant 2 --rule 1 --failure-probability 0.2 --seed 2026
+python -m algoritmos.reglas_sustentacion datos/suministrados/rondas_con_fallas.json --variant 2 --rule 2 --failure-probability 0.2 --seed 2026
+python -m algoritmos.reglas_sustentacion datos/suministrados/rondas_con_fallas.json --variant 2 --rule 3 --failure-probability 0.2 --seed 2026
+```
+
+La interfaz Streamlit incorpora el expander **Sustentación individual — reglas G2**. Carga el JSON correspondiente a V2 o V3, elige la regla, fija semilla y, para V2, probabilidad de falla; el resultado incluye alternativas y traza.
+
+Las reglas son extensiones de sustentación y no alteran los resultados de los controles base. En particular, la regla 1 de V3 es una mejora local estricta de una unidad; no se debe confundir con la heurística por transferencia de bloques que resuelve el control oficial 7→9.
+
 ## Pruebas
 
 ```bash
