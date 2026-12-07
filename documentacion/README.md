@@ -1,13 +1,13 @@
 # Índice de documentación
 
-Este directorio reúne la documentación matemática, técnica y experimental de ProyectoRed_ADAG2.
+Este directorio reúne la documentación matemática, técnica y experimental de ProyectoRed_ADAG2. Los antiguos documentos de requisitos G2 y de modelo de interacciones se consolidaron en el informe de entrega y en el análisis teórico para evitar duplicidad sin perder sus especificaciones.
 
 ## Recorrido recomendado
 
 1. [README principal](../README.md): propósito, instalación y comandos habituales.
 2. [Informe consolidado G2](informe_segunda_entrega_g2.md): variantes, teoría, controles y resultados medidos.
 3. [Manual técnico](manual_tecnico.md): arquitectura, contratos, módulos, CLI, ejecución masiva, interfaz y pruebas.
-4. [Análisis teórico](analisis_teorico.md): objetivos, propiedades, garantías y complejidad.
+4. [Análisis teórico](analisis_teorico.md): objetivos, propiedades, garantías, complejidad y formulación detallada de G2-V3.
 5. [Diagramas](diagramas.md): arquitectura lógica, flujo de ejecución y evidencias.
 6. [Análisis experimental](analisis_experimental.md): diseño de campañas, métricas y límites de interpretación.
 7. [Datos suministrados](../datos/suministrados/README.md): catálogo de instancias y comandos.
@@ -18,10 +18,9 @@ Este directorio reúne la documentación matemática, técnica y experimental de
 
 | Documento | Contenido |
 |---|---|
-| [Informe consolidado G2](informe_segunda_entrega_g2.md) | Informe único para la segunda entrega con resultados generados a partir de los benchmarks. |
+| [Informe consolidado G2](informe_segunda_entrega_g2.md) | Informe único para la segunda entrega, matriz de cumplimiento, resultados y reproducibilidad. |
 | [Influencia vecinal](modelo_influencia_vecinal.md) | Formulación logarítmica ponderada, algoritmos y relajación continua. |
-| [Interacciones en grafo](modelo_interacciones_grafo.md) | Escenarios aditivo y competencia, hipótesis y consecuencias. |
-| [Análisis teórico](analisis_teorico.md) | Asignación discreta, Maximum Coverage y variantes G2. |
+| [Análisis teórico](analisis_teorico.md) | Asignación discreta, Maximum Coverage, variantes G2 y supuestos explícitos del modelo de interacción en grafo. |
 
 ## Criterios de lectura
 
