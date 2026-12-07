@@ -1,0 +1,3 @@
+﻿campo,valor
+principal.valido,true
+principal.restricciones,"[""nodos válidos y sin duplicados"", ""costos positivos"", ""presupuesto total"", ""cobertura recalculada"", ""referencia exacta (si aplica)""]"

@@ -11,6 +11,7 @@ Los JSON contienen entradas; los resultados se calculan durante la ejecución y 
 | `costos_participacion.json` | G2-V1 · `variante_1` | Cobertura de elementos con costos de participación y presupuesto global. |
 | `rondas_con_fallas.json` | G2-V2 · `variante_2` | Asignación por rondas, fallas fijadas, capacidades acumuladas y presupuesto compartido. |
 | `interacciones_grafo.json` | G2-V3 · `variante_3` | Escenarios aditivo y competencia sobre un grafo no dirigido. |
+| `control_competencia_dos_nodos.json` | G2-V3 · `control_g2_v3_competencia` | Control oficial de dos nodos; compara voraz, búsqueda local y referencia exacta. |
 | `influencia_vecinal.json` | Influencia vecinal · `variante_3_vecinal` | Utilidad logarítmica ponderada, pesos de aristas, capacidades y parámetro alpha. |
 
 ## Descripción de los contratos
@@ -39,6 +40,7 @@ Ejecuta los cuatro casos desde la raíz del repositorio:
 python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json
 python -m algoritmos.ejecutor_casos datos/suministrados/rondas_con_fallas.json
 python -m algoritmos.ejecutor_casos datos/suministrados/interacciones_grafo.json
+python -m algoritmos.ejecutor_casos datos/suministrados/control_competencia_dos_nodos.json
 python -m algoritmos.ejecutor_casos datos/suministrados/influencia_vecinal.json
 ```
 

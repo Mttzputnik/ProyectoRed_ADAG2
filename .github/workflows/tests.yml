@@ -47,6 +47,7 @@ jobs:
           test -f datos/suministrados/costos_participacion.json
           test -f datos/suministrados/rondas_con_fallas.json
           test -f datos/suministrados/interacciones_grafo.json
+          test -f datos/suministrados/control_competencia_dos_nodos.json
           test -f datos/suministrados/influencia_vecinal.json
 
       - name: Compile Python modules
@@ -81,12 +82,18 @@ jobs:
         run: python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
       - name: Benchmark V2 and V3
         run: python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
+      - name: Generate G2 control evidence
+        run: python -m experimentos.generar_evidencias_controles
+      - name: Generate consolidated G2 report
+        run: python -m experimentos.generar_informe_g2
       - name: Upload reproducible evidence
         uses: actions/upload-artifact@v4
         with:
-          name: benchmarks-g2
+          name: entrega-g2
           path: |
             resultados/benchmark_cobertura_costos.csv
             resultados/benchmark_segunda_entrega_g2.csv
+            resultados/controles_g2/**
+            documentacion/informe_segunda_entrega_g2.md
           if-no-files-found: error
           retention-days: 90

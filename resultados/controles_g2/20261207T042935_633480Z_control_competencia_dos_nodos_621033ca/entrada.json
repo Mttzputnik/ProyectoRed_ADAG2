@@ -1,0 +1,36 @@
+{
+  "caso": "control_g2_v3_competencia",
+  "descripcion": "Control oficial ADAG 2026-B: dos nodos adyacentes, gamma=1 y presupuesto B=2.",
+  "parametros": {
+    "variante": "grafo_competencia",
+    "numero_nodos": 2,
+    "presupuesto_ruido_B": 2,
+    "gamma": 1
+  },
+  "nodos": [
+    {
+      "id": "A",
+      "presupuesto_total_nodo": 2,
+      "utilidad": [
+        0,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "B",
+      "presupuesto_total_nodo": 2,
+      "utilidad": [
+        0,
+        5,
+        9
+      ]
+    }
+  ],
+  "grafo": [
+    {
+      "u": "A",
+      "v": "B"
+    }
+  ]
+}

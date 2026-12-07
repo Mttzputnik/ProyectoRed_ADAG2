@@ -5,18 +5,20 @@ Este directorio reúne la documentación matemática, técnica y experimental de
 ## Recorrido recomendado
 
 1. [README principal](../README.md): propósito, instalación y comandos habituales.
-2. [Manual técnico](manual_tecnico.md): arquitectura, contratos, módulos, CLI, ejecución masiva, interfaz y pruebas.
-3. [Análisis teórico](analisis_teorico.md): objetivos, propiedades, garantías y complejidad.
-4. [Diagramas](diagramas.md): arquitectura lógica, flujo de ejecución y evidencias.
-5. [Análisis experimental](analisis_experimental.md): diseño de campañas, métricas y límites de interpretación.
-6. [Datos suministrados](../datos/suministrados/README.md): catálogo de instancias y comandos.
-7. [Guía de estudio](../sustentacion/guia_estudio.md): preparación conceptual.
-8. [Guía de ejecución en vivo](../sustentacion/guia_cambios_en_vivo.md): ejecución de instancias nuevas durante la sustentación.
+2. [Informe consolidado G2](informe_segunda_entrega_g2.md): variantes, teoría, controles y resultados medidos.
+3. [Manual técnico](manual_tecnico.md): arquitectura, contratos, módulos, CLI, ejecución masiva, interfaz y pruebas.
+4. [Análisis teórico](analisis_teorico.md): objetivos, propiedades, garantías y complejidad.
+5. [Diagramas](diagramas.md): arquitectura lógica, flujo de ejecución y evidencias.
+6. [Análisis experimental](analisis_experimental.md): diseño de campañas, métricas y límites de interpretación.
+7. [Datos suministrados](../datos/suministrados/README.md): catálogo de instancias y comandos.
+8. [Guía de estudio](../sustentacion/guia_estudio.md): preparación conceptual.
+9. [Guía de ejecución en vivo](../sustentacion/guia_cambios_en_vivo.md): ejecución de instancias nuevas durante la sustentación.
 
 ## Documentos por modelo
 
 | Documento | Contenido |
 |---|---|
+| [Informe consolidado G2](informe_segunda_entrega_g2.md) | Informe único para la segunda entrega con resultados generados a partir de los benchmarks. |
 | [Influencia vecinal](modelo_influencia_vecinal.md) | Formulación logarítmica ponderada, algoritmos y relajación continua. |
 | [Interacciones en grafo](modelo_interacciones_grafo.md) | Escenarios aditivo y competencia, hipótesis y consecuencias. |
 | [Análisis teórico](analisis_teorico.md) | Asignación discreta, Maximum Coverage y variantes G2. |

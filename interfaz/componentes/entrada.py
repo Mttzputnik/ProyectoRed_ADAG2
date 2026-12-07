@@ -9,6 +9,7 @@ SAMPLES = {
     "Variante 1 — costos de participación": ROOT / "datos/suministrados/costos_participacion.json",
     "Variante 2 — rondas con fallas": ROOT / "datos/suministrados/rondas_con_fallas.json",
     "Variante 3 — interacciones en grafo": ROOT / "datos/suministrados/interacciones_grafo.json",
+    "Control oficial V3 — competencia (2 nodos)": ROOT / "datos/suministrados/control_competencia_dos_nodos.json",
     "Variante 3 — influencia vecinal ponderada": ROOT / "datos/suministrados/influencia_vecinal.json",
     "Variante 3 — multirronda experimental": ROOT / "datos/sinteticos/vecinales/multirronda_demo.json",
     "Variante 3 — tablas (aditivo)": ROOT / "datos/sinteticos/vecinales/tabla_aditivo_demo.json",

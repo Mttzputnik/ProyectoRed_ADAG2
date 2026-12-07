@@ -1,0 +1,13 @@
+{
+  "principal": {
+    "valido": true,
+    "restricciones": [
+      "fallas materializadas y reproducibles",
+      "cupo y capacidades por ronda",
+      "presupuesto programado y remanente trasladado",
+      "residuo uniforme no programado",
+      "utilidad recalculada"
+    ]
+  },
+  "heuristica_secuencial": {}
+}

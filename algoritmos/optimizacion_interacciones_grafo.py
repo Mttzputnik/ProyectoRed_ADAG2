@@ -164,6 +164,13 @@ def validate_g2_variant3(data: Mapping[str, Any]) -> None:
     _validate_scenario("competencia", competition, "grafo_competencia")
 
 
+def validate_g2_v3_competition_control(data: Mapping[str, Any]) -> None:
+    """Valida el fixture oficial aislado de competencia G2-V3."""
+    if not isinstance(data, Mapping) or data.get("caso") != "control_g2_v3_competencia":
+        raise ValueError("El campo caso debe ser 'control_g2_v3_competencia'")
+    _validate_scenario("control", data, "grafo_competencia")
+
+
 def _prepare(scenario: Mapping[str, Any]):
     nodes = scenario["nodos"]
     ids = tuple(node["id"] for node in nodes)
@@ -346,6 +353,21 @@ def solve_g2_variant3(
         additive=_solve_scenario(data["aditivo"], "aditivo", limit_for(data["aditivo"])),
         competition=_solve_scenario(data["competencia"], "competencia", limit_for(data["competencia"])),
     )
+
+
+def solve_g2_v3_competition_control(
+    data: Mapping[str, Any], *, exact_max_states: int | None = 250_000
+) -> G2Variant3ScenarioResult:
+    """Resuelve el control oficial aislado de competencia G2-V3."""
+    validate_g2_v3_competition_control(data)
+    if exact_max_states is not None and (
+        isinstance(exact_max_states, bool)
+        or not isinstance(exact_max_states, int)
+        or exact_max_states < 0
+    ):
+        raise ValueError("exact_max_states debe ser un entero no negativo o None")
+    limit = math.inf if exact_max_states is None else exact_max_states
+    return _solve_scenario(data, "competencia", limit)
 
 
 def main() -> None:

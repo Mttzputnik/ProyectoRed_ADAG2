@@ -92,7 +92,13 @@ def merge_model_config(overrides: Mapping[str, Any] | None = None) -> dict[str, 
 def describe_model(case: str) -> dict[str, Any]:
     """Expone los supuestos relevantes de una variante para sus evidencias."""
     config = get_default_config()
-    key = {"variante_1": "v1", "variante_2": "v2", "variante_3": "v3", "variante_3_vecinal": "v3"}.get(case)
+    key = {
+        "variante_1": "v1",
+        "variante_2": "v2",
+        "variante_3": "v3",
+        "control_g2_v3_competencia": "v3",
+        "variante_3_vecinal": "v3",
+    }.get(case)
     if key is None:
         raise ValueError(f"Variante desconocida: {case}")
     return {"version_configuracion": config["version"], "modelo": config[key]}

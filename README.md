@@ -46,7 +46,7 @@ Cada variante tiene un contrato de entrada propio. Las garantías teóricas no s
 
 ## Instalación
 
-Requisitos: Python 3.10 o superior y Git.
+Versiones verificadas: Python 3.10–3.13 (las versiones posteriores aún no están certificadas) y Git.
 
 ```bash
 git clone https://github.com/Mttzputnik/ProyectoRed_ADAG2.git
@@ -90,6 +90,7 @@ Ejecutar instancias suministradas:
 python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json
 python -m algoritmos.ejecutor_casos datos/suministrados/rondas_con_fallas.json
 python -m algoritmos.ejecutor_casos datos/suministrados/interacciones_grafo.json
+python -m algoritmos.ejecutor_casos datos/suministrados/control_competencia_dos_nodos.json
 python -m algoritmos.ejecutor_casos datos/suministrados/influencia_vecinal.json
 ```
 
@@ -129,7 +130,7 @@ Se generan `resumen_lote.csv` e `informe_lote.json`. Los errores de un archivo n
 streamlit run interfaz/aplicacion.py
 ```
 
-La aplicación ofrece ejecución individual con una vista previa de la red, resaltado de las asignaciones al resolver y límites avanzados plegables; además permite ejecutar lotes y consultar el historial/experimentos. Los algoritmos también se pueden ejecutar por CLI sin abrir la interfaz.
+La aplicación ofrece ejecución individual con vista previa de la red, incluido el control oficial V3, resaltado de asignaciones, límites avanzados plegables y descarga ZIP del expediente generado; además permite ejecutar lotes y consultar el historial/experimentos. Los algoritmos también se pueden ejecutar por CLI sin abrir la interfaz.
 
 ## Pruebas
 
@@ -168,7 +169,13 @@ Reporta siempre semilla, repeticiones, tamaño, densidad, presupuesto, versión 
 
 ## Evidencias y configuración
 
-Las ejecuciones individuales y desde Streamlit generan expedientes en `resultados/ejecuciones/` y actualizan `resultados/resumen.csv`. Los expedientes conservan, según el caso, entrada original, informe, resultado, trazas, verificaciones y metadatos.
+Las ejecuciones individuales y desde Streamlit generan expedientes en `resultados/ejecuciones/` y actualizan `resultados/resumen.csv`. Los expedientes conservan, según el caso, entrada original, informe, resultado, trazas, verificaciones y metadatos. Para preparar los expedientes reproducibles de sustentación de V1, V2 (ambas políticas y un caso de residuo) y el control oficial V3:
+
+```bash
+python -m experimentos.generar_evidencias_controles
+```
+
+Los expedientes quedan en `resultados/controles_g2/`; la semilla usada para las fallas de V2 es `2026`.
 
 La configuración central se encuentra en `algoritmos/configuracion_modelo.py`. Se pueden cargar ajustes mediante `--model-config ruta/config.json`; claves desconocidas y límites inválidos se rechazan.
 
@@ -187,6 +194,7 @@ Consulta el [catálogo de datos suministrados](datos/suministrados/README.md).
 |---|---|
 | [Índice documental](documentacion/README.md) | Recorrido recomendado y mapa de documentos. |
 | [Manual técnico](documentacion/manual_tecnico.md) | Arquitectura, contratos, módulos, CLI, lotes, interfaz y pruebas. |
+| [Informe consolidado G2](documentacion/informe_segunda_entrega_g2.md) | Variantes, análisis teórico, controles y mediciones de la segunda entrega. |
 | [Análisis teórico](documentacion/analisis_teorico.md) | Objetivos, propiedades, garantías y complejidad. |
 | [Análisis experimental](documentacion/analisis_experimental.md) | Diseño de campañas, métricas y límites de interpretación. |
 | [Diagramas](documentacion/diagramas.md) | Arquitectura, flujo y evidencias. |
@@ -229,6 +237,8 @@ Generar las mediciones reproducibles:
 ```bash
 python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
+python -m experimentos.generar_evidencias_controles
+python -m experimentos.generar_informe_g2
 ```
 
-La aplicación Streamlit permite cargar y ejecutar las instancias G2 desde «Ejecutar caso». Los benchmarks se ejecutan por línea de comandos; no existe una página independiente de «Controles segunda entrega».
+Los CSV de cinco tamaños, el informe consolidado y los expedientes de control se guardan en `resultados/` y `documentacion/informe_segunda_entrega_g2.md`. La integración continua también publica estos archivos como artefacto `entrega-g2`. La aplicación Streamlit permite cargar y ejecutar las instancias G2 desde «Ejecutar caso»; no existe una página independiente de «Controles segunda entrega».

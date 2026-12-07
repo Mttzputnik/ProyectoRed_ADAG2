@@ -22,6 +22,7 @@ class RoundPolicyResult:
     seed: int
     failure_probability: float
     scheduled_budgets: tuple[int, ...]
+    unprogrammed_budget: int
     selected_by_round: tuple[tuple[str, ...], ...]
     allocation_by_round: tuple[tuple[int, ...], ...]
     cumulative_allocation: tuple[int, ...]
@@ -80,6 +81,7 @@ def solve_round_policy(
     k = params["cupo_participantes_por_ronda_k"]
     total_budget = params["presupuesto_ruido_B"]
     scheduled = budget_schedule(total_budget, rounds, policy)
+    unprogrammed = total_budget - sum(scheduled)
 
     rng = random.Random(seed)
     cumulative = [0] * len(nodes)
@@ -126,6 +128,7 @@ def solve_round_policy(
             "seleccionados": list(selected),
             "ganancia_cobertura": selection.utility,
             "presupuesto_programado": scheduled[round_index],
+            "presupuesto_no_programado": unprogrammed,
             "remanente_heredado": carry_in,
             "presupuesto_disponible": available,
             "capacidad_seleccionada": capacity_available,
@@ -142,6 +145,7 @@ def solve_round_policy(
         seed=seed,
         failure_probability=float(failure_probability),
         scheduled_budgets=scheduled,
+        unprogrammed_budget=unprogrammed,
         selected_by_round=tuple(selected_by_round),
         allocation_by_round=tuple(allocation_by_round),
         cumulative_allocation=tuple(cumulative),

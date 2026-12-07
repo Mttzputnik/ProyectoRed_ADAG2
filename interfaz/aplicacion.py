@@ -1,8 +1,11 @@
 """Punto de entrada Streamlit con navegación entre ejecución e historial."""
 from __future__ import annotations
+import io
+import json
 import sys
 import time
 import copy
+import zipfile
 from pathlib import Path
 import streamlit as st
 
@@ -17,9 +20,24 @@ from interfaz.componentes.entrada import load_input
 from interfaz.componentes.graficas import render_graph
 from interfaz.paginas.variante1 import render as render_v1
 from interfaz.paginas.variante2 import render as render_v2
-from interfaz.paginas.variante3 import render as render_v3, render_neighbor, render_neighbor_rounds, render_table_neighbor
+from interfaz.paginas.variante3 import (
+    render as render_v3,
+    render_competition_control,
+    render_neighbor,
+    render_neighbor_rounds,
+    render_table_neighbor,
+)
 from interfaz.paginas.experimentos import render as render_experiments
 from interfaz.paginas.lote import render as render_batch
+
+
+def _archive_evidence(folder: Path) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, mode="w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(folder.iterdir()):
+            if path.is_file():
+                archive.write(path, arcname=path.name)
+    return buffer.getvalue()
 
 
 def _render_execution() -> None:
@@ -32,6 +50,7 @@ def _render_execution() -> None:
         "variante_1": "Cobertura con costos de participación",
         "variante_2": "Asignación por rondas con fallas",
         "variante_3": "Interacciones en grafo",
+        "control_g2_v3_competencia": "Control oficial V3 — competencia",
         "variante_3_vecinal": "Influencia vecinal ponderada",
         "variante_3_vecinal_multirronda": "Influencia vecinal multirronda",
         "variante_3_vecinal_tabla": "Influencia vecinal con tablas",
@@ -104,28 +123,38 @@ def _render_execution() -> None:
                 step=0.05,
             )
     run = st.button("Ejecutar y verificar", type="primary", use_container_width=True)
-    if not run:
+    input_signature = json.dumps(original_data, sort_keys=True, ensure_ascii=False)
+    if run:
+        parameters = {"exact_max_nodes": int(exact_nodes), "max_seed_combinations": int(max_seeds),
+                      "max_states": int(max_states), "max_transitions": int(max_transitions),
+                      "exact_max_states": int(exact_states), "neighbor_max_allocations": int(neighbor_states)}
+        try:
+            config = merge_model_config()
+            parameters["neighbor_alpha"] = float(neighbor_alpha)
+            if data.get("caso") == "variante_3_vecinal":
+                data.setdefault("parametros", {})["alpha"] = float(neighbor_alpha)
+            start = time.perf_counter()
+            report = solve_case(data, **parameters)
+            elapsed = time.perf_counter() - start
+            evidence_path = save_execution_evidence(
+                report, source_name=source_name, input_data=original_data,
+                execution_parameters=parameters, elapsed_seconds=elapsed, model_config=config,
+            )
+        except (KeyError, TypeError, ValueError, OSError) as exc:
+            st.error(f"No fue posible resolver, verificar o guardar evidencias: {exc}")
+            return
+        st.session_state["execution_signature"] = input_signature
+        st.session_state["execution_report"] = report
+        st.session_state["execution_elapsed"] = elapsed
+        st.session_state["execution_evidence_path"] = str(evidence_path)
+    elif st.session_state.get("execution_signature") == input_signature:
+        report = st.session_state["execution_report"]
+        elapsed = st.session_state["execution_elapsed"]
+        evidence_path = Path(st.session_state["execution_evidence_path"])
+    else:
         st.info("Cuando estés listo, ejecuta el caso. Los límites de cálculo se pueden ajustar en la barra lateral.")
         with st.expander("Consultar JSON de entrada"):
             st.json(data)
-        return
-    parameters = {"exact_max_nodes": int(exact_nodes), "max_seed_combinations": int(max_seeds),
-                  "max_states": int(max_states), "max_transitions": int(max_transitions),
-                  "exact_max_states": int(exact_states), "neighbor_max_allocations": int(neighbor_states)}
-    try:
-        config = merge_model_config()
-        parameters["neighbor_alpha"] = float(neighbor_alpha)
-        if data.get("caso") == "variante_3_vecinal":
-            data.setdefault("parametros", {})["alpha"] = float(neighbor_alpha)
-        start = time.perf_counter()
-        report = solve_case(data, **parameters)
-        elapsed = time.perf_counter() - start
-        evidence_path = save_execution_evidence(
-            report, source_name=source_name, input_data=original_data,
-            execution_parameters=parameters, elapsed_seconds=elapsed, model_config=config,
-        )
-    except (KeyError, TypeError, ValueError, OSError) as exc:
-        st.error(f"No fue posible resolver, verificar o guardar evidencias: {exc}")
         return
     if report["verificacion"]["valido"]:
         st.success("La solución superó las verificaciones independientes.")
@@ -133,11 +162,25 @@ def _render_execution() -> None:
         st.error("La verificación principal no fue satisfactoria.")
     st.caption(f"Duración: {elapsed:.6f} s · Evidencias: {evidence_path}")
     st.write("**Restricciones verificadas:**", ", ".join(report["verificacion"]["restricciones"]))
+    try:
+        archive = _archive_evidence(evidence_path)
+    except OSError as exc:
+        st.error(f"No fue posible preparar la descarga de evidencias: {exc}")
+    else:
+        st.download_button(
+            "Descargar expediente de evidencias (.zip)",
+            data=archive,
+            file_name=f"{evidence_path.name}.zip",
+            mime="application/zip",
+            use_container_width=True,
+        )
     result = report["resultado"]
     if report["caso"] == "variante_1":
         render_v1(result)
     elif report["caso"] == "variante_2":
         render_v2(result, report.get("heuristica_secuencial", {}).get("resultado"))
+    elif report["caso"] == "control_g2_v3_competencia":
+        render_competition_control(data, result)
     elif report["caso"] == "variante_3_vecinal":
         render_neighbor(data, result)
     elif report["caso"] == "variante_3_vecinal_multirronda":

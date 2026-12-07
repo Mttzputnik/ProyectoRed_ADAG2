@@ -1,0 +1,264 @@
+{
+  "caso": "variante_2",
+  "verificacion": {
+    "valido": true,
+    "restricciones": [
+      "fallas materializadas y reproducibles",
+      "cupo y capacidades por ronda",
+      "presupuesto programado y remanente trasladado",
+      "residuo uniforme no programado",
+      "utilidad recalculada"
+    ]
+  },
+  "resultado": {
+    "policy": "uniform",
+    "seed": 2026,
+    "failure_probability": 0.2,
+    "scheduled_budgets": [
+      5,
+      5,
+      5
+    ],
+    "unprogrammed_budget": 1,
+    "selected_by_round": [
+      [
+        "N02",
+        "N03",
+        "N04",
+        "N10"
+      ],
+      [
+        "N01",
+        "N04",
+        "N05",
+        "N06"
+      ],
+      [
+        "N01",
+        "N04",
+        "N06",
+        "N07"
+      ]
+    ],
+    "allocation_by_round": [
+      [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        0,
+        0,
+        0
+      ]
+    ],
+    "cumulative_allocation": [
+      1,
+      1,
+      1,
+      0,
+      3,
+      3,
+      3,
+      0,
+      0,
+      3
+    ],
+    "total_utility": 321,
+    "budget_spent": 15,
+    "budget_remaining": 1,
+    "trace": [
+      {
+        "ronda": 1,
+        "fallidos": [
+          "N01",
+          "N05"
+        ],
+        "activos": [
+          "N02",
+          "N03",
+          "N04",
+          "N06",
+          "N07",
+          "N08",
+          "N09",
+          "N10"
+        ],
+        "seleccionados": [
+          "N02",
+          "N03",
+          "N04",
+          "N10"
+        ],
+        "ganancia_cobertura": 27.0,
+        "presupuesto_programado": 5,
+        "presupuesto_no_programado": 1,
+        "remanente_heredado": 0,
+        "presupuesto_disponible": 5,
+        "capacidad_seleccionada": 6,
+        "asignacion": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        "presupuesto_gastado": 5,
+        "remanente_trasladado": 0,
+        "asignacion_acumulada": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "ronda": 2,
+        "fallidos": [
+          "N07"
+        ],
+        "activos": [
+          "N01",
+          "N02",
+          "N03",
+          "N04",
+          "N05",
+          "N06",
+          "N08",
+          "N09",
+          "N10"
+        ],
+        "seleccionados": [
+          "N01",
+          "N04",
+          "N05",
+          "N06"
+        ],
+        "ganancia_cobertura": 24.0,
+        "presupuesto_programado": 5,
+        "presupuesto_no_programado": 1,
+        "remanente_heredado": 0,
+        "presupuesto_disponible": 5,
+        "capacidad_seleccionada": 8,
+        "asignacion": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "presupuesto_gastado": 5,
+        "remanente_trasladado": 0,
+        "asignacion_acumulada": [
+          0,
+          1,
+          1,
+          0,
+          3,
+          2,
+          0,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "ronda": 3,
+        "fallidos": [
+          "N10"
+        ],
+        "activos": [
+          "N01",
+          "N02",
+          "N03",
+          "N04",
+          "N05",
+          "N06",
+          "N07",
+          "N08",
+          "N09"
+        ],
+        "seleccionados": [
+          "N01",
+          "N04",
+          "N06",
+          "N07"
+        ],
+        "ganancia_cobertura": 22.0,
+        "presupuesto_programado": 5,
+        "presupuesto_no_programado": 1,
+        "remanente_heredado": 0,
+        "presupuesto_disponible": 5,
+        "capacidad_seleccionada": 6,
+        "asignacion": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          0,
+          0,
+          0
+        ],
+        "presupuesto_gastado": 5,
+        "remanente_trasladado": 0,
+        "asignacion_acumulada": [
+          1,
+          1,
+          1,
+          0,
+          3,
+          3,
+          3,
+          0,
+          0,
+          3
+        ]
+      }
+    ]
+  }
+}

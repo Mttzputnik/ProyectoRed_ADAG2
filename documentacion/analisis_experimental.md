@@ -84,12 +84,12 @@ python -m algoritmos.lote_casos datos/suministrados --output-dir resultados/lote
 
 ## Campaña de aceptación de segunda entrega G2
 
-`experimentos/benchmark_segunda_entrega.py` mide V2 en (N=10,20,40,80,160), cuatro rondas, (q=0.2), semilla derivada del tamaño y cinco repeticiones por política. Compara gasto uniforme y concentrado y registra utilidad, tiempo mediano y cota teórica.
+`experimentos/benchmark_segunda_entrega.py` mide V2 en (N=10,20,40,80,160), cuatro rondas, (q=0.2), semilla derivada del tamaño y cinco repeticiones por política. Compara gasto uniforme y concentrado y registra utilidad, tiempo mediano y escala del término principal de la cota con (\tau=1).
 
-V3 competencia se mide en (N=4,6,8,10,12), con grafos sintéticos reproducibles y presupuesto (B=N). Se registran voraz, búsqueda local por transferencias y referencia exacta solo cuando el producto de capacidades está bajo el límite. Si el exacto no se calcula, no se inventa una razón de aproximación.
+V3 aditivo y competencia se miden en (N=4,6,8,10,12), con grafos sintéticos reproducibles y presupuesto (B=N). En el aditivo se comparan voraz y referencia exacta; en competencia se comparan voraz, búsqueda local por transferencias y referencia exacta. La escala teórica se calcula desde (N), (M), (B) y el espacio de estados. La referencia exacta se omite si el producto de capacidades supera el límite; si no se calcula, no se inventa una razón de aproximación.
 
 ```bash
 python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
 ```
 
-El CSV `resultados/benchmark_segunda_entrega_g2.csv` incluye tamaño, aristas, algoritmo, utilidad, mediana, semilla, repeticiones, espacio de estados y disponibilidad del exacto. Los tiempos son locales y deben compararse en el mismo equipo. V1 mantiene su benchmark de cinco tamaños en `experimentos/benchmark_cobertura_costos.py`.
+El CSV `resultados/benchmark_segunda_entrega_g2.csv` incluye tamaño, aristas, algoritmo, utilidad, mediana, semilla, repeticiones, espacio de estados, escala teórica y disponibilidad del exacto. `experimentos.generar_informe_g2` construye un único informe con los resultados de V1, V2 y ambos modelos V3. Los tiempos son locales y deben compararse en el mismo equipo. V1 mantiene su benchmark de cinco tamaños en `experimentos/benchmark_cobertura_costos.py`.

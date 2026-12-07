@@ -4,8 +4,11 @@ from interfaz.componentes.graficas import render_graph
 
 def render(data: dict, result: dict) -> None:
     st.subheader("Variante 3 — interacciones en grafo")
-    for title, key in (("Aditivo", "aditivo"), ("Competencia", "competencia")):
-        scenario, solved = data[key], result[key]
+    for title, scenario_key, result_key in (
+        ("Aditivo", "aditivo", "additive"),
+        ("Competencia", "competencia", "competition"),
+    ):
+        scenario, solved = data[scenario_key], result[result_key]
         st.markdown(f"**Modelo {title.lower()}**")
         left, right = st.columns(2)
         left.metric("Voraz", round(solved["greedy"]["total_utility"], 4))
@@ -23,6 +26,47 @@ def render(data: dict, result: dict) -> None:
         )
         with st.expander(f"Traza del voraz — {title.lower()}"):
             st.dataframe(solved["greedy"]["trace"], use_container_width=True)
+
+
+def render_competition_control(data: dict, result: dict) -> None:
+    st.subheader("Control oficial G2-V3 — competencia")
+    greedy = result["greedy"]
+    exact = result["exact"]
+    local = result["local_search"]
+    columns = st.columns(3)
+    columns[0].metric("Voraz", f"{greedy['total_utility']:g}")
+    columns[1].metric(
+        "Óptimo exacto",
+        f"{exact['total_utility']:g}" if exact else "No calculado",
+    )
+    columns[2].metric("Búsqueda local", f"{local['improved']['total_utility']:g}")
+    st.caption(
+        "El control reproduce la asignación voraz (2, 0), el óptimo (0, 2) "
+        "y la transferencia de dos unidades hacia B."
+    )
+    st.dataframe(
+        [
+            {
+                "Nodo": node["id"],
+                "Voraz": greedy["allocation"][i],
+                "Óptimo exacto": exact["allocation"][i] if exact else None,
+                "Búsqueda local": local["improved"]["allocation"][i],
+                "Capacidad": node["presupuesto_total_nodo"],
+            }
+            for i, node in enumerate(data["nodos"])
+        ],
+        use_container_width=True,
+        hide_index=True,
+    )
+    render_graph(
+        data,
+        allocation=local["improved"]["allocation"],
+        title="Control de competencia · resultado de búsqueda local",
+    )
+    with st.expander("Traza del voraz"):
+        st.dataframe(greedy["trace"], use_container_width=True, hide_index=True)
+    with st.expander("Traza de transferencias"):
+        st.dataframe(local["transfers"], use_container_width=True, hide_index=True)
 
 
 def render_neighbor(data: dict, result: dict) -> None:

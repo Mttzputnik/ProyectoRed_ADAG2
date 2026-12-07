@@ -281,31 +281,176 @@ def _scenario_objective(scenario: Mapping[str, Any], allocation: tuple[int, ...]
     return float(value)
 
 
+def verify_round_policy_result(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
+    """Recalcula restricciones, utilidad y contabilidad de una política V2."""
+    params, nodes = data["parametros"], data["nodos"]
+    rounds = params["numero_rondas"]
+    budget = params["presupuesto_ruido_B"]
+    k = params["cupo_participantes_por_ronda_k"]
+    ids = [node["id"] for node in nodes]
+    index = {node_id: i for i, node_id in enumerate(ids)}
+    by_id = {node["id"]: node for node in nodes}
+    policy = result.policy
+
+    if policy == "uniform":
+        expected_schedule = tuple(budget // rounds for _ in range(rounds))
+    elif policy == "front_loaded":
+        weights = list(range(rounds, 0, -1))
+        total_weight = sum(weights)
+        raw = [budget * weight / total_weight for weight in weights]
+        schedule = [int(value) for value in raw]
+        remainder = budget - sum(schedule)
+        order = sorted(range(rounds), key=lambda i: (-(raw[i] - schedule[i]), i))
+        for round_index in order[:remainder]:
+            schedule[round_index] += 1
+        expected_schedule = tuple(schedule)
+    else:
+        raise ValueError(f"Política V2 no reconocida: {policy}")
+
+    _require(len(result.scheduled_budgets) == rounds,
+             "V2 política: cantidad de cuotas programadas incorrecta")
+    _require(tuple(result.scheduled_budgets) == expected_schedule,
+             "V2 política: cuotas programadas incorrectas")
+    unprogrammed = budget - sum(expected_schedule)
+    _require(result.unprogrammed_budget == unprogrammed,
+             "V2 política: residuo no programado incorrecto")
+    _require(len(result.trace) == rounds and len(result.allocation_by_round) == rounds,
+             "V2 política: cantidad de rondas incorrecta")
+    _require(len(result.selected_by_round) == rounds,
+             "V2 política: cantidad de selecciones incorrecta")
+    failures = data.get("fallas", {}).get("por_ronda")
+    _require(isinstance(failures, list) and len(failures) == rounds,
+             "V2 política: se requieren fallas materializadas por ronda")
+    _require(
+        isinstance(result.seed, int) and not isinstance(result.seed, bool)
+        and isinstance(result.failure_probability, (int, float))
+        and math.isfinite(float(result.failure_probability))
+        and 0 <= result.failure_probability <= 1,
+        "V2 política: semilla o probabilidad de falla inválida",
+    )
+
+    cumulative = [0] * len(nodes)
+    carry = 0
+    spent_total = 0
+    for round_index, trace in enumerate(result.trace):
+        failed = set(failures[round_index])
+        selected = tuple(result.selected_by_round[round_index])
+        allocation = tuple(result.allocation_by_round[round_index])
+        _require(failed.issubset(by_id), f"V2 política ronda {round_index + 1}: falla desconocida")
+        _require(set(trace["fallidos"]) == failed,
+                 f"V2 política ronda {round_index + 1}: fallas no reproducen la entrada")
+        _require(trace["ronda"] == round_index + 1,
+                 f"V2 política ronda {round_index + 1}: índice incorrecto")
+        _require(len(selected) <= k and len(selected) == len(set(selected)),
+                 f"V2 política ronda {round_index + 1}: cupo o selección inválida")
+        _require(set(selected).issubset(by_id) and set(selected).isdisjoint(failed),
+                 f"V2 política ronda {round_index + 1}: participante inválido o fallido")
+        _require(len(allocation) == len(nodes)
+                 and all(_is_int(amount) and amount >= 0 for amount in allocation),
+                 f"V2 política ronda {round_index + 1}: asignación inválida")
+        _require(
+            all(amount == 0 or ids[i] in selected for i, amount in enumerate(allocation)),
+            f"V2 política ronda {round_index + 1}: asigna a un no seleccionado",
+        )
+        _require(
+            all(amount == 0 or ids[i] not in failed for i, amount in enumerate(allocation)),
+            f"V2 política ronda {round_index + 1}: asigna a un nodo fallido",
+        )
+
+        covered: set[str] = set()
+        for node_id in selected:
+            covered.update(by_id[node_id]["cubre"])
+        _require(len(covered) == trace["ganancia_cobertura"],
+                 f"V2 política ronda {round_index + 1}: cobertura incorrecta")
+
+        scheduled = expected_schedule[round_index]
+        available = scheduled + carry
+        _require(trace["presupuesto_programado"] == scheduled,
+                 f"V2 política ronda {round_index + 1}: cuota incorrecta")
+        _require(trace["presupuesto_no_programado"] == unprogrammed,
+                 f"V2 política ronda {round_index + 1}: residuo no programado inconsistente")
+        _require(trace["remanente_heredado"] == carry,
+                 f"V2 política ronda {round_index + 1}: remanente heredado incorrecto")
+        _require(trace["presupuesto_disponible"] == available,
+                 f"V2 política ronda {round_index + 1}: presupuesto disponible incorrecto")
+        capacity = sum(
+            by_id[node_id]["presupuesto_total_nodo"] - cumulative[index[node_id]]
+            for node_id in selected
+        )
+        _require(trace["capacidad_seleccionada"] == capacity,
+                 f"V2 política ronda {round_index + 1}: capacidad seleccionada incorrecta")
+        _require(sum(allocation) <= available,
+                 f"V2 política ronda {round_index + 1}: excede el presupuesto disponible")
+
+        for i, amount in enumerate(allocation):
+            cumulative[i] += amount
+            _require(cumulative[i] <= nodes[i]["presupuesto_total_nodo"],
+                     f"V2 política: excede capacidad de {ids[i]}")
+        spent = sum(allocation)
+        carry = available - spent
+        spent_total += spent
+        _require(tuple(cumulative) == tuple(trace["asignacion_acumulada"]),
+                 f"V2 política ronda {round_index + 1}: acumulado incorrecto")
+        _require(tuple(allocation) == tuple(trace["asignacion"]),
+                 f"V2 política ronda {round_index + 1}: asignación de traza incorrecta")
+        _require(trace["presupuesto_gastado"] == spent
+                 and trace["remanente_trasladado"] == carry,
+                 f"V2 política ronda {round_index + 1}: gasto o traslado incorrecto")
+
+    _require(tuple(cumulative) == tuple(result.cumulative_allocation),
+             "V2 política: asignación acumulada incorrecta")
+    _require(spent_total == result.budget_spent,
+             "V2 política: gasto total incorrecto")
+    _require(budget - spent_total == result.budget_remaining,
+             "V2 política: presupuesto restante incorrecto")
+    _require(unprogrammed + carry == result.budget_remaining,
+             "V2 política: remanente final no separa cuota y residuo no programado")
+    utility = sum(node["utilidad"][cumulative[i]] for i, node in enumerate(nodes))
+    _require(utility == result.total_utility,
+             "V2 política: utilidad total incorrecta")
+    return {
+        "valido": True,
+        "restricciones": [
+            "fallas materializadas y reproducibles",
+            "cupo y capacidades por ronda",
+            "presupuesto programado y remanente trasladado",
+            "residuo uniforme no programado",
+            "utilidad recalculada",
+        ],
+    }
+
+
 def _verify_v3_scenario(scenario: Mapping[str, Any], solved: Any, kind: str) -> None:
-    nodes = scenario["nodos"]
-    capacities = [node["presupuesto_total_nodo"] for node in nodes]
-    budget = scenario["parametros"]["presupuesto_ruido_B"]
-    for label, solution in (("voraz", solved.greedy), ("exacta", solved.exact)):
-        if solution is None:
-            continue
-        allocation = tuple(solution.allocation)
-        _require(len(allocation) == len(capacities),
-                 f"V3 {kind} {label}: longitud incorrecta")
-        _require(all(_is_int(x) and 0 <= x <= capacities[i]
-                     for i, x in enumerate(allocation)),
-                 f"V3 {kind} {label}: capacidad individual inválida")
-        used = sum(allocation)
-        _require(used <= budget, f"V3 {kind} {label}: excede presupuesto")
-        _require(used == solution.budget_used,
-                 f"V3 {kind} {label}: presupuesto usado incorrecto")
-        _require(budget - used == solution.budget_remaining,
-                 f"V3 {kind} {label}: saldo incorrecto")
-        expected = _scenario_objective(scenario, allocation, kind)
-        _require(math.isclose(expected, solution.total_utility, rel_tol=1e-9, abs_tol=1e-9),
-                 f"V3 {kind} {label}: utilidad no coincide con la función objetivo")
+    _verify_v3_solution(scenario, solved.greedy, kind, "voraz")
+    _verify_v3_solution(scenario, solved.exact, kind, "exacta")
     if solved.exact is not None:
         _require(solved.greedy.total_utility <= solved.exact.total_utility + 1e-9,
                  f"V3 {kind}: solución voraz supera la referencia exacta")
+
+
+def _verify_v3_solution(
+    scenario: Mapping[str, Any], solution: Any, kind: str, label: str
+) -> None:
+    if solution is None:
+        return
+    nodes = scenario["nodos"]
+    capacities = [node["presupuesto_total_nodo"] for node in nodes]
+    budget = scenario["parametros"]["presupuesto_ruido_B"]
+    allocation = tuple(solution.allocation)
+    _require(len(allocation) == len(capacities),
+             f"V3 {kind} {label}: longitud incorrecta")
+    _require(all(_is_int(x) and 0 <= x <= capacities[i]
+                 for i, x in enumerate(allocation)),
+             f"V3 {kind} {label}: capacidad individual inválida")
+    used = sum(allocation)
+    _require(used <= budget, f"V3 {kind} {label}: excede presupuesto")
+    _require(used == solution.budget_used,
+             f"V3 {kind} {label}: presupuesto usado incorrecto")
+    _require(budget - used == solution.budget_remaining,
+             f"V3 {kind} {label}: saldo incorrecto")
+    expected = _scenario_objective(scenario, allocation, kind)
+    _require(math.isclose(expected, solution.total_utility, rel_tol=1e-9, abs_tol=1e-9),
+             f"V3 {kind} {label}: utilidad no coincide con la función objetivo")
 
 
 def _verify_v3(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
@@ -316,5 +461,28 @@ def _verify_v3(data: Mapping[str, Any], result: Any) -> dict[str, Any]:
         "restricciones": [
             "capacidad por nodo", "presupuesto máximo",
             "objetivo aditivo recalculado", "objetivo de competencia recalculado",
+        ],
+    }
+
+
+def _verify_v3_competition_control(
+    data: Mapping[str, Any], greedy: Any, exact: Any, improved: Any
+) -> dict[str, Any]:
+    _verify_v3_solution(data, greedy, "competencia", "voraz")
+    _verify_v3_solution(data, exact, "competencia", "exacta")
+    _verify_v3_solution(data, improved, "competencia", "búsqueda local")
+    if exact is not None:
+        _require(greedy.total_utility <= exact.total_utility + 1e-9,
+                 "V3 competencia: voraz supera la referencia exacta")
+        _require(improved.total_utility <= exact.total_utility + 1e-9,
+                 "V3 competencia: búsqueda local supera la referencia exacta")
+    _require(improved.total_utility + 1e-9 >= greedy.total_utility,
+             "V3 competencia: búsqueda local empeora el voraz")
+    return {
+        "valido": True,
+        "restricciones": [
+            "capacidad por nodo", "presupuesto máximo",
+            "objetivo de competencia recalculado", "referencia exacta",
+            "búsqueda local no empeora el voraz",
         ],
     }

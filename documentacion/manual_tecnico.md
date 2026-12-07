@@ -21,8 +21,8 @@ La organización separa responsabilidades:
 Los diagramas detallados de arquitectura, auditoría y modelos se encuentran en [diagramas.md](diagramas.md). La interfaz separa la carga de entradas, las vistas por variante y los componentes gráficos.
 ## 3. Requisitos e instalación
 
-- Python 3.10 o superior.
-- Dependencias declaradas en `requirements.txt`: Matplotlib y Streamlit.
+- Python 3.10–3.13, versiones verificadas por CI. Versiones posteriores no están certificadas.
+- Dependencias declaradas en `requirements.txt`: Matplotlib, NetworkX y Streamlit.
 - Git para clonar el repositorio.
 
 ```bash
@@ -66,9 +66,10 @@ Ejecuta un ejemplo integrado de selección, asignación y simulación e imprime 
 python -m algoritmos.ejecutor_casos datos/suministrados/costos_participacion.json
 python -m algoritmos.ejecutor_casos datos/suministrados/rondas_con_fallas.json
 python -m algoritmos.ejecutor_casos datos/suministrados/interacciones_grafo.json
+python -m algoritmos.ejecutor_casos datos/suministrados/control_competencia_dos_nodos.json
 ```
 
-El campo raíz `caso` identifica `variante_1`, `variante_2`, `variante_3`, `variante_3_vecinal` o la extensión experimental `variante_3_vecinal_multirronda`. El ejecutor carga el JSON, invoca el módulo correspondiente y adjunta un bloque `verificacion` con comprobaciones independientes.
+El campo raíz `caso` identifica `variante_1`, `variante_2`, `variante_3`, `control_g2_v3_competencia`, `variante_3_vecinal` o la extensión experimental `variante_3_vecinal_multirronda`. El control oficial V3 se carga desde su JSON, compara voraz, búsqueda local y óptimo exacto, y adjunta un bloque `verificacion` con comprobaciones independientes.
 
 Cada ejecución genera automáticamente una carpeta única en `resultados/ejecuciones/` con el JSON original (`entrada.json`), informe, resultados, trazas, verificaciones y metadatos. Los metadatos incluyen parámetros efectivos, algoritmo, tiempo medido, versión de Python, plataforma y configuración aplicada. Se actualiza además `resultados/resumen.csv`. Para guardar además una copia en una ruta explícita:
 
@@ -109,7 +110,15 @@ Para cada caso válido registra duración, tamaño de entrada, llamadas de funci
 streamlit run interfaz/aplicacion.py
 ```
 
-Streamlit inicia un servidor local y muestra la dirección en la terminal. La coordinación está en `interfaz/aplicacion.py`; `interfaz/componentes/` contiene carga y gráficas, y `interfaz/paginas/` contiene las vistas de V1, V2 y V3. Al ejecutar, la interfaz también guarda evidencias.
+Streamlit inicia un servidor local y muestra la dirección en la terminal. La coordinación está en `interfaz/aplicacion.py`; `interfaz/componentes/` contiene carga y gráficas, y `interfaz/paginas/` contiene las vistas de V1, V2 y V3. La interfaz incluye el control oficial de competencia V3, guarda evidencias al ejecutar y permite descargarlas como ZIP.
+
+Para generar los expedientes deterministas de sustentación de V1, V2 y V3:
+
+```bash
+python -m experimentos.generar_evidencias_controles
+```
+
+El generador guarda cada entrada, resultado, verificación, traza y metadatos en `resultados/controles_g2/`. Usa la semilla 2026 para las políticas de V2 y conserva las fallas realizadas en cada entrada para facilitar su reproducción.
 
 ## 5. Datos de entrada
 
@@ -265,6 +274,8 @@ Para repetir las campañas de medición:
 ```bash
 python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
 python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
+python -m experimentos.generar_evidencias_controles
+python -m experimentos.generar_informe_g2
 ```
 
-La ejecución de casos G2 se realiza desde `algoritmos.ejecutor_casos` o desde la opción «Ejecutar caso» de Streamlit. No hay un ejecutor conjunto ni una página separada de controles G2.
+El informe consolidado se genera en `documentacion/informe_segunda_entrega_g2.md`, a partir de los dos CSV de campaña. Los expedientes y mediciones se publican además como artefacto de CI `entrega-g2`. La ejecución de casos G2 se realiza desde `algoritmos.ejecutor_casos` o desde la opción «Ejecutar caso» de Streamlit. No hay un ejecutor conjunto ni una página separada de controles G2.

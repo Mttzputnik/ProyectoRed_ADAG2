@@ -118,6 +118,7 @@ def save_execution_evidence(
         algorithm = {"variante_1": "v1_algoritmos_a_b_y_referencia",
                      "variante_2": "v2_optimizacion_conjunta_y_heuristica",
                      "variante_3": "v3_voraz_y_referencia_exacta",
+                     "control_g2_v3_competencia": "v3_control_competencia_voraz_busqueda_local_y_exacta",
                      "variante_3_vecinal": "v3_influencia_vecinal_lazy_greedy_y_exacta"}.get(case, "desconocido")
     model_description = dict(model_config) if model_config is not None else describe_model(case)
     duration = round(float(elapsed_seconds), 9) if elapsed_seconds is not None else ""
