@@ -11,6 +11,24 @@
 
 Este informe reúne implementación, análisis teórico, garantías o contraejemplos y mediciones de G2-V1, G2-V2 y G2-V3. Las entradas y evidencias reproducibles se mantienen en el repositorio. La formalización y reducción de NP-dureza de la primera entrega no se modifican.
 
+## Matriz de cumplimiento G2
+
+| Requisito | Implementación y evidencia |
+|---|---|
+| V1: costos distintos y comparación entre greedy por utilidad/costo y mejor singleton | `budgeted_coverage_algorithm_a` en `algoritmos/variantes_cobertura_costos.py`; se informa cobertura, costo y traza. |
+| V1: garantía de (\frac12(1-1/e)) | Khuller, Moss y Naor (1999), bajo las hipótesis de Budgeted Maximum Coverage; no se extiende al greedy por razón aislado ni al algoritmo B. |
+| V2: rondas con fallas de probabilidad (q) | `algoritmos/politicas_gasto_rondas.py`, fallas Bernoulli independientes por nodo y ronda, con semilla reproducible. |
+| V2: políticas uniforme y concentrada | `budget_schedule`: cuota uniforme (\lfloor B/T\rfloor) y concentrada proporcional a (T-t+1). |
+| V2: traslado de remanentes | `remanente_trasladado` en cada traza; se acumula a la cuota siguiente. El residuo uniforme no programado se reporta por separado. |
+| V2: complejidad y medición | Análisis en este informe y `documentacion/analisis_teorico.md`; benchmarks en cinco tamaños. |
+| V3 aditivo: optimalidad del greedy | Objetivo separable y marginales discretas no crecientes; demostración por intercambio en el análisis teórico. |
+| V3 competencia: contraejemplo de dos nodos | `datos/suministrados/control_competencia_dos_nodos.json`; greedy con utilidad 7 y óptimo con utilidad 9. |
+| V3 competencia: mejora por transferencia de bloques | `algoritmos/heuristica_competencia.py` y prueba de aceptación; el control alcanza utilidad 9. |
+| Pruebas de regresión | `pruebas/test_variantes_cobertura_costos.py`, `pruebas/test_optimizacion_rondas_fallas.py` y `pruebas/test_interacciones_grafo.py`. |
+| Benchmarks en cinco tamaños | `experimentos/benchmark_cobertura_costos.py` y `experimentos/benchmark_segunda_entrega.py`. |
+| README, manual e interfaz | Comandos documentados; los casos G2 se ejecutan desde CLI y desde «Ejecutar caso» en Streamlit. |
+
+
 ## Protocolo experimental
 
 - Versión de Python registrada: 3.12.16.

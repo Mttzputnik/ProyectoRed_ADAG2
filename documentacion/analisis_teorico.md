@@ -109,29 +109,114 @@ El proyecto distingue tres niveles de análisis:
 
 Las llamadas de funciones Python observadas por `cProfile` no equivalen a operaciones elementales del análisis asintótico. Del mismo modo, `tracemalloc` observa asignaciones rastreadas por Python y no necesariamente toda la memoria residente del proceso. Ninguna de estas métricas, por sí sola, demuestra una cota de complejidad ni una garantía de aproximación.
 
+## 12. Detalle de garantías y complejidad de G2
 
-## G2-V1: cobertura máxima con costos y garantía de Khuller–Moss–Naor
+### 12.1 G2-V1: cobertura máxima con costos
 
-Sean (N) candidatos, universo (U), conjuntos (S_i\subseteq U), costos positivos (c_i) y presupuesto (C). La función (f(A)=|\cup_{i\in A}S_i|) es normalizada, monótona y submodular. El algoritmo A compara greedy por ganancia marginal/costo con el mejor singleton factible y devuelve el de mayor cobertura. Bajo las hipótesis de Budgeted Maximum Coverage, Khuller, Moss y Naor (1999) garantizan (f(A)\ge \frac12(1-1/e)f(A^*)). La comparación con el mejor singleton es esencial; el greedy por razón aislado no hereda automáticamente esta cota. Referencia: S. Khuller, A. Moss y J. S. Naor, “The Budgeted Maximum Coverage Problem”, Information Processing Letters 70(1), 1999, 39–45.
+Sean (N) candidatos, universo (U), conjuntos (S_i\subseteq U), costos positivos (c_i) y presupuesto (C). La función (f(A)=|\cup_{i\in A}S_i|) es normalizada, monótona y submodular. El algoritmo A compara greedy por ganancia marginal/costo con el mejor singleton factible y devuelve el de mayor cobertura. Bajo las hipótesis de Budgeted Maximum Coverage, Khuller, Moss y Naor (1999) garantizan:
 
-Sea (\tau) el costo máximo de evaluar una ganancia marginal de cobertura. El greedy por razón realiza hasta (N) iteraciones y examina hasta (N) candidatos por iteración: (T_A=O(N^2\tau)). El mejor singleton cuesta (O(N\tau)), sin cambiar el orden. El algoritmo B enumera (O(N^3)) semillas de tamaño hasta tres y completa cada una con greedy de (O(N^2\tau)): cota conservadora (O(N^5\tau)), además de su límite de semillas. El exacto enumera subconjuntos y tiene costo exponencial (O(2^N N\tau)).
+\[
+f(A)\ge \frac12(1-1/e)f(A^*).
+\]
 
-## G2-V2: políticas de gasto y fallas
+La comparación con el mejor singleton es esencial: el greedy por razón aislado no hereda automáticamente esta cota. La garantía tampoco se extiende al algoritmo B.
+
+Sea \(\tau\) el costo máximo de evaluar una ganancia marginal de cobertura. El greedy por razón realiza hasta (N) iteraciones y examina hasta (N) candidatos por iteración: (O(N^2\tau)). El mejor singleton cuesta (O(N\tau)), sin cambiar el orden. El algoritmo B enumera (O(N^3)) semillas de tamaño hasta tres y completa cada una con greedy de (O(N^2\tau)): cota conservadora (O(N^5\tau)), además del límite configurable de semillas. El exacto enumera subconjuntos y tiene costo exponencial (O(2^N N\tau)).
+
+Referencia: S. Khuller, A. Moss y J. S. Naor, “The Budgeted Maximum Coverage Problem”, *Information Processing Letters* 70(1), 1999, 39–45.
+
+### 12.2 G2-V2: políticas de gasto y fallas
 
 En cada ronda (t\in\{1,\ldots,T\}), cada nodo falla independientemente con probabilidad (q). Se excluyen los fallidos, se eligen hasta (k) nodos activos mediante cobertura máxima y se asigna presupuesto con marginales cóncavas usando max-heap.
 
-La política uniforme programa (b_t=\lfloor B/T\rfloor). La concentrada programa (b_t) proporcional a (T-t+1), con redondeo por mayores residuos para sumar exactamente (B). En ambas, el remanente no gastado se transfiere a la ronda siguiente. El residuo (B-T\lfloor B/T\rfloor) uniforme queda sin programar y se informa como presupuesto restante.
+- **Uniforme:** programa (b_t=\lfloor B/T\rfloor).
+- **Concentrada:** programa cuotas proporcionales a (T-t+1), con redondeo por mayores residuos para sumar exactamente (B).
+- **Traslado:** el remanente de una cuota programada que no se consume se transfiere a la ronda siguiente.
+- **Residuo uniforme:** (R=B-T\lfloor B/T\rfloor) queda inicialmente sin programar y se informa como presupuesto restante; no se confunde con el remanente trasladable de una cuota.
 
-Sea (\tau) el costo de una evaluación marginal. En cada ronda, greedy de cobertura cuesta (O(Nk\tau)), filtrar nodos y preparar la asignación cuesta (O(N)), y repartir (b'_t) unidades con heap cuesta (O(b'_t\log(N+1))). Sumando rondas:
-[
+Sea \(\tau\) el costo de una evaluación marginal. En cada ronda, greedy de cobertura cuesta (O(Nk\tau)), filtrar nodos y preparar la asignación cuesta (O(N)), y repartir (b'_t) unidades con heap cuesta (O(b'_t\log(N+1))). Sumando rondas:
+
+\[
 T_{V2}=O(T(Nk\tau+N)+B\log(N+1)).
-]
-Esta cota es más ajustada que la solicitada (O(T(Nk\tau+N+B\log N))), que también la acota. Generar fallas cuesta (O(TN)) y queda absorbido por (O(TN)). No se afirma que una política domine universalmente a la otra.
+\]
 
-## G2-V3: optimalidad aditiva y heurística de competencia
+Esta cota está acotada por la expresión más amplia (O(T(Nk\tau+N+B\log N))). Generar fallas cuesta (O(TN)) y queda absorbido por el término lineal por ronda. No se afirma que una política domine universalmente a la otra.
 
-El modelo aditivo implementado satisface (F(x)=\sum_i u_i(x_i)+\gamma\sum_{(i,j)\in E}(h(x_i)+h(x_j))=\sum_i[u_i(x_i)+\gamma\deg(i)h(x_i)]). Es separable. Si (u_i) y (h) son discretamente cóncavas y no decrecientes, las marginales (\Delta_i(r)=u_i(r)-u_i(r-1)+\gamma\deg(i)(h(r)-h(r-1))) son no crecientes. El greedy que asigna la mayor marginal disponible es óptimo por el argumento de intercambio de la Parte 1. La prueba vale para el modelo aditivo declarado, no para interacciones arbitrarias.
+### 12.3 G2-V3: aditivo y competencia del control G2
 
-En competencia, el control oficial usa dos nodos adyacentes, (\gamma=1), (B=2), (u_A=(0,6,7)), (u_B=(0,5,9)). El voraz da ((2,0)), utilidad 7; el exacto da ((0,2)), utilidad 9. La heurística implementada parte del voraz y explora transferencias de bloques de una o más unidades entre pares de nodos, aceptando la mejor mejora estricta. En el control transfiere dos unidades de A a B y alcanza 9. No se atribuye garantía de aproximación universal.
+En el modelo aditivo documentado para el control G2, el objetivo se expresa como:
 
-Una evaluación directa del objetivo cuesta (O(N+M)). Una iteración explora (O(N^2B)) transferencias. Con (I\le BN^2) iteraciones, la cota conservadora con reevaluación completa es (O(I N^2B(N+M))=O(B^2N^4(N+M))).
+\[
+F(\mathbf{x})=\sum_i u_i(x_i)+\gamma\sum_{(i,j)\in E}(h(x_i)+h(x_j))
+=\sum_i[u_i(x_i)+\gamma\deg(i)h(x_i)].
+\]
+
+La función queda separable. Si (u_i) y (h) son discretamente cóncavas y no decrecientes, las marginales combinadas son no crecientes; por el argumento de intercambio, el greedy de mayor marginal es óptimo. Esta prueba corresponde a esta formulación aditiva, no a interacciones arbitrarias.
+
+En el control de competencia de dos nodos adyacentes, con \(\gamma=1\), presupuesto 2, (u_A=(0,6,7)) y (u_B=(0,5,9)), el greedy produce ((2,0)), utilidad 7, mientras que el exacto obtiene ((0,2)), utilidad 9. La heurística de búsqueda local explora transferencias de bloques entre pares de nodos y acepta mejoras estrictas; en este control transfiere dos unidades de A a B y alcanza 9. No se atribuye una garantía universal de aproximación a competencia.
+
+Para una evaluación directa del objetivo, el costo es (O(N+M)). Una iteración de búsqueda local explora (O(N^2B)) transferencias. Con (I\le BN^2) iteraciones y reevaluación completa, la cota conservadora es (O(B^2N^4(N+M))).
+
+## 13. G2-V3: contrato de interacción en grafo y supuestos de modelado
+
+El caso G2-V3 se documenta como dos escenarios, aditivo y competencia, sobre un grafo no dirigido. Los datos de referencia no determinan por completo las ecuaciones de utilidad; por tanto, las siguientes fórmulas son **supuestos explícitos de modelado del equipo**, no fórmulas oficiales atribuidas al docente.
+
+### Notación y restricciones
+
+- (V): conjunto de nodos; (E): aristas no dirigidas, sin lazos ni duplicados.
+- (N(i)): vecinos del nodo (i); (d_i=|N(i)|).
+- (x_i\in\mathbb Z_{\ge0}): unidades asignadas; (c_i): capacidad.
+- (u_i(x_i)): utilidad definida por la tabla del caso; (B): presupuesto máximo.
+- \(\gamma\ge0\): intensidad de interacción.
+
+Las restricciones son (0\le x_i\le c_i) y \(\sum_i x_i\le B\). El presupuesto se interpreta como máximo, no como obligación de gastar todas las unidades. Las tablas deben ser no decrecientes y discretamente cóncavas cuando se usa la garantía de optimalidad aditiva.
+
+### Escenario aditivo
+
+El supuesto adoptado interpreta (h(x_j)) como influencia positiva que el nodo (j) transmite a cada vecino:
+
+\[
+U_i(\mathbf{x})=u_i(x_i)+\gamma\sum_{j\in N(i)}h(x_j).
+\]
+
+Al sumar sobre todos los nodos:
+
+\[
+F_A(\mathbf{x})=\sum_i u_i(x_i)+\gamma\sum_i d_i h(x_i).
+\]
+
+La ganancia marginal de una unidad adicional para (i) es:
+
+\[
+\Delta_i(x_i)=u_i(x_i+1)-u_i(x_i)+\gamma d_i[h(x_i+1)-h(x_i)].
+\]
+
+Si las tablas (u_i) y (h) son discretamente cóncavas y \(\gamma\ge0\), las marginales resultantes son no crecientes. Por el argumento de intercambio del reparto discreto, el greedy de máxima marginal es óptimo para este modelo.
+
+### Escenario de competencia
+
+El supuesto adoptado modela el solapamiento entre vecinos restando una penalización por cada arista:
+
+\[
+F_C(\mathbf{x})=\sum_i u_i(x_i)-\gamma\sum_{(i,j)\in E}\min(u_i(x_i),u_j(x_j)).
+\]
+
+Cada arista se cuenta una vez y, al no existir pesos específicos en el caso, todas tienen peso unitario. Es una decisión de modelado; no es la única función de competencia posible.
+
+La ganancia marginal se evalúa sobre la función conjunta completa porque aumentar la asignación de un nodo puede cambiar las penalizaciones de varias aristas. El voraz se detiene cuando no encuentra un incremento estrictamente positivo.
+
+### Algoritmos, complejidad y límites
+
+El voraz comienza con (x_i=0), evalúa para cada unidad disponible el aumento de utilidad conjunta de asignarla a cada nodo con capacidad y escoge el mayor incremento positivo. Termina al agotar el presupuesto o cuando ningún incremento es positivo. El exacto enumera los vectores enteros factibles y conserva el de mayor utilidad.
+
+Sea:
+
+\[
+C=\prod_{i=1}^{N}(\min(c_i,B)+1)
+\]
+
+una cota superior simple del número de vectores de asignación. Evaluar una asignación cuesta (O(N+|E|)); el exacto cuesta (O(C(N+|E|))). El voraz directo realiza como máximo (B) iteraciones, prueba hasta (N) nodos y reevalúa la función conjunta: (O(BN(N+|E|))). El grafo y el vector de asignación requieren (O(N+|E|)) espacio, sin contar entrada y estructuras auxiliares de enumeración.
+
+No se afirma optimalidad ni razón de aproximación para el voraz de competencia. La garantía (1-1/e) de Maximum Coverage no se transfiere automáticamente a una función con interacciones en aristas. Las verificaciones revisan estructura del grafo, capacidades, presupuesto, monotonicidad y concavidad de las tablas.
+
+**Distinción entre contratos:** este contrato de interacción en grafo no debe confundirse con `variante_3_vecinal_tabla` ni con `variante_3_vecinal`. Los modelos tabulados aditivo/competencia y el modelo logarítmico ponderado conservan sus propias funciones objetivo y garantías. La implementación relacionada es `algoritmos/optimizacion_interacciones_grafo.py`; las pruebas son `pruebas/test_interacciones_grafo.py`; la instancia suministrada es `datos/suministrados/interacciones_grafo.json`.
