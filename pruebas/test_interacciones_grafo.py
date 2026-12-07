@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from algoritmos.optimizacion_interacciones_grafo import solve_g2_variant3, validate_g2_variant3
+from algoritmos.heuristica_competencia import solve_competition_local_search
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,27 @@ class G2Variant3Tests(unittest.TestCase):
         self.assertEqual(result.greedy.total_utility, 16)
         self.assertEqual(result.exact.total_utility, 18)
         self.assertEqual(result.exact.asignacion_presupuesto[8], 2)
+
+    def test_heuristica_competencia_mejora_el_control_de_dos_nodos(self):
+        scenario = {
+            "parametros": {
+                "variante": "grafo_competencia",
+                "numero_nodos": 2,
+                "presupuesto_ruido_B": 2,
+                "gamma": 1,
+            },
+            "grafo": [{"u": "A", "v": "B"}],
+            "nodos": [
+                {"id": "A", "presupuesto_total_nodo": 2, "utilidad": [0, 6, 7]},
+                {"id": "B", "presupuesto_total_nodo": 2, "utilidad": [0, 5, 9]},
+            ],
+        }
+        result = solve_competition_local_search(scenario)
+        self.assertEqual(result.greedy.allocation, (2, 0))
+        self.assertEqual(result.greedy.total_utility, 7)
+        self.assertEqual(result.improved.allocation, (0, 2))
+        self.assertEqual(result.improved.total_utility, 9)
+        self.assertEqual(len(result.transfers), 1)
 
     def test_admite_grafos_con_cantidad_variable_de_nodos(self):
         data = json.loads(json.dumps(self.data))
