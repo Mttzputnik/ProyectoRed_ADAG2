@@ -214,20 +214,21 @@ Consulta el [catálogo de datos suministrados](datos/suministrados/README.md).
 
 ## Segunda entrega G2 — ADAG 2026-B
 
-Consulta [documentacion/segunda_entrega_g2.md](documentacion/segunda_entrega_g2.md) para el mapeo de requisitos, teoría, controles y comandos. Ejecuta `python -m algoritmos.controles_segunda_entrega` para generar expedientes reproducibles de V1, V2 y V3; `python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026` para medir V2 y V3 en cinco tamaños. La interfaz incorpora «Controles segunda entrega».
+Las variantes G2-V1, G2-V2 y G2-V3 forman parte del ejecutor unificado y de los módulos de algoritmos. Su diseño, hipótesis, garantías y complejidad se describen en [documentacion/segunda_entrega_g2.md](documentacion/segunda_entrega_g2.md).
 
-
-### Ejecución individual de cada control
+Ejecutar las pruebas de regresión de las tres variantes:
 
 ```bash
-# V1: garantía de algoritmo A contra la referencia exacta
-python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v1_algorithm_a_has_required_bound_on_supplied_instance -v
-
-# V2: compara ambas políticas, fallas reproducibles y restricciones
-python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v2_policies_are_reproducible_and_feasible -v
-
-# V3: control oficial de competencia (voraz 7, heurística 9, óptimo 9)
-python -m unittest pruebas.test_segunda_entrega_g2.SecondDeliveryG2Tests.test_v3_official_competition_control -v
+python -m unittest pruebas.test_variantes_cobertura_costos -v
+python -m unittest pruebas.test_optimizacion_rondas_fallas -v
+python -m unittest pruebas.test_interacciones_grafo -v
 ```
 
-Para generar simultáneamente todos los expedientes con duración y traza, ejecutar además `python -m algoritmos.controles_segunda_entrega`.
+Generar las mediciones reproducibles:
+
+```bash
+python -m experimentos.benchmark_cobertura_costos --repetitions 5 --seed 2026
+python -m experimentos.benchmark_segunda_entrega --repetitions 5 --seed 2026
+```
+
+La aplicación Streamlit permite cargar y ejecutar las instancias G2 desde «Ejecutar caso». Los benchmarks se ejecutan por línea de comandos; no existe una página independiente de «Controles segunda entrega».
