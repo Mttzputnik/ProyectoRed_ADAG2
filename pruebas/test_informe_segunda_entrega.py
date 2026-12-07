@@ -93,6 +93,7 @@ class G2ReportTests(unittest.TestCase):
             self.assertIn("G2-V2 — Rondas con fallas", report)
             self.assertIn("G2-V3 — Interacciones en grafos", report)
             self.assertIn("Escala T(N)", report)
+            self.assertIn(r"| N | \|U\| | Algoritmo |", report)
             self.assertIn("Búsqueda local", report)
             self.assertIn("3.12", report)
 

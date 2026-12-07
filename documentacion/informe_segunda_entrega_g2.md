@@ -32,7 +32,7 @@ El algoritmo A cuesta O(N²τ). El algoritmo B enumera hasta O(N³) semillas y c
 
 Se midieron N=8, 10, 12, 14, 16 candidatos, |U|=6N, densidad 0.16, presupuesto igual al 45 % del costo agregado y cinco repeticiones por algoritmo. La escala T(N) tabulada corresponde al término principal de cada cota.
 
-| N | |U| | Algoritmo | Mediana (ms) | Escala T(N), τ=1 | ms/T-proxy | Cota | Cobertura | Cobertura/exacto |
+| N | \|U\| | Algoritmo | Mediana (ms) | Escala T(N), τ=1 | ms/T-proxy | Cota | Cobertura | Cobertura/exacto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 8 | 48 | Algoritmo A | 0.034 | 64 | 0.000525 | O(N^2*tau) | 34 | 1 |
 | 8 | 48 | Algoritmo B | 0.841 | 32,768 | 2.57e-05 | O(N^5*tau) | 34 | 1 |

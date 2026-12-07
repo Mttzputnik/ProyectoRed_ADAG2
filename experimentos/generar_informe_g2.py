@@ -105,7 +105,7 @@ def _v1_table(rows: list[dict[str, str]]) -> str:
             _format_number(row["approximation_ratio"], 4),
         ))
     return _table(
-        ("N", "|U|", "Algoritmo", "Mediana (ms)", "Escala T(N), τ=1",
+        ("N", r"\|U\|", "Algoritmo", "Mediana (ms)", "Escala T(N), τ=1",
          "ms/T-proxy", "Cota", "Cobertura", "Cobertura/exacto"),
         data,
     )
