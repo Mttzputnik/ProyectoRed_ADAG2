@@ -127,7 +127,7 @@ python -m algoritmos.reglas_sustentacion datos/suministrados/control_competencia
 
 La aplicación Streamlit ofrece estos controles en el expander **Sustentación individual — reglas G2**. La regla 1 de V3 es una búsqueda local de una unidad y no sustituye la heurística de transferencia de bloques usada en el control oficial 7→9.
 
-### 4.4 Interfaz web
+### 4.5 Interfaz web
 
 ```bash
 streamlit run interfaz/aplicacion.py
