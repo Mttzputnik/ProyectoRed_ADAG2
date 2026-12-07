@@ -1,11 +1,11 @@
-    # Informe de segunda entrega — G2 · ADAG 2026-B
+# Informe de segunda entrega — G2 · ADAG 2026-B
 
-    ## Equipo
+## Equipo
 
-    | Integrante | Código |
-    |---|---:|
-    | Mateo Andrés Fracica Calderón | 11419 |
-    | Andrés Felipe Ríos Castaño | 31381 |
+| Integrante | Código |
+|---|---:|
+| Mateo Andrés Fracica Calderón | 11419 |
+| Andrés Felipe Ríos Castaño | 31381 |
 
 ## Alcance
 
@@ -13,8 +13,8 @@ Este informe reúne implementación, análisis teórico, garantías o contraejem
 
 ## Protocolo experimental
 
-- Versión de Python registrada: 3.15.2.
-- Plataforma registrada: Windows-10-10.0.19045-SP0.
+- Versión de Python registrada: 3.12.16.
+- Plataforma registrada: Linux-7.0.0-1020-azure-x86_64-with-glibc2.43.
 - Repeticiones por punto: 5.
 - Semillas registradas: 2034, 2036, 2038, 2040, 2042, 2046, 2066, 2106, 2186, 3030, 3032, 3034, 3036, 3038.
 - Las tablas muestran medianas en milisegundos. «Escala T(N)» es un proxy del término de mayor orden evaluado con los parámetros de cada instancia; en V1 y V2 se fija τ=1. «ms/T-proxy» divide el tiempo observado por esa escala para facilitar la comparación entre tamaños dentro del mismo algoritmo. Ninguna columna predice segundos ni demuestra una cota asintótica.
@@ -34,26 +34,26 @@ Se midieron N=8, 10, 12, 14, 16 candidatos, |U|=6N, densidad 0.16, presupuesto i
 
 | N | |U| | Algoritmo | Mediana (ms) | Escala T(N), τ=1 | ms/T-proxy | Cota | Cobertura | Cobertura/exacto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 8 | 48 | Algoritmo A | 0.096 | 64 | 0.0015 | O(N^2*tau) | 34 | 1 |
-| 8 | 48 | Algoritmo B | 2.266 | 32,768 | 6.91e-05 | O(N^5*tau) | 34 | 1 |
-| 8 | 48 | Referencia exacta | 0.583 | 2,048 | 0.000285 | O(2^N*N*tau) | 34 | 1 |
-| 8 | 48 | Voraz por razón | 0.089 | 64 | 0.00139 | O(N^2*tau) | 34 | 1 |
-| 10 | 60 | Algoritmo A | 0.185 | 100 | 0.00185 | O(N^2*tau) | 41 | 1 |
-| 10 | 60 | Algoritmo B | 16.769 | 100,000 | 0.000168 | O(N^5*tau) | 41 | 1 |
-| 10 | 60 | Referencia exacta | 5.707 | 10,240 | 0.000557 | O(2^N*N*tau) | 41 | 1 |
-| 10 | 60 | Voraz por razón | 0.161 | 100 | 0.00161 | O(N^2*tau) | 41 | 1 |
-| 12 | 72 | Algoritmo A | 0.263 | 144 | 0.00183 | O(N^2*tau) | 61 | 0.9839 |
-| 12 | 72 | Algoritmo B | 93.117 | 248,832 | 0.000374 | O(N^5*tau) | 62 | 1 |
-| 12 | 72 | Referencia exacta | 16.276 | 49,152 | 0.000331 | O(2^N*N*tau) | 62 | 1 |
-| 12 | 72 | Voraz por razón | 0.223 | 144 | 0.00155 | O(N^2*tau) | 61 | 0.9839 |
-| 14 | 84 | Algoritmo A | 0.224 | 196 | 0.00114 | O(N^2*tau) | 68 | 1 |
-| 14 | 84 | Algoritmo B | 142.130 | 537,824 | 0.000264 | O(N^5*tau) | 68 | 1 |
-| 14 | 84 | Referencia exacta | 114.656 | 229,376 | 0.0005 | O(2^N*N*tau) | 68 | 1 |
-| 14 | 84 | Voraz por razón | 0.480 | 196 | 0.00245 | O(N^2*tau) | 68 | 1 |
-| 16 | 96 | Algoritmo A | 0.270 | 256 | 0.00106 | O(N^2*tau) | 83 | 1 |
-| 16 | 96 | Algoritmo B | 331.256 | 1,048,576 | 0.000316 | O(N^5*tau) | 83 | 1 |
-| 16 | 96 | Referencia exacta | 604.486 | 1,048,576 | 0.000576 | O(2^N*N*tau) | 83 | 1 |
-| 16 | 96 | Voraz por razón | 0.492 | 256 | 0.00192 | O(N^2*tau) | 83 | 1 |
+| 8 | 48 | Algoritmo A | 0.034 | 64 | 0.000525 | O(N^2*tau) | 34 | 1 |
+| 8 | 48 | Algoritmo B | 0.841 | 32,768 | 2.57e-05 | O(N^5*tau) | 34 | 1 |
+| 8 | 48 | Referencia exacta | 0.210 | 2,048 | 0.000103 | O(2^N*N*tau) | 34 | 1 |
+| 8 | 48 | Voraz por razón | 0.035 | 64 | 0.000545 | O(N^2*tau) | 34 | 1 |
+| 10 | 60 | Algoritmo A | 0.049 | 100 | 0.000494 | O(N^2*tau) | 41 | 1 |
+| 10 | 60 | Algoritmo B | 2.927 | 100,000 | 2.93e-05 | O(N^5*tau) | 41 | 1 |
+| 10 | 60 | Referencia exacta | 0.949 | 10,240 | 9.27e-05 | O(2^N*N*tau) | 41 | 1 |
+| 10 | 60 | Voraz por razón | 0.043 | 100 | 0.000433 | O(N^2*tau) | 41 | 1 |
+| 12 | 72 | Algoritmo A | 0.058 | 144 | 0.000404 | O(N^2*tau) | 61 | 0.9839 |
+| 12 | 72 | Algoritmo B | 8.039 | 248,832 | 3.23e-05 | O(N^5*tau) | 62 | 1 |
+| 12 | 72 | Referencia exacta | 4.464 | 49,152 | 9.08e-05 | O(2^N*N*tau) | 62 | 1 |
+| 12 | 72 | Voraz por razón | 0.048 | 144 | 0.000333 | O(N^2*tau) | 61 | 0.9839 |
+| 14 | 84 | Algoritmo A | 0.071 | 196 | 0.000364 | O(N^2*tau) | 68 | 1 |
+| 14 | 84 | Algoritmo B | 17.673 | 537,824 | 3.29e-05 | O(N^5*tau) | 68 | 1 |
+| 14 | 84 | Referencia exacta | 19.429 | 229,376 | 8.47e-05 | O(2^N*N*tau) | 68 | 1 |
+| 14 | 84 | Voraz por razón | 0.059 | 196 | 0.0003 | O(N^2*tau) | 68 | 1 |
+| 16 | 96 | Algoritmo A | 0.096 | 256 | 0.000373 | O(N^2*tau) | 83 | 1 |
+| 16 | 96 | Algoritmo B | 39.677 | 1,048,576 | 3.78e-05 | O(N^5*tau) | 83 | 1 |
+| 16 | 96 | Referencia exacta | 91.869 | 1,048,576 | 8.76e-05 | O(2^N*N*tau) | 83 | 1 |
+| 16 | 96 | Voraz por razón | 0.083 | 256 | 0.000323 | O(N^2*tau) | 83 | 1 |
 
 ### Interpretación
 
@@ -73,16 +73,16 @@ Se midieron N=10, 20, 40, 80, 160, T=4, q=0.2, k=max(1,⌊N/2⌋), B=2N y ambas 
 
 | N | T | k | B | Política | Mediana (ms) | Escala T(N), τ=1 | ms/T-proxy | Utilidad |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 10 | 4 | 5 | 20 | Concentrado al inicio | 1.339 | 309.189 | 0.00433 | 187 |
-| 10 | 4 | 5 | 20 | Uniforme | 0.920 | 309.189 | 0.00298 | 181 |
-| 20 | 4 | 10 | 40 | Concentrado al inicio | 2.241 | 1,055.693 | 0.00212 | 369 |
-| 20 | 4 | 10 | 40 | Uniforme | 2.212 | 1,055.693 | 0.0021 | 375 |
-| 40 | 4 | 20 | 80 | Concentrado al inicio | 3.426 | 3,788.604 | 0.000904 | 755 |
-| 40 | 4 | 20 | 80 | Uniforme | 9.508 | 3,788.604 | 0.00251 | 758 |
-| 80 | 4 | 40 | 160 | Concentrado al inicio | 10.285 | 14,134.376 | 0.000728 | 1,546 |
-| 80 | 4 | 40 | 160 | Uniforme | 11.697 | 14,134.376 | 0.000828 | 1,483 |
-| 160 | 4 | 80 | 320 | Concentrado al inicio | 45.588 | 54,185.893 | 0.000841 | 2,953 |
-| 160 | 4 | 80 | 320 | Uniforme | 44.239 | 54,185.893 | 0.000816 | 2,828 |
+| 10 | 4 | 5 | 20 | Concentrado al inicio | 0.310 | 309.189 | 0.001 | 187 |
+| 10 | 4 | 5 | 20 | Uniforme | 0.287 | 309.189 | 0.000928 | 181 |
+| 20 | 4 | 10 | 40 | Concentrado al inicio | 0.437 | 1,055.693 | 0.000414 | 369 |
+| 20 | 4 | 10 | 40 | Uniforme | 0.513 | 1,055.693 | 0.000486 | 375 |
+| 40 | 4 | 20 | 80 | Concentrado al inicio | 0.934 | 3,788.604 | 0.000247 | 755 |
+| 40 | 4 | 20 | 80 | Uniforme | 0.983 | 3,788.604 | 0.000259 | 758 |
+| 80 | 4 | 40 | 160 | Concentrado al inicio | 2.270 | 14,134.376 | 0.000161 | 1,546 |
+| 80 | 4 | 40 | 160 | Uniforme | 2.374 | 14,134.376 | 0.000168 | 1,483 |
+| 160 | 4 | 80 | 320 | Concentrado al inicio | 6.488 | 54,185.893 | 0.00012 | 2,953 |
+| 160 | 4 | 80 | 320 | Uniforme | 7.028 | 54,185.893 | 0.00013 | 2,828 |
 
 ### Residuo uniforme
 
@@ -106,29 +106,29 @@ Se midieron ambos modelos en N=4, 6, 8, 10, 12, capacidad 2 por nodo, B=N, γ=0.
 
 | Modelo | N | M | Método | Mediana (ms) | Escala T(N) | ms/T-proxy | Cota | Utilidad | Razón/exacto | Exacto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| aditivo | 4 | 2 | Referencia exacta | 0.363 | 486 | 0.000747 | O(S*(N+M)) | 44 | 1 | sí |
-| aditivo | 4 | 2 | Voraz | 0.134 | 96 | 0.0014 | O(B*N*(N+M)) | 44 | 1 | sí |
-| competencia | 4 | 2 | Referencia exacta | 0.259 | 486 | 0.000534 | O(S*(N+M)) | 38 | 1 | sí |
-| competencia | 4 | 2 | Voraz | 0.096 | 96 | 0.000996 | O(B*N*(N+M)) | 38 | 1 | sí |
-| competencia | 4 | 2 | Búsqueda local | 0.153 | 24,576 | 6.24e-06 | O(B^2*N^4*(N+M)) | 38 | 1 | sí |
-| aditivo | 6 | 5 | Referencia exacta | 5.447 | 8,019 | 0.000679 | O(S*(N+M)) | 73.500 | 1 | sí |
-| aditivo | 6 | 5 | Voraz | 0.310 | 396 | 0.000782 | O(B*N*(N+M)) | 73.500 | 1 | sí |
-| competencia | 6 | 5 | Referencia exacta | 2.920 | 8,019 | 0.000364 | O(S*(N+M)) | 57 | 1 | sí |
-| competencia | 6 | 5 | Voraz | 0.198 | 396 | 0.000499 | O(B*N*(N+M)) | 57 | 1 | sí |
-| competencia | 6 | 5 | Búsqueda local | 0.338 | 513,216 | 6.58e-07 | O(B^2*N^4*(N+M)) | 57 | 1 | sí |
-| aditivo | 8 | 10 | Referencia exacta | 82.849 | 118,098 | 0.000702 | O(S*(N+M)) | 97 | 1 | sí |
-| aditivo | 8 | 10 | Voraz | 0.491 | 1,152 | 0.000426 | O(B*N*(N+M)) | 97 | 1 | sí |
-| competencia | 8 | 10 | Referencia exacta | 72.232 | 118,098 | 0.000612 | O(S*(N+M)) | 62.500 | 1 | sí |
-| competencia | 8 | 10 | Voraz | 0.480 | 1,152 | 0.000416 | O(B*N*(N+M)) | 62.500 | 1 | sí |
-| competencia | 8 | 10 | Búsqueda local | 0.867 | 4,718,592 | 1.84e-07 | O(B^2*N^4*(N+M)) | 62.500 | 1 | sí |
-| aditivo | 10 | 16 | Referencia exacta | 932.812 | 1,535,274 | 0.000608 | O(S*(N+M)) | 154 | 1 | sí |
-| aditivo | 10 | 16 | Voraz | 1.621 | 2,600 | 0.000624 | O(B*N*(N+M)) | 154 | 1 | sí |
-| competencia | 10 | 16 | Referencia exacta | 829.180 | 1,535,274 | 0.00054 | O(S*(N+M)) | 95 | 1 | sí |
-| competencia | 10 | 16 | Voraz | 0.885 | 2,600 | 0.000341 | O(B*N*(N+M)) | 95 | 1 | sí |
-| competencia | 10 | 16 | Búsqueda local | 1.429 | 26,000,000 | 5.49e-08 | O(B^2*N^4*(N+M)) | 95 | 1 | sí |
-| aditivo | 12 | 23 | Voraz | 1.682 | 5,040 | 0.000334 | O(B*N*(N+M)) | 212 | — | no |
-| competencia | 12 | 23 | Voraz | 1.566 | 5,040 | 0.000311 | O(B*N*(N+M)) | 98.500 | — | no |
-| competencia | 12 | 23 | Búsqueda local | 4.985 | 104,509,440 | 4.77e-08 | O(B^2*N^4*(N+M)) | 106.500 | — | no |
+| aditivo | 4 | 2 | Referencia exacta | 0.145 | 486 | 0.000298 | O(S*(N+M)) | 44 | 1 | sí |
+| aditivo | 4 | 2 | Voraz | 0.050 | 96 | 0.000519 | O(B*N*(N+M)) | 44 | 1 | sí |
+| competencia | 4 | 2 | Referencia exacta | 0.129 | 486 | 0.000266 | O(S*(N+M)) | 38 | 1 | sí |
+| competencia | 4 | 2 | Voraz | 0.044 | 96 | 0.000463 | O(B*N*(N+M)) | 38 | 1 | sí |
+| competencia | 4 | 2 | Búsqueda local | 0.077 | 24,576 | 3.15e-06 | O(B^2*N^4*(N+M)) | 38 | 1 | sí |
+| aditivo | 6 | 5 | Referencia exacta | 1.337 | 8,019 | 0.000167 | O(S*(N+M)) | 73.500 | 1 | sí |
+| aditivo | 6 | 5 | Voraz | 0.115 | 396 | 0.00029 | O(B*N*(N+M)) | 73.500 | 1 | sí |
+| competencia | 6 | 5 | Referencia exacta | 1.360 | 8,019 | 0.00017 | O(S*(N+M)) | 57 | 1 | sí |
+| competencia | 6 | 5 | Voraz | 0.098 | 396 | 0.000248 | O(B*N*(N+M)) | 57 | 1 | sí |
+| competencia | 6 | 5 | Búsqueda local | 0.165 | 513,216 | 3.21e-07 | O(B^2*N^4*(N+M)) | 57 | 1 | sí |
+| aditivo | 8 | 10 | Referencia exacta | 13.365 | 118,098 | 0.000113 | O(S*(N+M)) | 97 | 1 | sí |
+| aditivo | 8 | 10 | Voraz | 0.204 | 1,152 | 0.000177 | O(B*N*(N+M)) | 97 | 1 | sí |
+| competencia | 8 | 10 | Referencia exacta | 15.971 | 118,098 | 0.000135 | O(S*(N+M)) | 62.500 | 1 | sí |
+| competencia | 8 | 10 | Voraz | 0.231 | 1,152 | 0.0002 | O(B*N*(N+M)) | 62.500 | 1 | sí |
+| competencia | 8 | 10 | Búsqueda local | 0.376 | 4,718,592 | 7.96e-08 | O(B^2*N^4*(N+M)) | 62.500 | 1 | sí |
+| aditivo | 10 | 16 | Referencia exacta | 137.109 | 1,535,274 | 8.93e-05 | O(S*(N+M)) | 154 | 1 | sí |
+| aditivo | 10 | 16 | Voraz | 0.357 | 2,600 | 0.000137 | O(B*N*(N+M)) | 154 | 1 | sí |
+| competencia | 10 | 16 | Referencia exacta | 186.167 | 1,535,274 | 0.000121 | O(S*(N+M)) | 95 | 1 | sí |
+| competencia | 10 | 16 | Voraz | 0.471 | 2,600 | 0.000181 | O(B*N*(N+M)) | 95 | 1 | sí |
+| competencia | 10 | 16 | Búsqueda local | 0.742 | 26,000,000 | 2.85e-08 | O(B^2*N^4*(N+M)) | 95 | 1 | sí |
+| aditivo | 12 | 23 | Voraz | 0.612 | 5,040 | 0.000122 | O(B*N*(N+M)) | 212 | — | no |
+| competencia | 12 | 23 | Voraz | 0.805 | 5,040 | 0.00016 | O(B*N*(N+M)) | 98.500 | — | no |
+| competencia | 12 | 23 | Búsqueda local | 1.818 | 104,509,440 | 1.74e-08 | O(B^2*N^4*(N+M)) | 106.500 | — | no |
 
 ### Interpretación
 

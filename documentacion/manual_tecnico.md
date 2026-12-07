@@ -219,6 +219,10 @@ El benchmark mide escalabilidad por tamaño/densidad, lazy greedy y relajación 
 
 El ejecutor produce un informe JSON y un expediente automático con `entrada.json`, `informe.json`, `resultado.json`, `resultado.csv`, `trazas.json`, `trazas.csv`, `verificacion.json`, `verificacion.csv` y `metadatos.json`. También consolida las ejecuciones en `resultados/resumen.csv`.
 
+- `archivo_entrada` y `directorio_evidencias` se guardan como rutas relativas al repositorio cuando el recurso está dentro de él; así el resumen no depende de la ubicación local.
+- `utilidad_voraz`, `utilidad_mejorada` y `utilidad_exacta` se informan por separado cuando están disponibles.
+- `utilidad_total` conserva la utilidad principal del resultado; si no existe un valor principal, prioriza exacto, mejorado y voraz. `fuente_utilidad_total` identifica el origen registrado. En el control V3, por tanto, el total corresponde a la referencia exacta (9), no al greedy (7).
+
 - `caso`: variante detectada.
 - `resultado`: salida del algoritmo con selección, asignación, utilidad y trazas que correspondan.
 - `verificacion`: comprobaciones calculadas de nuevo a partir de la entrada.
