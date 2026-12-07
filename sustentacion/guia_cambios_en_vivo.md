@@ -43,6 +43,22 @@ Para revisar todas las opciones:
 python -m algoritmos.ejecutor_casos --help
 ```
 
+## 3. Ejecutar las reglas individuales asignadas
+
+La variante 2 corresponde a rondas con fallas y la variante 3 al grafo de competencia. Cada una admite las tres reglas:
+
+```bash
+# V2 — ejecutar una de las reglas 1, 2 o 3
+python -m algoritmos.reglas_sustentacion datos/suministrados/rondas_con_fallas.json --variant 2 --rule 1 --failure-probability 0.2 --seed 2026
+
+# V3 — control oficial de dos nodos
+python -m algoritmos.reglas_sustentacion datos/suministrados/control_competencia_dos_nodos.json --variant 3 --rule 1
+```
+
+Cambiar `--rule` por `2` o `3` para ejecutar las otras reglas. En Streamlit, abrir **Sustentación individual — reglas G2**, seleccionar la variante disponible según el JSON cargado, seleccionar la regla y ejecutar. Conservar la salida JSON completa: incluye alternativa elegida y traza.
+
+La regla 1 de V3 transfiere una sola unidad entre vecinos y solo acepta mejoras estrictas. Por ello no debe confundirse con la heurística de transferencia de bloques que resuelve el control grupal de competencia con utilidad 9.
+
 ## 3. Qué revisar en el resultado
 
 - `caso`: contrato identificado.
